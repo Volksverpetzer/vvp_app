@@ -75,6 +75,9 @@ const SettingsScreen = () => {
   const primary = Colors[colorScheme].primary;
   const backgroundColor = Colors[colorScheme].surface;
   const HEADER_HEIGHT = 150;
+  // FOSS builds ship without push, and the web build can't register for it
+  // (no native push token), so neither shows the notification settings
+  const supportsPush = !Config.isFoss && Platform.OS !== "web";
 
   // Update content settings
   const saveContentSetting = (
@@ -132,6 +135,7 @@ const SettingsScreen = () => {
   };
 
   useEffect(() => {
+    if (!supportsPush) return;
     const getToken = async () => {
       try {
         const token = await Notifications.getToken();
@@ -143,7 +147,7 @@ const SettingsScreen = () => {
       }
     };
     getToken();
-  }, []);
+  }, [supportsPush]);
 
   // Re-check the OS permission whenever this tab regains focus (e.g. the
   // user just came back from toggling it in the system Settings app), so the
@@ -165,7 +169,7 @@ const SettingsScreen = () => {
         .catch((error) => {
           console.error("Failed to load notification settings:", error);
         });
-      if (!Config.isFoss && Platform.OS !== "web") {
+      if (supportsPush) {
         Notifications.getPermissions()
           .then((permissions) => {
             if (isActive) {
@@ -179,7 +183,7 @@ const SettingsScreen = () => {
       return () => {
         isActive = false;
       };
-    }, []),
+    }, [supportsPush]),
   );
 
   return (
@@ -221,7 +225,7 @@ const SettingsScreen = () => {
               settings={contentSettings}
             />
           </SettingsSection>
-          {!Config.isFoss && (
+          {supportsPush && (
             <SettingsSection
               icon={<NotificationIcon color={primary} size={iconSizes.md} />}
               title="Benachrichtigungen"
@@ -307,7 +311,7 @@ const SettingsScreen = () => {
           >
             <UiText>Intro zurücksetzen</UiText>
           </UiPressable>
-          {!Config.isFoss && (
+          {supportsPush && (
             <UiPressable
               accessibilityRole="button"
               onPress={async () => {
@@ -363,7 +367,7 @@ const SettingsScreen = () => {
               {Application.nativeBuildVersion}
               {Config.buildLabel && ` - ${Config.buildLabel}`}
               {Config.isFoss && " - FOSS"}
-              {!Config.isFoss && `\nToken: ${token}`}
+              {supportsPush && `\nToken: ${token}`}
             </UiText>
           </UiPressable>
         </View>
