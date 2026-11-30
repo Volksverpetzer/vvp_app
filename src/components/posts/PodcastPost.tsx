@@ -103,7 +103,7 @@ const PodcastPost = (properties: PodcastEpisodeProperties) => {
               contentFit="cover"
               accessibilityIgnoresInvertColors
             />
-            <UiBadge position="topLeft" variant="pruefpunkt">
+            <UiBadge position="topLeft" color="pruefpunkt">
               <UiText style={[globalStyles.pillLabel, globalStyles.whiteText]}>
                 Podcast
               </UiText>

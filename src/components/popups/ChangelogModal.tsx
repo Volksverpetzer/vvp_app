@@ -37,7 +37,7 @@ const ChangelogModal = ({ isVisible, onClose }: ChangelogModalProperties) => {
         </UiText>
       </ScrollView>
       <UiSpace size={spacing.xl} />
-      <UiButton label="Alles klar" variant="primary" onPress={onClose} />
+      <UiButton label="Alles klar" onPress={onClose} />
     </UiModal>
   );
 };

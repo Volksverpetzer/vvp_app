@@ -90,13 +90,13 @@ const YouTubePost = (properties: YouTubePostProperties) => {
             >
               <PlayIcon size={56} color={YOUTUBE_BRAND_COLOR} />
             </View>
-            <UiBadge position="topLeft" variant="primary">
+            <UiBadge position="topLeft" color="primary">
               <UiText style={[globalStyles.pillLabel, globalStyles.whiteText]}>
                 Video
               </UiText>
             </UiBadge>
             {inView && Config.enableEngagement && viewCount > 0 && (
-              <UiBadge position="topRight" variant="accent">
+              <UiBadge position="topRight" color="accent">
                 {/* eslint-disable-next-line @volksverpetzer/react-native-a11y/has-accessibility-hint -- non-interactive status view: the label already fully describes the content ("X views"), and there's no action for a hint to explain. */}
                 <View
                   accessible

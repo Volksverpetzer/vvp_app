@@ -45,13 +45,12 @@ const PopupHost = () => {
         <View style={styles.buttons}>
           <UiButton
             label={request.cancelLabel ?? "Abbrechen"}
-            variant="secondary"
+            variant="tonal"
             onPress={() => popupStore.answer(false)}
             style={styles.button}
           />
           <UiButton
             label={request.confirmLabel}
-            variant="primary"
             onPress={() => popupStore.answer(true)}
             style={styles.button}
           />

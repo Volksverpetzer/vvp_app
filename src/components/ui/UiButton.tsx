@@ -8,17 +8,27 @@ import Colors from "#/constants/Colors";
 import { spacing } from "#/constants/Spacing";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 
-export type UiButtonVariant = "primary" | "accent" | "secondary";
+/** Same split as the design system's web `Button`: `color` + `variant`. */
+export type UiButtonColor = "primary" | "accent";
+/**
+ * Emphasis, from most to least: `solid` (filled with the color), `tonal`
+ * (a pale tint of it with normal text), `outline`.
+ */
+export type UiButtonVariant = "solid" | "tonal" | "outline";
 export type UiButtonShape = "rounded" | "pill";
 
 interface UiButtonProperties {
   label: string;
   onPress: PressableProps["onPress"];
   /**
-   * `primary` — corporate color, for a paired-with-secondary action.
+   * `primary` — corporate color.
    * `accent` — brand accent color, for a standalone hero CTA.
-   * `secondary` — surface color, for a low-emphasis action paired with a
-   * `primary` one (e.g. dismiss next to confirm).
+   */
+  color?: UiButtonColor;
+  /**
+   * `solid` (default) for the main action; `tonal` for a low-emphasis
+   * action paired with a solid one (e.g. dismiss next to confirm);
+   * `outline` for a bordered secondary action.
    */
   variant?: UiButtonVariant;
   /** `rounded` (default, `radii.md`) or `pill` (`radii.full`) for hero CTAs. */
@@ -30,14 +40,15 @@ interface UiButtonProperties {
 }
 
 /**
- * Shared solid call-to-action button: a centered bold label on a colored,
+ * Shared call-to-action button: a centered bold label on a colored,
  * rounded surface. Not for an icon-only circular button — that sizes its
  * radius from its own dimensions instead, see the note on {@link radii}.
  */
 const UiButton = ({
   label,
   onPress,
-  variant = "primary",
+  color = "primary",
+  variant = "solid",
   shape = "rounded",
   disabled = false,
   accessibilityLabel,
@@ -45,17 +56,33 @@ const UiButton = ({
   style,
 }: UiButtonProperties) => {
   const colorScheme = useAppColorScheme();
-  const { accent, onPrimary, primary, surface, surfaceDisabled, text } =
-    Colors[colorScheme];
+  const palette = Colors[colorScheme];
+  const isAccent = color === "accent";
+  const fill = isAccent ? palette.accent : palette.primary;
+  const tint = isAccent ? palette.surfaceAccent : palette.surface;
+  // linkText / accentText: the colors as text, readable on the page.
+  const line = isAccent ? palette.accentText : palette.linkText;
 
   const backgroundColor = disabled
-    ? surfaceDisabled
-    : variant === "secondary"
-      ? surface
-      : variant === "accent"
-        ? accent
-        : primary;
-  const textColor = variant === "secondary" ? text : onPrimary;
+    ? palette.surfaceDisabled
+    : variant === "solid"
+      ? fill
+      : variant === "tonal"
+        ? tint
+        : "transparent";
+  const textColor =
+    variant === "solid"
+      ? palette.onPrimary
+      : variant === "tonal"
+        ? palette.text
+        : line;
+  const outline: ViewStyle =
+    variant === "outline"
+      ? {
+          borderWidth: 2,
+          borderColor: disabled ? palette.surfaceDisabled : line,
+        }
+      : {};
 
   return (
     <UiPressable
@@ -71,6 +98,7 @@ const UiButton = ({
           backgroundColor,
           borderRadius: shape === "pill" ? radii.full : radii.md,
         },
+        outline,
         style,
       ]}
     >
