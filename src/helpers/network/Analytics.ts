@@ -1,13 +1,36 @@
 import * as Application from "expo-application";
 import { Dimensions, Platform } from "react-native";
 
-import type { AnnouncementEntry } from "#/constants/Announcements";
 import Config from "#/constants/Config";
 import { resolveAnalyticsSite } from "#/helpers/utils/analyticsSite";
 import { parseInlineMarkdown } from "#/helpers/utils/inlineMarkdown";
 import { createClient, post } from "#/helpers/utils/networking";
+import type { AnnouncementEntry } from "#/types";
 
 const plausibleClient = createClient("https://plausible.io");
+
+/**
+ * Adds the UTM parameters to `resource` without breaking a query string or
+ * hash it already has (a plain `?utm_source=…` suffix would turn
+ * `/page?a=1` into `/page?a=1?utm_source=…`). Falls back to the primary site
+ * when `resource` is not an absolute URL, so the event URL stays well-formed.
+ */
+const withUtmParams = (
+  resource: string,
+  utm_source: string,
+  utm_campaign: string,
+): string => {
+  let url: URL;
+  try {
+    url = new URL(resource);
+  } catch {
+    url = new URL(Config.wpUrl);
+  }
+  url.searchParams.set("utm_source", utm_source);
+  url.searchParams.set("utm_medium", "app");
+  url.searchParams.set("utm_campaign", utm_campaign);
+  return url.toString();
+};
 
 /**
  * Every event name the app reports to Plausible. Kept as a closed union so the
@@ -114,7 +137,7 @@ const registerEvent = async <T extends Record<string, unknown>>(
   const resource = permalink || Config.wpUrl;
   const payload = {
     name: event,
-    url: `${resource}?utm_source=${utm_source}&utm_medium=app&utm_campaign=${utm_campaign}`,
+    url: withUtmParams(resource, utm_source, utm_campaign),
     referrer: "de.volksverpetzer.app",
     domain: resolveAnalyticsSite(resource),
     props: {
@@ -189,7 +212,7 @@ const announcementTitle = ({ message }: AnnouncementEntry): string => {
 
 /**
  * Records the lifecycle of an in-feed announcement card (see
- * #/constants/Announcements): shown, its action taken (button or an inline
+ * useAnnouncements): shown, its action taken (button or an inline
  * link), or dismissed via "Alles klar!". Separate event names (rather than one
  * event with an action prop) so each can be a Plausible goal and Shown →
  * Action can be a funnel. `announcement_id` is the stable key to break them

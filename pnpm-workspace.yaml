@@ -14,6 +14,9 @@ nodeLinker: hoisted # see https://pnpm.io/settings#nodelinker
 packages:
   - .
 minimumReleaseAgeExclude:
+  # Temporary: design-tokens 1.0.0 (2026-11-30 09:20 UTC, color/variant
+  # split, borderControl). Remove after 2026-12-01 09:21 UTC.
+  - "@volksverpetzer/design-tokens@1.0.0"
   - "@expo/cli@58.1.22"
   - "@expo/metro-config@58.0.24"
   - "@expo/router-server@58.0.24"

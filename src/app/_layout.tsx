@@ -61,7 +61,7 @@ const RootLayout = () => {
 
         await NotificationManager.checkAndRequestOnLaunch();
 
-        if (Changelog.notes) {
+        if (Changelog.showDialog && Changelog.notes) {
           const lastSeen =
             await PersonalStore.getLastSeenChangelogVersionCode();
           if (lastSeen < Changelog.versionCode) {

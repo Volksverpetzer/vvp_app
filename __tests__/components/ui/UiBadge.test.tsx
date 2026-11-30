@@ -2,7 +2,7 @@ import { describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render } from "@testing-library/react-native";
 import { Text } from "react-native";
 
-import type { BadgePosition, UiBadgeVariant } from "#/components/ui/UiBadge";
+import type { BadgePosition, UiBadgeColor } from "#/components/ui/UiBadge";
 import UiBadge from "#/components/ui/UiBadge";
 import { radii } from "#/constants/BorderRadius";
 import Colors from "#/constants/Colors";
@@ -29,12 +29,11 @@ describe("UiBadge", () => {
     ["primary", Colors.light.primary],
     ["accent", Colors.light.accent],
     ["pruefpunkt", Colors.light.pruefpunkt],
-    ["transparent", "transparent"],
-  ] as [UiBadgeVariant, string][])(
-    "applies the %s variant's background colour",
-    async (variant, expectedColor) => {
+  ] as [UiBadgeColor, string][])(
+    "applies the %s color as background",
+    async (color, expectedColor) => {
       const { toJSON } = await render(
-        <UiBadge position="topLeft" variant={variant}>
+        <UiBadge position="topLeft" color={color}>
           <Text>x</Text>
         </UiBadge>,
       );
@@ -42,7 +41,16 @@ describe("UiBadge", () => {
     },
   );
 
-  it("defaults to the primary variant", async () => {
+  it("has no background with the transparent variant", async () => {
+    const { toJSON } = await render(
+      <UiBadge position="topLeft" color="accent" variant="transparent">
+        <Text>x</Text>
+      </UiBadge>,
+    );
+    expect(styleOf(toJSON()).backgroundColor).toBe("transparent");
+  });
+
+  it("defaults to the primary color", async () => {
     const { toJSON } = await render(
       <UiBadge position="topLeft">
         <Text>x</Text>

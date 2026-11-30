@@ -3,7 +3,6 @@ import * as Application from "expo-application";
 import * as Linking from "expo-linking";
 import { Platform } from "react-native";
 
-import type { AnnouncementEntry } from "#/constants/Announcements";
 import Config from "#/constants/Config";
 import {
   announcementTitle,
@@ -13,6 +12,7 @@ import {
 } from "#/helpers/network/Analytics";
 import { registerFav, registerViews } from "#/helpers/network/Engagement";
 import * as Networking from "#/helpers/utils/networking";
+import type { AnnouncementEntry } from "#/types";
 
 jest.mock("react-native", () => ({
   Platform: {
@@ -122,6 +122,45 @@ describe("Analytics (Plausible)", () => {
       );
       expect(body.url).toEqual(
         expect.stringContaining("utm_campaign=custom_campaign"),
+      );
+    });
+
+    it.each([
+      [
+        "https://www.volksverpetzer.de/article",
+        "https://www.volksverpetzer.de/article?utm_source=app&utm_medium=app&utm_campaign=app",
+      ],
+      [
+        "https://www.volksverpetzer.de/article?a=1",
+        "https://www.volksverpetzer.de/article?a=1&utm_source=app&utm_medium=app&utm_campaign=app",
+      ],
+      [
+        "https://www.volksverpetzer.de/article#comments",
+        "https://www.volksverpetzer.de/article?utm_source=app&utm_medium=app&utm_campaign=app#comments",
+      ],
+      [
+        "https://www.volksverpetzer.de/article?utm_source=web",
+        "https://www.volksverpetzer.de/article?utm_source=app&utm_medium=app&utm_campaign=app",
+      ],
+    ])("should append UTM parameters to %s as one query", async (link, url) => {
+      parseSpy.mockReturnValue({ hostname: "www.volksverpetzer.de" });
+      postSpy.mockResolvedValue({ success: true });
+
+      await registerEvent(link, "FullRead");
+
+      const [, , body] = postSpy.mock.calls[0];
+      expect(body.url).toBe(url);
+    });
+
+    it("should fall back to the primary site for a link that is not an absolute URL", async () => {
+      parseSpy.mockReturnValue({ hostname: "www.volksverpetzer.de" });
+      postSpy.mockResolvedValue({ success: true });
+
+      await registerEvent("/settings", "FullRead");
+
+      const [, , body] = postSpy.mock.calls[0];
+      expect(body.url).toBe(
+        "https://www.volksverpetzer.de/?utm_source=app&utm_medium=app&utm_campaign=app",
       );
     });
 

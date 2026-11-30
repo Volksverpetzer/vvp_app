@@ -42,4 +42,12 @@ describe("Changelog", () => {
     expect(mimikama.version).toBe(vvp.version);
     expect(mimikama.versionCode).toBe(vvp.versionCode);
   });
+
+  it("has an explicit in-app dialog switch", () => {
+    // Set by `pnpm prepare:changelog [--no-dialog]`; a regenerated file
+    // without it would silently hide the dialog.
+    expect(typeof loadChangelog({ isMimikama: false }).showDialog).toBe(
+      "boolean",
+    );
+  });
 });

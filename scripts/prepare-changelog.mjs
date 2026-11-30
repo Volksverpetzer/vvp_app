@@ -8,7 +8,12 @@
  * features of the other (e.g. Prüfpunkt). Without a Mimikama file for this
  * versionCode, Mimikama gets no notes and the in-app dialog stays closed.
  *
- * Usage: pnpm prepare:changelog
+ * Pass --no-dialog for a release whose notes aren't worth interrupting users
+ * for (e.g. only technical updates): the store notes are still written, but
+ * the in-app "Was ist neu?" dialog stays closed for this version. The flag is
+ * not remembered, so pass it again whenever you re-run the script.
+ *
+ * Usage: pnpm prepare:changelog [--no-dialog]
  */
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -19,6 +24,7 @@ const root = resolve(__dirname, "..");
 
 const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
 const { version, versionCode } = pkg;
+const showDialog = !process.argv.includes("--no-dialog");
 
 const dePath = resolve(
   root,
@@ -78,10 +84,15 @@ const Changelog = {
   version: "${version}",
   versionCode: ${versionCode},
   notes: isMimikama ? mimikamaNotes : volksverpetzerNotes,
+  showDialog: ${showDialog},
 };
 
 export default Changelog;
 `;
 
 writeFileSync(outPath, content, "utf8");
-console.log("✓ Generated src/constants/Changelog.ts");
+console.log(
+  showDialog
+    ? "✓ Generated src/constants/Changelog.ts"
+    : "✓ Generated src/constants/Changelog.ts (in-app dialog disabled for this version)",
+);

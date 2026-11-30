@@ -484,7 +484,7 @@ const ContactScreen = () => {
             ) : undefined}
             <UiButton
               label={Config.contactEmail ? "E-Mail erstellen" : "Senden"}
-              variant="accent"
+              color="accent"
               shape="pill"
               disabled={!buttonEnabled}
               onPress={onSubmit}
