@@ -266,7 +266,7 @@ const ArticlePost = (properties: ArticlePostScreenProperties) => {
         {(article.sourceName || categoryText) && (
           <UiBadge
             position="topLeft"
-            variant={
+            color={
               article.sourceName === "Prüfpunkt" ? "pruefpunkt" : "primary"
             }
           >
@@ -276,7 +276,7 @@ const ArticlePost = (properties: ArticlePostScreenProperties) => {
           </UiBadge>
         )}
         {inView && Config.enableEngagement && viewCount !== 0 && (
-          <UiBadge position="topRight" variant="accent">
+          <UiBadge position="topRight" color="accent">
             <ViewCounter
               url={article.link}
               size={iconSizes.xs}

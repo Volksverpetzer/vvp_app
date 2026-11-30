@@ -48,7 +48,7 @@ const ContactCard = ({
       </UiText>
       <UiButton
         label="Schreib uns"
-        variant="accent"
+        color="accent"
         shape="pill"
         accessibilityHint="Öffnet das Kontaktformular mit dem Artikel-Link"
         onPress={() =>

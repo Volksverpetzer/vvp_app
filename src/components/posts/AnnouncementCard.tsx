@@ -148,13 +148,12 @@ const AnnouncementCard = ({
         <View style={{ flexDirection: "row", gap: spacing.md }}>
           <UiButton
             label="Alles klar!"
-            variant="secondary"
+            variant="tonal"
             onPress={handleDismiss}
             style={{ flex: 1 }}
           />
           <UiButton
             label={announcement.actionLabel}
-            variant="primary"
             onPress={handleAction}
             style={{ flex: 1 }}
           />

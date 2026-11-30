@@ -12,8 +12,9 @@ import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 export type BadgePosition =
   "topLeft" | "topRight" | "bottomLeft" | "bottomRight";
 
-export type UiBadgeVariant =
-  "primary" | "accent" | "pruefpunkt" | "transparent";
+/** Same split as the design system's web `Badge`: `color` + `variant`. */
+export type UiBadgeColor = "primary" | "accent" | "pruefpunkt";
+export type UiBadgeVariant = "solid" | "transparent";
 
 interface UiBadgeProperties {
   children: ReactNode;
@@ -22,6 +23,10 @@ interface UiBadgeProperties {
    * `primary` (default) — corporate color, for a category/type tag.
    * `accent` — brand accent color, for a highlighted stat or callout.
    * `pruefpunkt` — the Prüfpunkt fact-check sub-brand purple.
+   */
+  color?: UiBadgeColor;
+  /**
+   * `solid` (default) — filled with the color.
    * `transparent` — no background, for a badge whose content (e.g. an
    * icon) provides its own contrast.
    */
@@ -38,7 +43,8 @@ interface UiBadgeProperties {
 const UiBadge = ({
   children,
   position,
-  variant = "primary",
+  color = "primary",
+  variant = "solid",
   onPress,
   accessibilityLabel,
   accessibilityHint,
@@ -48,9 +54,9 @@ const UiBadge = ({
   const backgroundColor =
     variant === "transparent"
       ? "transparent"
-      : variant === "accent"
+      : color === "accent"
         ? accent
-        : variant === "pruefpunkt"
+        : color === "pruefpunkt"
           ? pruefpunkt
           : primary;
 
