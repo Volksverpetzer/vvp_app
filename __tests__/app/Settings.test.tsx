@@ -9,6 +9,7 @@ import {
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import { useFocusEffect } from "expo-router";
 import React, { useEffect } from "react";
+import { Platform } from "react-native";
 
 import SettingsScreen from "#/app/(tabs)/settings";
 import { popups } from "#/helpers/popups";
@@ -365,6 +366,39 @@ describe("SettingsScreen", () => {
       mockIsFoss = true;
       const { queryByText } = await render(<SettingsScreen />);
       expect(queryByText("Benachrichtigungen zurücksetzen")).toBeNull();
+    });
+  });
+
+  describe("on web", () => {
+    let platform: { restore: () => void };
+
+    beforeEach(() => {
+      platform = jest.replaceProperty(Platform, "OS", "web");
+    });
+
+    afterEach(() => {
+      platform.restore();
+    });
+
+    it("hides the notification settings and the reset button", async () => {
+      const { queryByText } = await render(<SettingsScreen />);
+      expect(queryByText("Benachrichtigungen")).toBeNull();
+      expect(queryByText("Benachrichtigungen zurücksetzen")).toBeNull();
+    });
+
+    it("neither fetches a push token nor shows the token line", async () => {
+      const Notifications = jest.requireMock("#/helpers/Notifications") as {
+        default: {
+          getToken: jest.Mock<AsyncMock>;
+          getPermissions: jest.Mock<AsyncMock>;
+        };
+      };
+
+      const { queryByText } = await render(<SettingsScreen />);
+
+      expect(Notifications.default.getToken).not.toHaveBeenCalled();
+      expect(Notifications.default.getPermissions).not.toHaveBeenCalled();
+      expect(queryByText(/Token:/)).toBeNull();
     });
   });
 
