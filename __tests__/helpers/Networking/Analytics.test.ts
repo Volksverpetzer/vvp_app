@@ -125,6 +125,45 @@ describe("Analytics (Plausible)", () => {
       );
     });
 
+    it.each([
+      [
+        "https://www.volksverpetzer.de/article",
+        "https://www.volksverpetzer.de/article?utm_source=app&utm_medium=app&utm_campaign=app",
+      ],
+      [
+        "https://www.volksverpetzer.de/article?a=1",
+        "https://www.volksverpetzer.de/article?a=1&utm_source=app&utm_medium=app&utm_campaign=app",
+      ],
+      [
+        "https://www.volksverpetzer.de/article#comments",
+        "https://www.volksverpetzer.de/article?utm_source=app&utm_medium=app&utm_campaign=app#comments",
+      ],
+      [
+        "https://www.volksverpetzer.de/article?utm_source=web",
+        "https://www.volksverpetzer.de/article?utm_source=app&utm_medium=app&utm_campaign=app",
+      ],
+    ])("should append UTM parameters to %s as one query", async (link, url) => {
+      parseSpy.mockReturnValue({ hostname: "www.volksverpetzer.de" });
+      postSpy.mockResolvedValue({ success: true });
+
+      await registerEvent(link, "FullRead");
+
+      const [, , body] = postSpy.mock.calls[0];
+      expect(body.url).toBe(url);
+    });
+
+    it("should fall back to the primary site for a link that is not an absolute URL", async () => {
+      parseSpy.mockReturnValue({ hostname: "www.volksverpetzer.de" });
+      postSpy.mockResolvedValue({ success: true });
+
+      await registerEvent("/settings", "FullRead");
+
+      const [, , body] = postSpy.mock.calls[0];
+      expect(body.url).toBe(
+        "https://www.volksverpetzer.de/?utm_source=app&utm_medium=app&utm_campaign=app",
+      );
+    });
+
     it("should return early if analytics is disabled", async () => {
       const originalEnableAnalytics = Config.enableAnalytics;
       Config.enableAnalytics = false;
