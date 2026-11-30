@@ -155,6 +155,7 @@ After updating `package.json`, write the release notes and regenerate the in-app
 
 1. Create `fastlane/metadata/android/de-DE/changelogs/{versionCode}.txt` with the German release notes
 2. Run `pnpm prepare:changelog` — copies to `en-US` (kept as-is if an English translation already exists) and regenerates `src/constants/Changelog.ts`
+   - For a release with only small/technical changes, run `pnpm prepare:changelog --no-dialog` instead: the store notes are written as usual, but the in-app "Was ist neu?" dialog does not open for this version. The flag isn't remembered, so pass it again on every re-run.
    - The in-app notes are per variant: Mimikama's come from `fastlane/mimikama/metadata/android/de-DE/changelogs/{versionCode}.txt` (see "Releasing Mimikama"), so create that file first too. Without it Mimikama shows no in-app dialog for this version.
 3. Commit all three files before triggering the EAS build
 
