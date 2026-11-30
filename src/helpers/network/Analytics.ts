@@ -10,6 +10,29 @@ import type { AnnouncementEntry } from "#/types";
 const plausibleClient = createClient("https://plausible.io");
 
 /**
+ * Adds the UTM parameters to `resource` without breaking a query string or
+ * hash it already has (a plain `?utm_source=…` suffix would turn
+ * `/page?a=1` into `/page?a=1?utm_source=…`). Falls back to the primary site
+ * when `resource` is not an absolute URL, so the event URL stays well-formed.
+ */
+const withUtmParams = (
+  resource: string,
+  utm_source: string,
+  utm_campaign: string,
+): string => {
+  let url: URL;
+  try {
+    url = new URL(resource);
+  } catch {
+    url = new URL(Config.wpUrl);
+  }
+  url.searchParams.set("utm_source", utm_source);
+  url.searchParams.set("utm_medium", "app");
+  url.searchParams.set("utm_campaign", utm_campaign);
+  return url.toString();
+};
+
+/**
  * Every event name the app reports to Plausible. Kept as a closed union so the
  * set of events stays a single, discoverable catalog and typos (e.g.
  * "pageview" vs "pageviews") are caught at compile time. Add new names here.
@@ -114,7 +137,7 @@ const registerEvent = async <T extends Record<string, unknown>>(
   const resource = permalink || Config.wpUrl;
   const payload = {
     name: event,
-    url: `${resource}?utm_source=${utm_source}&utm_medium=app&utm_campaign=${utm_campaign}`,
+    url: withUtmParams(resource, utm_source, utm_campaign),
     referrer: "de.volksverpetzer.app",
     domain: resolveAnalyticsSite(resource),
     props: {
