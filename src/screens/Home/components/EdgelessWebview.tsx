@@ -7,6 +7,7 @@ import { WebView } from "react-native-webview";
 import type {
   WebViewErrorEvent,
   WebViewHttpErrorEvent,
+  WebViewMessageEvent,
 } from "react-native-webview/lib/WebViewTypes";
 
 import NavBar from "#/components/bars/NavBar";
@@ -16,6 +17,11 @@ import { isInAppRoute, onLinkPress, parsePath } from "#/helpers/Linking";
 import { isSameHost } from "#/helpers/utils/host";
 import { isHttpsUrl } from "#/helpers/utils/networking";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
+import {
+  SOURCE_CLICK_SCRIPT,
+  parseSourceClickMessage,
+  recordSourceClick,
+} from "#/screens/Home/components/webviewSourceTracking";
 
 // Static — hoisted so it isn't a fresh array (and thus a changed prop) on
 // every render. Unlike `source`, this specific prop doesn't itself trigger
@@ -100,6 +106,18 @@ const BLOCK_COMPLIANZ_SCRIPT = `
   })();
   true;
 `;
+
+const INJECTED_BEFORE_CONTENT = BLOCK_COMPLIANZ_SCRIPT + SOURCE_CLICK_SCRIPT;
+
+// Tapped source links reported by SOURCE_CLICK_SCRIPT go to "Meine Quellen".
+// Any other message (the page is a website) is ignored.
+const handleMessage = ({ nativeEvent }: WebViewMessageEvent) => {
+  const click = parseSourceClickMessage(nativeEvent.data);
+  if (!click) return;
+  recordSourceClick(click).catch((error) =>
+    console.warn("Failed to save source:", error),
+  );
+};
 
 /**
  * Toggles the trailing slash on `url`'s pathname only, preserving any query
@@ -292,7 +310,8 @@ const EdgelessWebview = ({
           }
           return false;
         }}
-        injectedJavaScriptBeforeContentLoaded={BLOCK_COMPLIANZ_SCRIPT}
+        injectedJavaScriptBeforeContentLoaded={INJECTED_BEFORE_CONTENT}
+        onMessage={handleMessage}
         allowsBackForwardNavigationGestures={true}
         startInLoadingState={true}
         javaScriptEnabled={true}

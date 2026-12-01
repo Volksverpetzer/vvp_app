@@ -42,6 +42,12 @@ jest.mock("#/helpers/Linking", () => {
   };
 });
 
+const mockRecordSourceClick = jest.fn().mockResolvedValue(undefined);
+jest.mock("#/screens/Home/components/webviewSourceTracking", () => ({
+  ...jest.requireActual("#/screens/Home/components/webviewSourceTracking"),
+  recordSourceClick: (...args: unknown[]) => mockRecordSourceClick(...args),
+}));
+
 let mockLastWebViewProps: any = null;
 jest.mock("react-native-webview", () => {
   const MockWebViewComponent = (props: any) => {
@@ -591,5 +597,54 @@ describe("EdgelessWebview same-page check", () => {
     expect(mockLastWebViewProps.source).toEqual({
       uri: "https://volksverpetzer.de/ltw-lsa/",
     });
+  });
+});
+
+describe("EdgelessWebview source tracking", () => {
+  beforeEach(() => {
+    mockLastWebViewProps = null;
+    mockRecordSourceClick.mockClear();
+  });
+
+  it("injects the source click listener alongside the Complianz blocker", async () => {
+    await render(<EdgelessWebview uri="https://volksverpetzer.de/a/" />);
+
+    const script = mockLastWebViewProps.injectedJavaScriptBeforeContentLoaded;
+    expect(script).toEqual(expect.stringContaining("vvp:source-click"));
+    expect(script).toEqual(
+      expect.stringContaining("complianz-gdpr/cookiebanner/js/complianz"),
+    );
+  });
+
+  it("records a source click the page reports", async () => {
+    await render(<EdgelessWebview uri="https://volksverpetzer.de/a/" />);
+    const data = JSON.stringify({
+      type: "vvp:source-click",
+      href: "https://example.org/source",
+      pageUrl: "https://volksverpetzer.de/a/",
+      title: "A",
+    });
+
+    await act(async () => {
+      mockLastWebViewProps.onMessage({ nativeEvent: { data } });
+      await Promise.resolve();
+    });
+
+    expect(mockRecordSourceClick).toHaveBeenCalledWith({
+      href: "https://example.org/source",
+      pageUrl: "https://volksverpetzer.de/a/",
+      title: "A",
+    });
+  });
+
+  it("ignores unrelated page messages", async () => {
+    await render(<EdgelessWebview uri="https://volksverpetzer.de/a/" />);
+
+    await act(async () => {
+      mockLastWebViewProps.onMessage({ nativeEvent: { data: "hello" } });
+      await Promise.resolve();
+    });
+
+    expect(mockRecordSourceClick).not.toHaveBeenCalled();
   });
 });
