@@ -1,6 +1,6 @@
 import * as Linking from "expo-linking";
 import { useRouter } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
@@ -109,14 +109,12 @@ const BLOCK_COMPLIANZ_SCRIPT = `
 
 const INJECTED_BEFORE_CONTENT = BLOCK_COMPLIANZ_SCRIPT + SOURCE_CLICK_SCRIPT;
 
-// Tapped source links reported by SOURCE_CLICK_SCRIPT go to "Meine Quellen".
-// Any other message (the page is a website) is ignored.
-const handleMessage = ({ nativeEvent }: WebViewMessageEvent) => {
-  const click = parseSourceClickMessage(nativeEvent.data, nativeEvent.url);
-  if (!click) return;
-  recordSourceClick(click).catch((error) =>
-    console.warn("Failed to save source:", error),
-  );
+const originOf = (url: string): string | undefined => {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return undefined;
+  }
 };
 
 /**
@@ -212,6 +210,28 @@ const EdgelessWebview = ({
   useEffect(() => {
     hasLoadedPage.current = false;
   }, [effectiveUri]);
+  // Full URL of the page currently shown, for attributing tapped sources to
+  // their article. A message's own URL can't be used for that: on Android it
+  // is only the sender's origin (react-native-webview passes the
+  // WebMessageListener's sourceOrigin), without the article path.
+  const loadedPageUrl = useRef(effectiveUri);
+  useEffect(() => {
+    loadedPageUrl.current = effectiveUri;
+  }, [effectiveUri]);
+  // Tapped source links reported by SOURCE_CLICK_SCRIPT go to "Meine Quellen".
+  // A message only counts for the loaded page if it comes from that page's
+  // origin (not e.g. an embedded third-party frame). Any other message (the
+  // page is a website) is ignored.
+  const handleMessage = useCallback(({ nativeEvent }: WebViewMessageEvent) => {
+    const pageUrl = loadedPageUrl.current;
+    const pageOrigin = originOf(pageUrl);
+    if (!pageOrigin || originOf(nativeEvent.url) !== pageOrigin) return;
+    const click = parseSourceClickMessage(nativeEvent.data, pageUrl);
+    if (!click) return;
+    recordSourceClick(click).catch((error) =>
+      console.warn("Failed to save source:", error),
+    );
+  }, []);
   const router = useRouter();
   const colorScheme = useAppColorScheme();
   const backgroundColor = Colors[colorScheme].background;
@@ -244,6 +264,8 @@ const EdgelessWebview = ({
         onLoadEnd={({ nativeEvent }) => {
           if (nativeEvent.url !== retriedFromUrl.current) {
             hasLoadedPage.current = true;
+            // The final URL after redirects (e.g. www → apex).
+            if (nativeEvent.url) loadedPageUrl.current = nativeEvent.url;
           }
           onLoadEnd?.();
         }}

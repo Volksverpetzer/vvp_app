@@ -642,6 +642,48 @@ describe("EdgelessWebview source tracking", () => {
     });
   });
 
+  it("attributes an origin-only message (Android) to the loaded page", async () => {
+    // Android's WebMessageListener reports only the sender's origin as the
+    // message URL, so the article path comes from the page the WebView loaded.
+    await render(<EdgelessWebview uri="https://volksverpetzer.de/artikel/" />);
+    await fireLoadEnd("https://volksverpetzer.de/artikel/");
+    const data = JSON.stringify({
+      type: "vvp:source-click",
+      href: "https://example.org/source",
+    });
+
+    await act(async () => {
+      mockLastWebViewProps.onMessage({
+        nativeEvent: { data, url: "https://volksverpetzer.de" },
+      });
+      await Promise.resolve();
+    });
+
+    expect(mockRecordSourceClick).toHaveBeenCalledWith(
+      expect.objectContaining({
+        pageUrl: "https://volksverpetzer.de/artikel/",
+      }),
+    );
+  });
+
+  it("ignores messages from another origin than the loaded page", async () => {
+    await render(<EdgelessWebview uri="https://volksverpetzer.de/a/" />);
+    await fireLoadEnd("https://volksverpetzer.de/a/");
+    const data = JSON.stringify({
+      type: "vvp:source-click",
+      href: "https://example.org/source",
+    });
+
+    await act(async () => {
+      mockLastWebViewProps.onMessage({
+        nativeEvent: { data, url: "https://www.pruefpunkt.org" },
+      });
+      await Promise.resolve();
+    });
+
+    expect(mockRecordSourceClick).not.toHaveBeenCalled();
+  });
+
   it("logs instead of throwing when saving the source fails", async () => {
     const error = new Error("disk full");
     mockRecordSourceClick.mockRejectedValueOnce(error);
