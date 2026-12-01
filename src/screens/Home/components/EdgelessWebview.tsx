@@ -13,6 +13,7 @@ import NavBar from "#/components/bars/NavBar";
 import Colors from "#/constants/Colors";
 import type { LinkHref } from "#/helpers/Linking";
 import { isInAppRoute, onLinkPress, parsePath } from "#/helpers/Linking";
+import { isSameHost } from "#/helpers/utils/host";
 import { isHttpsUrl } from "#/helpers/utils/networking";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 
@@ -35,6 +36,15 @@ const EXTERNAL_SCHEME_REGEX = /^(mailto|tel|sms|facetime|geo|maps):/i;
 // nothing at all.
 const isWebUrl = (url: string): url is LinkHref =>
   isHttpsUrl(url) || url.startsWith("http://");
+
+// Whether two URLs point at the same page: same host (ignoring `www.`) and
+// same path. parsePath normalizes leading/trailing slashes, so a WordPress
+// canonical redirect that only toggles the trailing slash still counts as
+// the same page. Comparing the path alone isn't enough: on a root page (empty
+// path) a link to another site's front page, e.g. https://www.instagram.com/,
+// has an empty path too and would otherwise load inside the app.
+const isSamePage = (a: string, b: string): boolean =>
+  isSameHost(a, b) && parsePath(a) === parsePath(b);
 
 // The in-app WebView never shows a cookie-consent UI of its own, so
 // Complianz's banner script serves no purpose here — and on some pages its
@@ -229,7 +239,7 @@ const EdgelessWebview = ({
           if (
             nativeEvent.statusCode === 404 &&
             !hasRetriedSlash.current &&
-            parsePath(nativeEvent.url) === parsePath(effectiveUri)
+            isSamePage(nativeEvent.url, effectiveUri)
           ) {
             hasRetriedSlash.current = true;
             retriedFromUrl.current = nativeEvent.url;
@@ -237,14 +247,12 @@ const EdgelessWebview = ({
           }
         }}
         onShouldStartLoadWithRequest={({ url, isTopFrame, navigationType }) => {
-          // react-native-webview's Android implementation never actually
-          // sets isTopFrame on the native event (only iOS does), so it
-          // comes through as undefined there — `!isTopFrame` would treat
-          // every request as a non-top-frame one and always fall through to
-          // the `return true` below, letting the WebView attempt (and fail)
-          // to load e.g. a mailto: link itself. Match IframeRenderer's
-          // shouldStartRequest, which sidesteps this by checking `=== false`
-          // instead of a plain truthiness check.
+          // Sub-frame requests (iframes, only reported as such on iOS —
+          // Android's shouldOverrideUrlLoading only fires for the main frame
+          // and always sends isTopFrame: true) load inside the page as
+          // usual. Check `=== false` rather than `!isTopFrame` so a missing
+          // value is treated as top frame, matching IframeRenderer's
+          // shouldStartRequest.
           if (!url || isTopFrame === false) return true;
           // about:/data: URLs are used internally by the WebView itself
           // (see IframeRenderer.shouldStartRequest for the same allowance)
@@ -253,12 +261,11 @@ const EdgelessWebview = ({
           if (url.startsWith("about:") || url.startsWith("data:")) {
             return true;
           }
-          // Allow the first load of the provided URI. parsePath normalizes
-          // leading/trailing slashes so a WordPress canonical redirect that
-          // only toggles the trailing slash is treated as the same page
-          // instead of looping back into native navigation.
+          // Allow the first load of the provided URI (see isSamePage), so a
+          // trailing-slash or www redirect doesn't loop back into native
+          // navigation.
           if (isWebUrl(url)) {
-            if (parsePath(url) === parsePath(effectiveUri)) return true;
+            if (isSamePage(url, effectiveUri)) return true;
             // See hasLoadedPage above. iOS reports a real tap as "click"
             // even mid-load; Android always reports "other", so there only
             // the load state tells the two apart.

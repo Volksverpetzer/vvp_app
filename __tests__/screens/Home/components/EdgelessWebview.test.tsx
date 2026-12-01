@@ -322,13 +322,11 @@ describe("EdgelessWebview external schemes", () => {
     );
   });
 
-  it("still hands off a mailto: link when isTopFrame is undefined (Android)", async () => {
-    // Regression: react-native-webview's Android native code never sets
-    // isTopFrame on the event at all (only iOS does), so on a real Android
-    // device this arrives as undefined rather than true/false. A `!isTopFrame`
-    // check would have treated that the same as `isTopFrame: false` and let
-    // every request — including this one — fall through to the WebView's
-    // own (failing) loader instead of ever reaching the mailto hand-off.
+  it("still hands off a mailto: link when isTopFrame is undefined", async () => {
+    // A missing isTopFrame must count as top frame: a `!isTopFrame` check
+    // would treat it like `isTopFrame: false` and let the request fall
+    // through to the WebView's own (failing) loader instead of reaching the
+    // mailto hand-off.
     const expoLinking = jest.requireMock("expo-linking");
     await render(
       <EdgelessWebview uri="https://volksverpetzer.de/impressum-volksverpetzer/" />,
@@ -534,5 +532,64 @@ describe("EdgelessWebview redirects", () => {
       uri,
       { replace: true },
     );
+  });
+});
+
+describe("EdgelessWebview same-page check", () => {
+  beforeEach(() => {
+    mockLastWebViewProps = null;
+    jest.clearAllMocks();
+  });
+
+  it.each(["https://www.instagram.com/", "https://t.me/"])(
+    "hands a link to another site's front page (%s) off from a root page",
+    async (url) => {
+      // Regression: the same-page check compared paths only, so on a root
+      // page (empty path) any other site's front page counted as "the same
+      // page" and loaded inside the app.
+      const linkingHelpers = jest.requireMock("#/helpers/Linking");
+      await render(<EdgelessWebview uri="https://volksverpetzer.de/" />);
+      await fireLoadEnd("https://volksverpetzer.de/");
+
+      const result = mockLastWebViewProps.onShouldStartLoadWithRequest({
+        url,
+        isTopFrame: true,
+        navigationType: "click",
+      });
+
+      expect(result).toBe(false);
+      expect(linkingHelpers.onLinkPress).toHaveBeenCalledWith(
+        url,
+        expect.anything(),
+        "https://volksverpetzer.de/",
+      );
+    },
+  );
+
+  it.each([
+    "https://volksverpetzer.de/ltw-lsa/",
+    "https://www.volksverpetzer.de/ltw-lsa",
+  ])("still allows the same page under %s", async (url) => {
+    const linkingHelpers = jest.requireMock("#/helpers/Linking");
+    await render(<EdgelessWebview uri="https://volksverpetzer.de/ltw-lsa" />);
+
+    const result = mockLastWebViewProps.onShouldStartLoadWithRequest({
+      url,
+      isTopFrame: true,
+      navigationType: "other",
+    });
+
+    expect(result).toBe(true);
+    expect(linkingHelpers.onLinkPress).not.toHaveBeenCalled();
+  });
+
+  it("does not retry the slash for a 404 on another host with the same path", async () => {
+    await render(<EdgelessWebview uri="https://volksverpetzer.de/ltw-lsa/" />);
+
+    await fireHttpError("https://cdn.example.com/ltw-lsa/", 404);
+
+    expect(mockLastWebViewProps.source).toEqual({
+      uri: "https://volksverpetzer.de/ltw-lsa/",
+    });
   });
 });
