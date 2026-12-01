@@ -82,6 +82,7 @@ const extraConfig: ExtraConfigType = {
     insta: [
       { handle: "mimikama_org", label: "Instagram Slides", enabled: true },
     ],
+    podcast: { enabled: true },
   },
   colorScheme: colorScheme,
   assets: assets,
