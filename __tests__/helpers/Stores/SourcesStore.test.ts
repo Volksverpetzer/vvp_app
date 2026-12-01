@@ -294,4 +294,106 @@ describe("SourcesStore", () => {
       ]);
     });
   });
+
+  it("logs instead of throwing when adding a source fails", async () => {
+    const error = new Error("disk full");
+    jest.spyOn(BaseStore, "getItem").mockRejectedValue(error);
+    const consoleError = jest
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+
+    await SourcesStore.onAddSource("https://a.example/" as never, "s");
+
+    expect(consoleError).toHaveBeenCalledWith("Error adding source:", error);
+  });
+
+  describe("setStoredSources", () => {
+    it("writes the given sources", async () => {
+      const setItem = jest.spyOn(BaseStore, "setItem").mockResolvedValue();
+      const sources = {
+        "https://a.example/": { slug: "s", text: "A", date: "d" },
+      } as never;
+
+      await SourcesStore.setStoredSources(sources);
+
+      expect(setItem).toHaveBeenCalledWith("sources", JSON.stringify(sources));
+    });
+
+    it("logs instead of throwing when saving fails", async () => {
+      const error = new Error("disk full");
+      jest.spyOn(BaseStore, "setItem").mockRejectedValue(error);
+      const consoleError = jest
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+
+      await SourcesStore.setStoredSources({} as never);
+
+      expect(consoleError).toHaveBeenCalledWith("Error saving sources:", error);
+    });
+  });
+
+  describe("removeSource", () => {
+    const stored = {
+      "https://a.example/": { slug: "s", text: "A", date: "d" },
+      "https://b.example/": { slug: "s", text: "A", date: "d" },
+    };
+
+    beforeEach(() => {
+      jest
+        .spyOn(BaseStore, "getItem")
+        .mockResolvedValue(JSON.stringify(stored));
+      jest
+        .spyOn(BaseStore, "parseJSON")
+        .mockImplementation((json) => JSON.parse(json as string));
+    });
+
+    it("removes the source and keeps the others", async () => {
+      const setItem = jest.spyOn(BaseStore, "setItem").mockResolvedValue();
+
+      await SourcesStore.removeSource("https://a.example/" as never);
+
+      expect(setItem).toHaveBeenCalledWith(
+        "sources",
+        JSON.stringify({ "https://b.example/": stored["https://b.example/"] }),
+      );
+    });
+
+    it("does not write when the source isn't stored", async () => {
+      const setItem = jest.spyOn(BaseStore, "setItem").mockResolvedValue();
+
+      await SourcesStore.removeSource("https://c.example/" as never);
+
+      expect(setItem).not.toHaveBeenCalled();
+    });
+
+    it("logs instead of throwing when removing fails", async () => {
+      const error = new Error("disk full");
+      jest.spyOn(BaseStore, "setItem").mockRejectedValue(error);
+      const consoleError = jest
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+
+      await SourcesStore.removeSource("https://a.example/" as never);
+
+      expect(consoleError).toHaveBeenCalledWith(
+        "Error removing source:",
+        error,
+      );
+    });
+  });
+
+  it("keeps running queued changes after one fails", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    const setItem = jest
+      .spyOn(BaseStore, "setItem")
+      .mockRejectedValueOnce(new Error("disk full"))
+      .mockResolvedValue();
+
+    await Promise.all([
+      SourcesStore.setStoredSources({} as never),
+      SourcesStore.setStoredSources({} as never),
+    ]);
+
+    expect(setItem).toHaveBeenCalledTimes(2);
+  });
 });

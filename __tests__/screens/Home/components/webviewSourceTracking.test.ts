@@ -238,6 +238,15 @@ describe("recordSourceClick", () => {
     expect(SourcesStore.onAddSource).not.toHaveBeenCalled();
   });
 
+  it("skips a page without a slug, e.g. the front page", async () => {
+    await recordSourceClick({
+      href: "https://example.org/",
+      pageUrl: "https://www.mimikama.org/",
+      title: "T",
+    });
+    expect(SourcesStore.onAddSource).not.toHaveBeenCalled();
+  });
+
   it("does nothing with engagement disabled", async () => {
     mockConfig.enableEngagement = false;
     await recordSourceClick({

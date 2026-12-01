@@ -642,6 +642,29 @@ describe("EdgelessWebview source tracking", () => {
     });
   });
 
+  it("logs instead of throwing when saving the source fails", async () => {
+    const error = new Error("disk full");
+    mockRecordSourceClick.mockRejectedValueOnce(error);
+    const consoleWarn = jest
+      .spyOn(console, "warn")
+      .mockImplementation(() => {});
+    await render(<EdgelessWebview uri="https://volksverpetzer.de/a/" />);
+    const data = JSON.stringify({
+      type: "vvp:source-click",
+      href: "https://example.org/source",
+    });
+
+    await act(async () => {
+      mockLastWebViewProps.onMessage({
+        nativeEvent: { data, url: "https://volksverpetzer.de/a/" },
+      });
+      await Promise.resolve();
+    });
+
+    expect(consoleWarn).toHaveBeenCalledWith("Failed to save source:", error);
+    consoleWarn.mockRestore();
+  });
+
   it("ignores unrelated page messages", async () => {
     await render(<EdgelessWebview uri="https://volksverpetzer.de/a/" />);
 
