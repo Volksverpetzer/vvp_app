@@ -23,6 +23,7 @@ jest.mock("#/constants/Config", () => ({
   default: {
     apiUrl: "https://api.example.com",
     wpUrl: "https://www.volksverpetzer.de",
+    enableAnalytics: true,
   },
 }));
 
@@ -255,6 +256,30 @@ describe("Engagement", () => {
 
       expect(consoleErrorSpy).toHaveBeenCalledWith("getLinks error:", error);
       expect(result).toEqual([]);
+    });
+  });
+
+  describe("without analytics", () => {
+    // The counts come from Plausible. A variant without analytics (Mimikama)
+    // has no Plausible site, and the proxy rejects it, so every request would
+    // only fail and log an error.
+    beforeEach(() => {
+      (Config as { enableAnalytics: boolean }).enableAnalytics = false;
+    });
+
+    afterEach(() => {
+      (Config as { enableAnalytics: boolean }).enableAnalytics = true;
+    });
+
+    it("returns empty counts without a request", async () => {
+      const url = "https://www.mimikama.org/article/";
+
+      await expect(getViews(url)).resolves.toBe(0);
+      await expect(getShares(url)).resolves.toBe(0);
+      await expect(getFavs(url)).resolves.toBe(0);
+      await expect(getLinks(url)).resolves.toEqual([]);
+      expect(getSpy).not.toHaveBeenCalled();
+      expect(consoleErrorSpy).not.toHaveBeenCalled();
     });
   });
 });

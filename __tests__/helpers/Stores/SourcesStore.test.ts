@@ -261,4 +261,37 @@ describe("SourcesStore", () => {
       expect(result).toEqual({});
     });
   });
+
+  describe("concurrent writes", () => {
+    it("keeps both sources when two are added before either write finishes", async () => {
+      // Regression: onAddSource reads, merges and writes the whole object. Two
+      // taps in quick succession both read the old object, and the second
+      // write dropped the first source.
+      let stored: string | null = null;
+      jest
+        .spyOn(BaseStore, "getItem")
+        .mockImplementation(() => Promise.resolve(stored));
+      jest
+        .spyOn(BaseStore, "setItem")
+        .mockImplementation(async (_key: string, value: string) => {
+          await new Promise((resolve) => setTimeout(resolve, 5));
+          stored = value;
+        });
+      jest
+        .spyOn(BaseStore, "parseJSON")
+        .mockImplementation((json, fallback) =>
+          json ? JSON.parse(json as string) : fallback,
+        );
+
+      await Promise.all([
+        SourcesStore.onAddSource("https://a.example/" as never, "slug", "A"),
+        SourcesStore.onAddSource("https://b.example/" as never, "slug", "A"),
+      ]);
+
+      expect(Object.keys(JSON.parse(stored ?? "{}")).sort()).toEqual([
+        "https://a.example/",
+        "https://b.example/",
+      ]);
+    });
+  });
 });
