@@ -17,38 +17,8 @@ minimumReleaseAgeExclude:
   # Temporary: design-tokens 1.0.0 (2026-11-30 09:20 UTC, color/variant
   # split, borderControl). Remove after 2026-12-01 09:21 UTC.
   - "@volksverpetzer/design-tokens@1.0.0"
-  - "@expo/cli@58.1.22"
-  - "@expo/metro-config@58.0.24"
-  - "@expo/router-server@58.0.24"
-  - "@noxcturnal/noxcturnal-darwin-arm64@0.1.14"
-  - "@noxcturnal/noxcturnal-darwin-x64@0.1.14"
-  - "@noxcturnal/noxcturnal-linux-arm64-gnu@0.1.14"
-  - "@noxcturnal/noxcturnal-linux-arm64-musl@0.1.14"
-  - "@noxcturnal/noxcturnal-linux-x64-gnu@0.1.14"
-  - "@noxcturnal/noxcturnal-linux-x64-musl@0.1.14"
-  - "@noxcturnal/noxcturnal-win32-arm64-msvc@0.1.14"
-  - "@noxcturnal/noxcturnal-win32-x64-msvc@0.1.14"
-  - babel-preset-expo@58.0.27
-  - expo-dev-client@58.0.22
-  - expo-dev-launcher@58.1.0
-  - expo-file-system@58.0.15
-  - expo-router@58.0.33
-  - expo-web-browser@58.1.0
-  - expo@58.1.0
-  - jest-expo@58.0.16
-  - noxcturnal@0.1.14
-  - "@expo/config-plugins@58.0.14"
-  - "@expo/config@58.0.13"
-  - "@expo/fingerprint@0.22.0"
-  - "@expo/inline-modules@0.2.11"
-  - "@expo/local-build-cache-provider@58.0.13"
-  - "@expo/metro-file-map@58.0.7"
-  - "@expo/prebuild-config@58.0.21"
-  - expo-modules-core@58.2.0
-  - expo-modules-jsi@58.0.24
-  - expo-glass-effect@58.0.6
-  - expo-image@58.0.19
-  - expo-notifications@58.1.10
-  - expo-sharing@58.0.24
-  - expo-splash-screen@58.0.15
-  - expo-updates@58.0.23
+  - "@atproto/api@0.32.11"
+  - "@atproto/common-web@0.5.21"
+  - "@atproto/lexicon@0.7.23"
+  - "@atproto/syntax@0.8.0"
+  - "@atproto/xrpc@0.8.22"
