@@ -108,7 +108,7 @@ The one-time cards at the top of the home feed are **not in the app code**. They
 - Volksverpetzer: `https://vvpapps.b-cdn.net/announcements/volksverpetzer.json`
 - Mimikama: `https://vvpapps.b-cdn.net/announcements/mimikama.json`
 
-Copies of both files are kept in `announcements/` in this repo. To add or remove a card, edit the copy here, upload it to Bunny under the same path, and **purge the Bunny cache** for it. Keep the two in sync: the app only ever reads the Bunny file. No release is needed. The app fetches the file when the home feed opens, when the app returns to the foreground and on pull-to-refresh, and caches the last good copy. If the fetch fails, it keeps using that copy. A new card never pops in above posts that are already on screen: if it arrives after the feed has loaded, it shows on the next pull-to-refresh or app start.
+Copies of both files are kept in `announcements/` in this repo. To add or remove a card, edit the copy here, upload it to Bunny under the same path, and **purge the Bunny cache** for it. Keep the two in sync: the app only ever reads the Bunny file. No release is needed. The app fetches the file when the home feed opens, when the app returns to the foreground and on pull-to-refresh, and caches the last good copy. If the fetch fails, it keeps using that copy. A new card never pushes down posts someone is reading: if it arrives while the feed is scrolled down, it appears once the feed is back at the top.
 
 ```json
 {
