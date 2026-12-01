@@ -614,6 +614,10 @@ describe("EdgelessWebview source tracking", () => {
     expect(script).toEqual(
       expect.stringContaining("complianz-gdpr/cookiebanner/js/complianz"),
     );
+    // Injected again after load: Android doesn't reliably run the early one.
+    expect(mockLastWebViewProps.injectedJavaScript).toEqual(
+      expect.stringContaining("vvp:source-click"),
+    );
   });
 
   it("records a source click the page reports", async () => {
@@ -621,12 +625,13 @@ describe("EdgelessWebview source tracking", () => {
     const data = JSON.stringify({
       type: "vvp:source-click",
       href: "https://example.org/source",
-      pageUrl: "https://volksverpetzer.de/a/",
       title: "A",
     });
 
     await act(async () => {
-      mockLastWebViewProps.onMessage({ nativeEvent: { data } });
+      mockLastWebViewProps.onMessage({
+        nativeEvent: { data, url: "https://volksverpetzer.de/a/" },
+      });
       await Promise.resolve();
     });
 
@@ -641,7 +646,9 @@ describe("EdgelessWebview source tracking", () => {
     await render(<EdgelessWebview uri="https://volksverpetzer.de/a/" />);
 
     await act(async () => {
-      mockLastWebViewProps.onMessage({ nativeEvent: { data: "hello" } });
+      mockLastWebViewProps.onMessage({
+        nativeEvent: { data: "hello", url: "https://volksverpetzer.de/a/" },
+      });
       await Promise.resolve();
     });
 

@@ -67,11 +67,16 @@ const loadScript = ({
     ReactNativeWebView: { postMessage },
     location: { href: PAGE_URL },
   };
-  new Function("document", "window", "location", SOURCE_CLICK_SCRIPT)(
-    document,
-    window,
-    window.location,
-  );
+  const run = () =>
+    new Function("document", "window", SOURCE_CLICK_SCRIPT)(document, window);
+  run();
+  const listeners = () => (clickListener ? 1 : 0);
+  let installs = 0;
+  const addEventListener = document.addEventListener;
+  document.addEventListener = (type, listener) => {
+    installs += 1;
+    addEventListener(type, listener);
+  };
 
   const click = (href: string, matches: string[]) => {
     const link = {
@@ -86,7 +91,7 @@ const loadScript = ({
     };
     clickListener?.({ target });
   };
-  return { click, postMessage };
+  return { click, postMessage, run, listeners, installs: () => installs };
 };
 
 describe("SOURCE_CLICK_SCRIPT", () => {
@@ -95,7 +100,9 @@ describe("SOURCE_CLICK_SCRIPT", () => {
     click("https://www.bundesgerichtshof.de/pm", [".entry-content"]);
 
     expect(postMessage).toHaveBeenCalledTimes(1);
-    expect(parseSourceClickMessage(postMessage.mock.calls[0][0])).toEqual({
+    expect(
+      parseSourceClickMessage(postMessage.mock.calls[0][0], PAGE_URL),
+    ).toEqual({
       href: "https://www.bundesgerichtshof.de/pm",
       pageUrl: PAGE_URL,
       title: "BGH: Bund haftet",
@@ -114,14 +121,18 @@ describe("SOURCE_CLICK_SCRIPT", () => {
     expect(postMessage).not.toHaveBeenCalled();
   });
 
-  it.each(["aside", "nav", "dialog", ".shariff", '[class*="share"]'])(
-    "ignores links inside %s within the article text",
-    (container) => {
-      const { click, postMessage } = loadScript();
-      click("https://steady.page/plans/x", [".entry-content", container]);
-      expect(postMessage).not.toHaveBeenCalled();
-    },
-  );
+  it.each([
+    "aside",
+    "nav",
+    "dialog",
+    ".shariff",
+    ".mkfb-widget",
+    '[class*="share"]',
+  ])("ignores links inside %s within the article text", (container) => {
+    const { click, postMessage } = loadScript();
+    click("https://steady.page/plans/x", [".entry-content", container]);
+    expect(postMessage).not.toHaveBeenCalled();
+  });
 
   it("ignores pages that aren't a single post", () => {
     const { click, postMessage } = loadScript({ bodyClasses: ["page"] });
@@ -132,20 +143,55 @@ describe("SOURCE_CLICK_SCRIPT", () => {
   it("falls back to the document title without a heading", () => {
     const { click, postMessage } = loadScript({ heading: null });
     click("https://example.org/", [".entry-content"]);
-    expect(parseSourceClickMessage(postMessage.mock.calls[0][0])?.title).toBe(
-      "Fallback title – Mimikama",
-    );
+    expect(
+      parseSourceClickMessage(postMessage.mock.calls[0][0], PAGE_URL)?.title,
+    ).toBe("Fallback title – Mimikama");
+  });
+
+  it("installs its listener only once when injected before and after load", () => {
+    const { run, installs, listeners } = loadScript();
+    expect(listeners()).toBe(1);
+    run();
+    expect(installs()).toBe(0);
   });
 });
 
 describe("parseSourceClickMessage", () => {
+  const message = (href: unknown) =>
+    JSON.stringify({ type: "vvp:source-click", href, title: "T" });
+
   it.each([
     "not json",
     JSON.stringify({ type: "other", href: "https://a.de" }),
-    JSON.stringify({ type: "vvp:source-click", href: "javascript:alert(1)" }),
-    JSON.stringify({ type: "vvp:source-click", href: "https://a.de" }),
+    message("javascript:alert(1)"),
+    message("https://"),
+    message(42),
   ])("rejects %s", (data) => {
-    expect(parseSourceClickMessage(data)).toBeUndefined();
+    expect(parseSourceClickMessage(data, PAGE_URL)).toBeUndefined();
+  });
+
+  it("upgrades http sources to https, like the native renderer", () => {
+    expect(
+      parseSourceClickMessage(message("http://example.org/a"), PAGE_URL)?.href,
+    ).toBe("https://example.org/a");
+  });
+
+  it("takes the page URL from the WebView, not from the message", () => {
+    const data = JSON.stringify({
+      type: "vvp:source-click",
+      href: "https://example.org/a",
+      pageUrl: "https://www.mimikama.org/fake-article/",
+    });
+    expect(parseSourceClickMessage(data, PAGE_URL)?.pageUrl).toBe(PAGE_URL);
+  });
+
+  it("rejects messages from pages outside the app's own sites", () => {
+    expect(
+      parseSourceClickMessage(
+        message("https://example.org/a"),
+        "https://evil.example/article/",
+      ),
+    ).toBeUndefined();
   });
 });
 

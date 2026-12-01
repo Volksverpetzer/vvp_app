@@ -112,7 +112,7 @@ const INJECTED_BEFORE_CONTENT = BLOCK_COMPLIANZ_SCRIPT + SOURCE_CLICK_SCRIPT;
 // Tapped source links reported by SOURCE_CLICK_SCRIPT go to "Meine Quellen".
 // Any other message (the page is a website) is ignored.
 const handleMessage = ({ nativeEvent }: WebViewMessageEvent) => {
-  const click = parseSourceClickMessage(nativeEvent.data);
+  const click = parseSourceClickMessage(nativeEvent.data, nativeEvent.url);
   if (!click) return;
   recordSourceClick(click).catch((error) =>
     console.warn("Failed to save source:", error),
@@ -311,6 +311,9 @@ const EdgelessWebview = ({
           return false;
         }}
         injectedJavaScriptBeforeContentLoaded={INJECTED_BEFORE_CONTENT}
+        // Android doesn't reliably run the early injection above; the source
+        // click listener installs itself only once (see SOURCE_CLICK_SCRIPT).
+        injectedJavaScript={SOURCE_CLICK_SCRIPT}
         onMessage={handleMessage}
         allowsBackForwardNavigationGestures={true}
         startInLoadingState={true}

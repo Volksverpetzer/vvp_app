@@ -29,13 +29,21 @@ export const SOURCE_CLICK_MESSAGE = "vvp:source-click";
  *
  * Runs before the page's own scripts (injectedJavaScriptBeforeContentLoaded)
  * and listens in the capture phase, so a page script that stops the click
- * from propagating can't hide it. It only observes: navigation still goes
- * through onShouldStartLoadWithRequest as before.
+ * from propagating can't hide it. Android doesn't reliably run that early
+ * injection, so the same script is injected again after load
+ * (injectedJavaScript); the flag on `window` installs the listener only once.
+ * It only observes: navigation still goes through
+ * onShouldStartLoadWithRequest as before.
+ *
+ * The page URL isn't part of the message: the app takes it from the WebView
+ * itself (see parseSourceClickMessage).
  */
 export const SOURCE_CLICK_SCRIPT = `
   (function () {
+    if (window.__vvpSourceClickListener) return;
+    window.__vvpSourceClickListener = true;
     var CONTENT = ".entry-content, .et_pb_post_content";
-    var EXCLUDED = 'aside, nav, dialog, .shariff, [class*="share"]';
+    var EXCLUDED = 'aside, nav, dialog, .shariff, .mkfb-widget, [class*="share"]';
     document.addEventListener(
       "click",
       function (event) {
@@ -52,7 +60,6 @@ export const SOURCE_CLICK_SCRIPT = `
             JSON.stringify({
               type: "${SOURCE_CLICK_MESSAGE}",
               href: link.href,
-              pageUrl: window.location.href,
               title: title,
             })
           );
@@ -70,12 +77,40 @@ export interface SourceClick {
   title?: string;
 }
 
+const internalHosts = (): string[] =>
+  getInternalWpHosts(Config.wpUrl, Config.feeds?.wp);
+
+/**
+ * Returns `url` as an https URL with a host, or undefined. `http://` is
+ * upgraded to https, as the native renderer does for article links.
+ */
+const toHttpsUrl = (url: unknown): HttpsUrl | undefined => {
+  if (typeof url !== "string") return undefined;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return undefined;
+    }
+    if (!parsed.hostname) return undefined;
+    parsed.protocol = "https:";
+    const normalized = parsed.toString();
+    return isHttpsUrl(normalized) ? normalized : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 /**
  * Parses a WebView message into a source click, or returns undefined for any
  * other message. The page is a website, so its messages are untrusted input.
+ * @param data - The message the page posted.
+ * @param pageUrl - URL of the page that posted it, as reported by the WebView
+ *   itself (`nativeEvent.url`), so the page can't claim to be another
+ *   article. Only pages on the app's own sites are accepted.
  */
 export const parseSourceClickMessage = (
   data: string,
+  pageUrl: string,
 ): SourceClick | undefined => {
   let message: unknown;
   try {
@@ -84,13 +119,17 @@ export const parseSourceClickMessage = (
     return undefined;
   }
   if (typeof message !== "object" || message === null) return undefined;
-  const { type, href, pageUrl, title } = message as Record<string, unknown>;
+  const { type, href, title } = message as Record<string, unknown>;
   if (type !== SOURCE_CLICK_MESSAGE) return undefined;
-  if (typeof href !== "string" || !isHttpsUrl(href)) return undefined;
-  if (typeof pageUrl !== "string" || !isHttpsUrl(pageUrl)) return undefined;
+  const source = toHttpsUrl(href);
+  const page = toHttpsUrl(pageUrl);
+  if (!source || !page) return undefined;
+  if (!internalHosts().includes(normalizeHost(new URL(page).hostname))) {
+    return undefined;
+  }
   return {
-    href,
-    pageUrl,
+    href: source,
+    pageUrl: page,
     title: typeof title === "string" && title ? title : undefined,
   };
 };
@@ -113,7 +152,7 @@ export const recordSourceClick = async ({
 }: SourceClick): Promise<void> => {
   if (!Config.enableEngagement) return;
   const host = normalizeHost(Linking.parse(href).hostname ?? "");
-  if (getInternalWpHosts(Config.wpUrl, Config.feeds?.wp).includes(host)) {
+  if (internalHosts().includes(host)) {
     return;
   }
   const slug = slugOf(pageUrl);
