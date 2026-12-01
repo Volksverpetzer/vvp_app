@@ -154,7 +154,13 @@ export interface TiktokPostProperties {
 export interface PodcastEpisodeProperties {
   id: string;
   title: string;
+  /** Plain-text intro (Podigee's <description>), shown on the feed card. */
   description: string;
+  /**
+   * Full show notes as HTML (content:encoded), incl. sources and links.
+   * Missing from older server versions and favorites saved before it.
+   */
+  content_html?: string | null;
   published_at: string | null;
   link: HttpsUrl | null;
   audio_url: string;
