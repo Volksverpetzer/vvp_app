@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import * as Linking from "expo-linking";
 
 import PodcastShowNotes from "#/components/posts/PodcastShowNotes";
@@ -74,5 +74,39 @@ describe("PodcastShowNotes", () => {
     fireEvent.press(getByText("Schreib uns"));
     expect(Linking.openURL).toHaveBeenCalledWith("mailto:info@example.com");
     expect(onLinkPress).not.toHaveBeenCalled();
+  });
+
+  it("warns instead of throwing when the OS can't open a mailto: link", async () => {
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    const error = new Error("no mail app");
+    jest.mocked(Linking.openURL).mockRejectedValueOnce(error);
+    const { getByText } = await render(
+      <PodcastShowNotes
+        html={html}
+        episodeLink={EPISODE_LINK}
+        horizontalPadding={32}
+      />,
+    );
+    fireEvent.press(getByText("Schreib uns"));
+    await waitFor(() =>
+      expect(warn).toHaveBeenCalledWith(
+        "Failed to open link:",
+        "mailto:info@example.com",
+        error,
+      ),
+    );
+    warn.mockRestore();
+  });
+
+  it("ignores links it can't open, also without an episode link", async () => {
+    const { getByText } = await render(
+      <PodcastShowNotes
+        html='<p><a href="tel:+491234">Ruf an</a></p>'
+        horizontalPadding={32}
+      />,
+    );
+    fireEvent.press(getByText("Ruf an"));
+    expect(onLinkPress).not.toHaveBeenCalled();
+    expect(Linking.openURL).not.toHaveBeenCalled();
   });
 });
