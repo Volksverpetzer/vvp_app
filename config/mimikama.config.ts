@@ -74,7 +74,7 @@ const extraConfig: ExtraConfigType = {
   },
   enableActions: false,
   enableAnalytics: false,
-  enableEngagement: false,
+  enableEngagement: true,
   feeds: {
     wp: [
       { handle: "https://www.mimikama.org", label: "Artikel", enabled: true },

@@ -238,8 +238,8 @@ importers:
         specifier: 0.82.0
         version: 0.82.0(expo@58.1.0)(react-native-webview@14.0.1(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       '@volksverpetzer/design-tokens':
-        specifier: 1.0.0
-        version: 1.0.0
+        specifier: 1.1.0
+        version: 1.1.0
       buffer:
         specifier: 6.0.3
         version: 6.0.3
@@ -2695,8 +2695,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@volksverpetzer/design-tokens@1.0.0':
-    resolution: {integrity: sha512-sCl+gcx0GMcI7bbZLfuXLDKNHtcn6io+wb88BrEwjwPMKwpl2eHIu9upZB7gnPJtV5R0c6ZRpr+JLP2ut5vGqw==}
+  '@volksverpetzer/design-tokens@1.1.0':
+    resolution: {integrity: sha512-MWad64VtuMBkXDoYeTfMLGEEsgFFpF1D6zvkyKjcnYL3GE1eLAVmv1n11b4TF+pDUGJXH0IQcA9L+oPrGtD4kQ==}
 
   '@volksverpetzer/eslint-plugin-react-native-a11y@3.6.0':
     resolution: {integrity: sha512-QiGKkNmTUFa9NSEWunYE0wP2wUO6vDQGw3qNAbh56sxLe4noGdTyUgUVsTfZlR7kDNq3DtCRC+qFwhwDli76Sw==}
@@ -9507,7 +9507,7 @@ snapshots:
   '@unrs/resolver-binding-win32-x64-msvc@1.12.2':
     optional: true
 
-  '@volksverpetzer/design-tokens@1.0.0': {}
+  '@volksverpetzer/design-tokens@1.1.0': {}
 
   '@volksverpetzer/eslint-plugin-react-native-a11y@3.6.0(eslint@9.39.5(supports-color@8.1.1))':
     dependencies:

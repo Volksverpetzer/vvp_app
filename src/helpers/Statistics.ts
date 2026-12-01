@@ -5,13 +5,33 @@ import type { StatsKeyType } from "./Stores/StatisticsStore";
 import StatisticsStore from "./Stores/StatisticsStore";
 import { WEEK_IN_MS } from "./utils/time";
 
+// updateData reads, changes and writes back a statistic. Two overlapping
+// updates (e.g. two source taps in quick succession) would both read the old
+// count and lose an increment, so updates run one after another.
+let pendingUpdate: Promise<void> = Promise.resolve();
+
 const Statistics = {
   /**
    * Update the statistics for a specific key.
    * @param key - The key to update the count and (maybe) the streak for
    * @param condition - An optional condition function to execute after counting the streak
    */
-  async updateData(
+  updateData(
+    key: StatsKeyType,
+    condition?: (statistic: StatisticsType) => Promise<void> | void,
+  ): Promise<void> {
+    const update = () => Statistics.applyUpdate(key, condition);
+    const run = pendingUpdate.then(update, update);
+    pendingUpdate = run.catch(() => undefined);
+    return run;
+  },
+
+  /**
+   * Does the actual update for updateData; call updateData instead.
+   * @param key - The key to update the count and (maybe) the streak for
+   * @param condition - An optional condition function to execute after counting the streak
+   */
+  async applyUpdate(
     key: StatsKeyType,
     condition?: (statistic: StatisticsType) => Promise<void> | void,
   ): Promise<void> {
