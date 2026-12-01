@@ -1,7 +1,7 @@
 {
   "name": "vvp_app",
-  "version": "2.5.10",
-  "versionCode": 2611301,
+  "version": "2.5.11",
+  "versionCode": 2612011,
   "main": "expo-router/entry",
   "expo": {
     "install": {

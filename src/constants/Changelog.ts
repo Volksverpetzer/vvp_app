@@ -2,13 +2,13 @@
 import { isMimikama } from "#/helpers/utils/variant";
 
 const volksverpetzerNotes =
-  "- Technische Aktualisierungen und kleine Fehlerbehebungen";
+  "- Links auf andere Seiten öffnen sich wieder im Browser statt in der App\n- Neue Hinweise oben im Feed erscheinen jetzt ohne Neustart der App\n- Quellen aus Artikeln in der Webansicht landen jetzt auch in „Meine Quellen“\n- Technische Aktualisierungen und kleine Fehlerbehebungen";
 const mimikamaNotes =
-  "Technische Aktualisierungen und kleine Fehlerbehebungen.";
+  "Neues Design in den aktuellen Mimikama-Farben, mit neuem App-Icon. Artikel lassen sich jetzt als Favoriten speichern, und Quellen, die du in Artikeln öffnest, findest du unter „Meine Quellen“. Dazu technische Aktualisierungen und kleine Fehlerbehebungen.";
 
 const Changelog = {
-  version: "2.5.10",
-  versionCode: 2611301,
+  version: "2.5.11",
+  versionCode: 2612011,
   notes: isMimikama ? mimikamaNotes : volksverpetzerNotes,
   showDialog: false,
 };
