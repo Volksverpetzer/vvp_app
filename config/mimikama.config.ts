@@ -86,7 +86,7 @@ const extraConfig: ExtraConfigType = {
   },
   colorScheme: colorScheme,
   assets: assets,
-  themeColor: "#db0301",
+  themeColor: colorScheme.light.primary,
   // The new logo is a dark wordmark on transparent: show it on the app icon's
   // light background, wider than the default 100dp so it stays readable.
   // Android 12+ clips the splash icon to a 192dp circle, so keep the
