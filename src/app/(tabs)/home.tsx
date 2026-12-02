@@ -1,4 +1,4 @@
-import Constants from "expo-constants";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useContext, useEffect, useRef, useState } from "react";
 import { Animated, View } from "react-native";
@@ -23,6 +23,8 @@ import { useTabBarClearance } from "#/hooks/useTabBarClearance";
 import type { FeedProperties } from "#/screens/Home/components/Feed";
 import Feed from "#/screens/Home/components/Feed";
 import Fetcher from "#/screens/Home/fetchers/FeedFetcher";
+
+import mimikamaLogo from "#assets/images/mimikama/logo_header.png";
 
 /**
  * HomeScreen is the main feed view. It fetches multiple social feeds
@@ -71,7 +73,19 @@ const HomeScreen = () => {
           isVolksverpetzer ? (
             <LogoBig color={color} style={{ marginLeft: spacing.xl }} />
           ) : (
-            Constants.expoConfig.name
+            <View style={globalStyles.centered}>
+              {/* eslint-disable-next-line @volksverpetzer/react-native-a11y/has-accessibility-hint -- non-interactive logo: the label names it, there is no action for a hint to explain. */}
+              <Image
+                accessibilityRole="header"
+                source={mimikamaLogo}
+                accessibilityLabel="Mimikama"
+                contentFit="contain"
+                // The two-tone wordmark has a dark slate half that vanishes on
+                // the dark header: show it in the text color there instead.
+                tintColor={colorScheme === "dark" ? color : undefined}
+                style={{ width: 220, aspectRatio: 904 / 197 }}
+              />
+            </View>
           )
         }
         scrollOffsetY={scrollOffsetY}
