@@ -6,6 +6,7 @@ import { ScrollView } from "react-native-gesture-handler";
 
 import AudioPlayer from "#/components/audio/AudioPlayer";
 import NavBar from "#/components/bars/NavBar";
+import PodcastShowNotes from "#/components/posts/PodcastShowNotes";
 import Typography from "#/components/ui/Typography";
 import UiSpace from "#/components/ui/UiSpace";
 import UiSpinner from "#/components/ui/UiSpinner";
@@ -151,13 +152,23 @@ const PodcastScreen = () => {
         />
         <UiSpace size={spacing.md} />
 
-        {!!episode.description && (
-          <Typography
-            type="body"
-            style={{ paddingHorizontal: POST_PADDING_HORIZONTAL }}
-          >
-            {episode.description}
-          </Typography>
+        {episode.content_html ? (
+          <View style={{ paddingHorizontal: POST_PADDING_HORIZONTAL }}>
+            <PodcastShowNotes
+              html={episode.content_html}
+              episodeLink={episode.link ?? undefined}
+              horizontalPadding={POST_PADDING_HORIZONTAL}
+            />
+          </View>
+        ) : (
+          !!episode.description && (
+            <Typography
+              type="body"
+              style={{ paddingHorizontal: POST_PADDING_HORIZONTAL }}
+            >
+              {episode.description}
+            </Typography>
+          )
         )}
 
         {episode.link && (

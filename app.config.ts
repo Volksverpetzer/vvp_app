@@ -112,7 +112,10 @@ const config = ({ config }: ConfigContext): ExpoConfig => {
         "expo-splash-screen",
         {
           image: variableConfig.assets.splash,
-          backgroundColor: variableConfig.extraConfig.themeColor,
+          backgroundColor:
+            variableConfig.extraConfig.splashBackgroundColor ??
+            variableConfig.extraConfig.themeColor,
+          imageWidth: variableConfig.extraConfig.splashImageWidth,
         },
       ],
       // Dev builds only: skip the dev menu's first-launch intro, which blocks

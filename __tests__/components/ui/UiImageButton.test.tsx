@@ -27,6 +27,19 @@ describe("UiImageButton", () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it("shows the whole image instead of cropping it", async () => {
+    const { Image } = jest.requireMock<{ Image: jest.Mock }>("expo-image");
+    Image.mockClear();
+    await render(<UiImageButton source={source} onPress={jest.fn()} />);
+    const props = Image.mock.calls[0][0] as {
+      contentFit: string;
+      style: { height: number; aspectRatio: number };
+    };
+    expect(props.contentFit).toBe("contain");
+    expect(props.style.height).toBe(40);
+    expect(props.style.aspectRatio).toBeCloseTo(561 / 93);
+  });
+
   it("exposes accessibilityLabel", async () => {
     const { getByLabelText } = await render(
       <UiImageButton

@@ -1,0 +1,1 @@
+Neues Design in den aktuellen Mimikama-Farben, mit neuem App-Icon. Artikel lassen sich jetzt als Favoriten speichern, und Quellen, die du in Artikeln öffnest, findest du unter „Meine Quellen“. Dazu technische Aktualisierungen und kleine Fehlerbehebungen.
