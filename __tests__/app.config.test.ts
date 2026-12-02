@@ -7,7 +7,12 @@ import {
   jest,
 } from "@jest/globals";
 
-type ConfigFn = (ctx: { config: object }) => { extra: Record<string, unknown> };
+type PluginEntry = string | [string, Record<string, unknown>];
+type LoadedConfig = {
+  extra: Record<string, unknown>;
+  plugins: PluginEntry[];
+};
+type ConfigFn = (ctx: { config: object }) => LoadedConfig;
 
 describe("app.config extra", () => {
   beforeEach(() => {
@@ -20,7 +25,7 @@ describe("app.config extra", () => {
     delete process.env.APP;
   });
 
-  function loadConfig(): { extra: Record<string, unknown> } {
+  function loadConfig(): LoadedConfig {
     const { default: fn } = require("../app.config") as { default: ConfigFn };
     return fn({ config: {} });
   }
@@ -46,6 +51,36 @@ describe("app.config extra", () => {
 
     it("marks build as non-FOSS", () => {
       expect(loadConfig().extra.isFoss).toBe(false);
+    });
+  });
+
+  describe("splash screen and notification plugins", () => {
+    function pluginOptions(name: string): Record<string, unknown> {
+      const entry = loadConfig().plugins.find(
+        (plugin) => Array.isArray(plugin) && plugin[0] === name,
+      );
+      return (entry as [string, Record<string, unknown>])[1];
+    }
+
+    it("uses the Mimikama splash background and image width", () => {
+      process.env.APP = "mimikama";
+      expect(pluginOptions("expo-splash-screen")).toMatchObject({
+        backgroundColor: "#FBF9F5",
+        imageWidth: 200,
+      });
+    });
+
+    it("uses the new Mimikama brand color for notifications", () => {
+      process.env.APP = "mimikama";
+      expect(pluginOptions("expo-notifications").color).toBe("#A64235");
+    });
+
+    it("falls back to themeColor and the default width without overrides", () => {
+      const splash = pluginOptions("expo-splash-screen");
+      const { themeColor } = loadConfig().extra;
+      expect(themeColor).toBe("#1b7194");
+      expect(splash.backgroundColor).toBe(themeColor);
+      expect(splash.imageWidth).toBeUndefined();
     });
   });
 });
