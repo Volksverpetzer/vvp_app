@@ -87,6 +87,12 @@ const extraConfig: ExtraConfigType = {
   colorScheme: colorScheme,
   assets: assets,
   themeColor: "#db0301",
+  // The new logo is a dark wordmark on transparent: show it on the app icon's
+  // light background, wider than the default 100dp so it stays readable.
+  // Android 12+ clips the splash icon to a 192dp circle, so keep the
+  // wordmark's ends inside it: at 200dp its farthest corner is ~90dp out.
+  splashBackgroundColor: "#FBF9F5",
+  splashImageWidth: 200,
   about: `
     Diese Aufgabe ist bei der hohen Geschwindigkeit der sozialen Medien, sowie der starken Emotionalisierung der politischen Auseinandersetzungen, mehr als notwendig!
     Darin sehen wir unsere Aufgabe: Falschmeldungen entlarven, Desinformationen kenntlich machen, auf Manipulationen hinweisen, die Menschen auf Social Media begleiten und eine Hilfestellung bieten.
