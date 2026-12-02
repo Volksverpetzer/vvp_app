@@ -1,5 +1,6 @@
 import {
   normalizeFacets,
+  stripStyleBlocks,
   stripVisualComposerShortcodes,
 } from "#/helpers/utils/posts";
 
@@ -186,5 +187,38 @@ describe("stripVisualComposerShortcodes", () => {
     );
     expect(output).toContain("Body");
     expect(output).not.toMatch(/\[\/?vc_[\s\S]*?]/i);
+  });
+});
+
+describe("stripStyleBlocks", () => {
+  test("keeps the content between two style blocks", () => {
+    const input =
+      "<style>.a{color:red}</style><p>Middle paragraph.</p><style>.b{}</style><p>End.</p>";
+
+    expect(stripStyleBlocks(input)).toBe("<p>Middle paragraph.</p><p>End.</p>");
+  });
+
+  test("removes style blocks with attributes", () => {
+    const input = '<style type="text/css" media="all">.a{}</style><p>Body</p>';
+
+    expect(stripStyleBlocks(input)).toBe("<p>Body</p>");
+  });
+
+  test("removes style blocks spanning lines and in any case", () => {
+    const input = "<STYLE>\n.a {\n  color: red;\n}\n</Style>\n<p>Body</p>";
+
+    expect(stripStyleBlocks(input)).toBe("\n<p>Body</p>");
+  });
+
+  test("does not touch other tags that start with style", () => {
+    const input = "<styled-box>Body</styled-box>";
+
+    expect(stripStyleBlocks(input)).toBe(input);
+  });
+
+  test("returns content without style blocks unchanged", () => {
+    const input = "<p>Plain article content only.</p>";
+
+    expect(stripStyleBlocks(input)).toBe(input);
   });
 });
