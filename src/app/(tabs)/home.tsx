@@ -80,9 +80,10 @@ const HomeScreen = () => {
                 source={mimikamaLogo}
                 accessibilityLabel="Mimikama"
                 contentFit="contain"
-                // The two-tone wordmark has a dark slate half that vanishes on
-                // the dark header: show it in the text color there instead.
-                tintColor={colorScheme === "dark" ? color : undefined}
+                // One color in both modes: the logo's own sage green, which
+                // (unlike its dark slate half) stays readable on the dark
+                // header too. Not a design token yet.
+                tintColor="#79978B"
                 style={{ width: 220, aspectRatio: 904 / 197 }}
               />
             </View>
