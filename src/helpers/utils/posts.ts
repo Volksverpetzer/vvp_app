@@ -68,3 +68,14 @@ const visualComposerShortcodePattern = /\[\/?vc_[\s\S]*?]/gi;
  */
 export const stripVisualComposerShortcodes = (content: string) =>
   content.replaceAll(visualComposerShortcodePattern, "");
+
+// Non-greedy so each block is removed on its own: a greedy match would also
+// delete all article text between the first <style> and the last </style>.
+const styleBlockPattern = /<style\b[^>]*>[\s\S]*?<\/style>/gi;
+
+/**
+ * Removes inline `<style>` blocks (with or without attributes) from
+ * WordPress article HTML, keeping the content between them.
+ */
+export const stripStyleBlocks = (content: string) =>
+  content.replaceAll(styleBlockPattern, "");

@@ -25,7 +25,10 @@ import PersonalStore from "#/helpers/Stores/PersonalStore";
 import { registerEvent } from "#/helpers/network/Analytics";
 import { registerViews } from "#/helpers/network/Engagement";
 import { findSecondaryWpFeed } from "#/helpers/utils/feeds";
-import { stripVisualComposerShortcodes } from "#/helpers/utils/posts";
+import {
+  stripStyleBlocks,
+  stripVisualComposerShortcodes,
+} from "#/helpers/utils/posts";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 import { useBackToTop } from "#/hooks/useBackToTop";
 import {
@@ -112,11 +115,7 @@ const ArticleScreen = (properties: ArticleScreenProperties) => {
   // Memoized: long articles run to ~1 MB of HTML, and this screen re-renders
   // on every back-to-top visibility toggle while scrolling.
   const article_content = useMemo(
-    () =>
-      stripVisualComposerShortcodes(rawContent).replace(
-        /<style>.*<\/style>/s,
-        "",
-      ),
+    () => stripStyleBlocks(stripVisualComposerShortcodes(rawContent)),
     [rawContent],
   );
   const article_link = article.link;
