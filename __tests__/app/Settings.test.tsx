@@ -20,6 +20,7 @@ import type { AsyncMock } from "#tests/mocks/jestTypes";
 let mockIsFoss = false;
 let mockEnableEngagement = false;
 let mockEnableActions = true;
+let mockIsVolksverpetzer = true;
 const mockRouterPush = jest.fn();
 
 jest.mock("#/constants/Config", () => ({
@@ -38,6 +39,12 @@ jest.mock("#/constants/Config", () => ({
   imprintUrl: "https://example.com/imprint",
   sourceUrl: "https://example.com/source",
   wpUrl: "https://example.com",
+}));
+
+jest.mock("#/helpers/utils/variant", () => ({
+  get isVolksverpetzer() {
+    return mockIsVolksverpetzer;
+  },
 }));
 
 jest.mock("expo-router", () => ({
@@ -177,6 +184,7 @@ describe("SettingsScreen", () => {
     mockIsFoss = false;
     mockEnableEngagement = false;
     mockEnableActions = true;
+    mockIsVolksverpetzer = true;
 
     jest.spyOn(React, "useContext").mockReturnValue({
       contentSettings: {},
@@ -589,6 +597,19 @@ describe("SettingsScreen", () => {
       // navigate again.
       await fireEvent.press(versionRow);
       expect(mockRouterPush).toHaveBeenCalledTimes(1);
+    });
+
+    it("is off in the Mimikama app: the version line is not tappable", async () => {
+      mockIsVolksverpetzer = false;
+      const { getByText, queryByRole } = await render(<SettingsScreen />);
+      const versionRow = getByText(/Versionskennung/);
+
+      for (let tap = 0; tap < 10; tap++) {
+        await fireEvent.press(versionRow);
+      }
+
+      expect(mockRouterPush).not.toHaveBeenCalled();
+      expect(queryByRole("button", { name: /Versionskennung/ })).toBeNull();
     });
   });
 });

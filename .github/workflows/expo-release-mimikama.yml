@@ -8,6 +8,7 @@ on:
   push:
     tags:
       - "mimikama-v*.*.*"
+      - "!mimikama-v*-beta*" # Betas are mimikama-X.Y.Z-beta.N (expo-release-mimikama-beta.yml)
 
 jobs:
   test-and-lint:

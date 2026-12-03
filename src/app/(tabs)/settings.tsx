@@ -37,6 +37,7 @@ import SettingsStore from "#/helpers/Stores/SettingsStore";
 import { popups } from "#/helpers/popups";
 import { SettingsContext } from "#/helpers/provider/SettingsProvider";
 import { toast } from "#/helpers/toast";
+import { isVolksverpetzer } from "#/helpers/utils/variant";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 import { useTabBarClearance } from "#/hooks/useTabBarClearance";
 import ApiUrlSetting from "#/screens/Settings/components/ApiUrlSetting";
@@ -184,6 +185,17 @@ const SettingsScreen = () => {
         isActive = false;
       };
     }, [supportsPush]),
+  );
+
+  const versionText = (
+    <UiText selectable>
+      Versionskennung: {Application.nativeApplicationVersion}
+      &nbsp;-&nbsp;
+      {Application.nativeBuildVersion}
+      {Config.buildLabel && ` - ${Config.buildLabel}`}
+      {Config.isFoss && " - FOSS"}
+      {supportsPush && `\nToken: ${token}`}
+    </UiText>
   );
 
   return (
@@ -347,29 +359,28 @@ const SettingsScreen = () => {
               <UiText>Alle Erfolge zurücksetzen</UiText>
             </UiPressable>
           )}
-          <UiPressable
-            accessibilityRole="button"
-            onPress={() => {
-              versionTapCountRef.current += 1;
-              Haptics.selectionAsync();
-              if (versionTapCountRef.current >= EASTER_EGG_TAP_COUNT) {
-                versionTapCountRef.current = 0;
-                Haptics.notificationAsync(
-                  Haptics.NotificationFeedbackType.Success,
-                );
-                router.push("/game/DesinformationMemory");
-              }
-            }}
-          >
-            <UiText selectable>
-              Versionskennung: {Application.nativeApplicationVersion}
-              &nbsp;-&nbsp;
-              {Application.nativeBuildVersion}
-              {Config.buildLabel && ` - ${Config.buildLabel}`}
-              {Config.isFoss && " - FOSS"}
-              {supportsPush && `\nToken: ${token}`}
-            </UiText>
-          </UiPressable>
+          {/* The memory game easter egg is Volksverpetzer-only: Mimikama's
+              version line is plain text */}
+          {isVolksverpetzer ? (
+            <UiPressable
+              accessibilityRole="button"
+              onPress={() => {
+                versionTapCountRef.current += 1;
+                Haptics.selectionAsync();
+                if (versionTapCountRef.current >= EASTER_EGG_TAP_COUNT) {
+                  versionTapCountRef.current = 0;
+                  Haptics.notificationAsync(
+                    Haptics.NotificationFeedbackType.Success,
+                  );
+                  router.push("/game/DesinformationMemory");
+                }
+              }}
+            >
+              {versionText}
+            </UiPressable>
+          ) : (
+            versionText
+          )}
         </View>
       </ScrollView>
     </TabScreenView>
