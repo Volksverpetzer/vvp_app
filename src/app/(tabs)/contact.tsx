@@ -18,7 +18,7 @@ import AnimatedHeader from "#/components/animations/AnimatedHeader";
 import AnimatedSuccess from "#/components/animations/AnimatedSuccess";
 import Typography from "#/components/ui/Typography";
 import UiButton from "#/components/ui/UiButton";
-import UiPressable from "#/components/ui/UiPressable";
+import UiPillToggle from "#/components/ui/UiPillToggle";
 import UiText from "#/components/ui/UiText";
 import UiTextInput from "#/components/ui/UiTextInput";
 import TabScreenView from "#/components/views/TabScreenView";
@@ -143,23 +143,6 @@ const ContactScreen = () => {
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        categoryContainer: {
-          flexDirection: "row",
-          flexWrap: "wrap",
-          gap: spacing.sm,
-        },
-        categoryPill: {
-          backgroundColor: surfaceInput,
-          borderRadius: radii.full,
-          paddingHorizontal: spacing.md,
-          paddingVertical: spacing.sm,
-        },
-        categoryPillActive: {
-          backgroundColor: primary,
-        },
-        categoryPillLabelInactive: {
-          color: textMuted,
-        },
         errorText: {
           color: errorColor,
           paddingHorizontal: spacing.md,
@@ -188,7 +171,7 @@ const ContactScreen = () => {
           alignSelf: "center",
         },
       }),
-    [surfaceInput, errorColor, primary, textMuted],
+    [surfaceInput, errorColor],
   );
 
   // Populate initial fields on component mount or when params change
@@ -385,34 +368,20 @@ const ContactScreen = () => {
           >
             <View style={{ gap: spacing.md }}>
               <Typography type="heading">Thema wählen:</Typography>
-              <View style={styles.categoryContainer}>
-                {CATEGORIES.map(({ key, label }) => (
-                  <UiPressable
-                    key={key}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: category === key }}
-                    onPress={() => {
-                      setCategory(key);
-                      clearError();
-                    }}
-                    style={[
-                      styles.categoryPill,
-                      category === key && styles.categoryPillActive,
-                    ]}
-                  >
-                    <UiText
-                      style={[
-                        globalStyles.pillLabel,
-                        category === key
-                          ? globalStyles.whiteText
-                          : styles.categoryPillLabelInactive,
-                      ]}
-                    >
-                      {label}
-                    </UiText>
-                  </UiPressable>
-                ))}
-              </View>
+              <UiPillToggle
+                options={CATEGORIES}
+                value={category}
+                onChange={(key) => {
+                  setCategory(key);
+                  clearError();
+                }}
+                colors={{
+                  activeBackground: primary,
+                  activeText: "white",
+                  inactiveBackground: surfaceInput,
+                  inactiveText: textMuted,
+                }}
+              />
             </View>
             <View style={{ gap: spacing.md }}>
               <Typography type="heading">{texts.titleLabel}</Typography>

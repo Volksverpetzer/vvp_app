@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from "@jest/globals";
-import { act, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { useFocusEffect } from "expo-router";
 import { Platform } from "react-native";
 
@@ -7,9 +7,9 @@ import { radii } from "#/constants/BorderRadius";
 import { spacing } from "#/constants/Spacing";
 import RegionMap from "#/screens/ActionTab/components/RegionMap";
 
-const mockGetRegions = jest.fn<() => Promise<string>>();
+const mockGetRegions = jest.fn<(metric: string) => Promise<string>>();
 jest.mock("#/helpers/network/Action", () => ({
-  getRegions: () => mockGetRegions(),
+  getRegions: (metric: string) => mockGetRegions(metric),
 }));
 
 let mockApiUrl = "https://volksverpetzer-app.de";
@@ -28,6 +28,17 @@ const expectRenderedInOrder = (tree: unknown, texts: string[]) => {
   const positions = texts.map((text) => json.indexOf(JSON.stringify(text)));
   expect(positions.every((position) => position >= 0)).toBe(true);
   expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+};
+
+const findExpoImageNode = (node: any): any => {
+  if (!node) return undefined;
+  if (node.type === "ViewManagerAdapter_ExpoImage") return node;
+  for (const child of node.children ?? []) {
+    if (typeof child !== "object") continue;
+    const found = findExpoImageNode(child);
+    if (found) return found;
+  }
+  return undefined;
 };
 
 // region,name,pageviews — five DE regions so both the top-3 ranking and the
@@ -100,7 +111,7 @@ describe("RegionMap", () => {
     mockGetRegions.mockResolvedValue("");
     const { queryByText } = await render(<RegionMap />);
     await waitFor(() => {
-      expect(queryByText("Bundesländer Ranking")).toBeTruthy();
+      expect(queryByText("Ranking")).toBeTruthy();
     });
     expect(queryByText(/^\d\./)).toBeNull();
   });
@@ -155,17 +166,6 @@ describe("RegionMap", () => {
   it("omits the Cache-Control source header on web but keeps it on native", async () => {
     mockGetRegions.mockResolvedValue(csv);
 
-    const findExpoImageNode = (node: any): any => {
-      if (!node) return undefined;
-      if (node.type === "ViewManagerAdapter_ExpoImage") return node;
-      for (const child of node.children ?? []) {
-        if (typeof child !== "object") continue;
-        const found = findExpoImageNode(child);
-        if (found) return found;
-      }
-      return undefined;
-    };
-
     const { findByText, toJSON } = await render(<RegionMap />);
     await findByText(" Bayern");
     expect(findExpoImageNode(toJSON()).props.source[0].headers).toEqual({
@@ -191,17 +191,6 @@ describe("RegionMap", () => {
       onFocus = callback as () => void;
     });
 
-    const findExpoImageNode = (node: any): any => {
-      if (!node) return undefined;
-      if (node.type === "ViewManagerAdapter_ExpoImage") return node;
-      for (const child of node.children ?? []) {
-        if (typeof child !== "object") continue;
-        const found = findExpoImageNode(child);
-        if (found) return found;
-      }
-      return undefined;
-    };
-
     const { findByText, toJSON } = await render(<RegionMap />);
     await findByText(" Bayern");
     const callsBefore = mockGetRegions.mock.calls.length;
@@ -216,7 +205,7 @@ describe("RegionMap", () => {
       expect(mockGetRegions.mock.calls.length).toBe(callsBefore + 1),
     );
     expect(findExpoImageNode(toJSON()).props.source[0].uri).toMatch(
-      /^https:\/\/self-hosted\.example\/proxy\/map\?week=/,
+      /^https:\/\/self-hosted\.example\/proxy\/map\?metric=shares&week=/,
     );
     mockApiUrl = "https://volksverpetzer-app.de";
   });
@@ -252,5 +241,88 @@ describe("RegionMap", () => {
     expect(queryByText(" Bayern")).toBeNull();
     expect(queryByText(" Hessen")).toBeTruthy();
     mockApiUrl = "https://volksverpetzer-app.de";
+  });
+
+  it("starts on shares and switches map, ranking and caption to views", async () => {
+    mockGetRegions.mockImplementation((metric) =>
+      Promise.resolve(
+        metric === "shares" ? "DE-HE,Hessen,3.7" : "DE-HH,Hamburg,116.8",
+      ),
+    );
+    const { findByText, getByText, queryByText, toJSON } = await render(
+      <RegionMap />,
+    );
+    expect(await findByText(" Hessen")).toBeTruthy();
+    expect(mockGetRegions).toHaveBeenLastCalledWith("shares");
+    expect(
+      getByText("Geteilte Artikel pro 100.000 Einwohner, letzte 7 Tage"),
+    ).toBeTruthy();
+    expect(findExpoImageNode(toJSON()).props.source[0].uri).toContain(
+      "/proxy/map?metric=shares&",
+    );
+
+    fireEvent.press(getByText("Gelesen"));
+
+    expect(await findByText(" Hamburg")).toBeTruthy();
+    expect(queryByText(" Hessen")).toBeNull();
+    expect(mockGetRegions).toHaveBeenLastCalledWith("views");
+    expect(
+      getByText("Artikelaufrufe pro 100.000 Einwohner, letzte 7 Tage"),
+    ).toBeTruthy();
+    expect(findExpoImageNode(toJSON()).props.source[0].uri).toContain(
+      "/proxy/map?metric=views&",
+    );
+  });
+
+  it("keeps a loaded ranking when switching back instead of refetching", async () => {
+    mockGetRegions.mockResolvedValue(csv);
+    const { findByText, getByText } = await render(<RegionMap />);
+    await findByText(" Bayern");
+    fireEvent.press(getByText("Gelesen"));
+    await waitFor(() => expect(mockGetRegions).toHaveBeenCalledWith("views"));
+    const calls = mockGetRegions.mock.calls.length;
+
+    fireEvent.press(getByText("Geteilt"));
+    expect(await findByText(" Bayern")).toBeTruthy();
+    expect(mockGetRegions.mock.calls.length).toBe(calls);
+  });
+
+  it("tries a failed metric again after switching back to it", async () => {
+    mockGetRegions.mockClear();
+    // getRegions returns "" when the request fails.
+    mockGetRegions.mockResolvedValueOnce("").mockResolvedValue(csv);
+    const { findByText, getByText, queryByText } = await render(<RegionMap />);
+    await waitFor(() => expect(mockGetRegions).toHaveBeenCalledTimes(1));
+    expect(queryByText(" Bayern")).toBeNull();
+
+    fireEvent.press(getByText("Gelesen"));
+    await findByText(" Bayern");
+    fireEvent.press(getByText("Geteilt"));
+
+    await waitFor(() => expect(mockGetRegions).toHaveBeenCalledTimes(3));
+    expect(mockGetRegions).toHaveBeenLastCalledWith("shares");
+    expect(await findByText(" Bayern")).toBeTruthy();
+  });
+
+  it("ignores a late response for the metric switched away from", async () => {
+    let resolveShares: (csv: string) => void = () => {};
+    mockGetRegions.mockImplementation((metric) =>
+      metric === "shares"
+        ? new Promise<string>((resolve) => {
+            resolveShares = resolve;
+          })
+        : Promise.resolve("DE-HH,Hamburg,116.8"),
+    );
+    const { findByText, getByText, queryByText } = await render(<RegionMap />);
+
+    fireEvent.press(getByText("Gelesen"));
+    expect(await findByText(" Hamburg")).toBeTruthy();
+
+    await act(async () => {
+      resolveShares("DE-HE,Hessen,3.7");
+      await Promise.resolve();
+    });
+    expect(queryByText(" Hessen")).toBeNull();
+    expect(queryByText(" Hamburg")).toBeTruthy();
   });
 });
