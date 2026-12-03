@@ -114,6 +114,44 @@ describe("UnicornEasterEgg", () => {
     await unmount();
   });
 
+  it("still calls onHide without a mascot, so the memory game can move on to the next level (Mimikama)", async () => {
+    mockMascot = null;
+    const onHide = jest.fn();
+    const { unmount } = await render(
+      <UnicornEasterEgg visible onHide={onHide} />,
+    );
+
+    await advanceTimers(1499);
+    expect(onHide).not.toHaveBeenCalled();
+    await advanceTimers(1);
+    expect(onHide).toHaveBeenCalledTimes(1);
+    await unmount();
+  });
+
+  it("does not call onHide without a mascot while not visible", async () => {
+    mockMascot = null;
+    const onHide = jest.fn();
+    const { unmount } = await render(
+      <UnicornEasterEgg visible={false} onHide={onHide} />,
+    );
+
+    await advanceTimers(5000);
+    expect(onHide).not.toHaveBeenCalled();
+    await unmount();
+  });
+
+  it("clears the pending onHide without a mascot on unmount", async () => {
+    mockMascot = null;
+    const onHide = jest.fn();
+    const { unmount } = await render(
+      <UnicornEasterEgg visible onHide={onHide} />,
+    );
+
+    await unmount();
+    await advanceTimers(5000);
+    expect(onHide).not.toHaveBeenCalled();
+  });
+
   it("shows the mascot when visible and a mascot asset exists", async () => {
     const { toJSON, unmount } = await render(
       <UnicornEasterEgg visible onHide={jest.fn()} />,
