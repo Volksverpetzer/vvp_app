@@ -14,11 +14,6 @@ nodeLinker: hoisted # see https://pnpm.io/settings#nodelinker
 packages:
   - .
 minimumReleaseAgeExclude:
-  - "@atproto/api@0.32.11"
-  - "@atproto/common-web@0.5.21"
-  - "@atproto/lexicon@0.7.23"
-  - "@atproto/syntax@0.8.0"
-  - "@atproto/xrpc@0.8.22"
   # Temporary: Expo SDK 58 patch release (expo 58.1.1, 2026-12-02 15:47
   # UTC) required by expo-doctor. Remove after 2026-12-09.
   - "@expo/cli@58.1.23"
