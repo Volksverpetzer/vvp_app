@@ -35,11 +35,20 @@ const analyticsPath = (url: string): string =>
   (Linking.parse(url).path ?? "").replace(/^\/+/, "");
 
 /**
+ * The counts below come from Plausible through the backend proxy. Without
+ * analytics (e.g. Mimikama) there is no Plausible site to read them from and
+ * the proxy rejects the request, so skip it instead of logging an error per
+ * counter.
+ */
+const hasCounts = (): boolean => Config.enableAnalytics;
+
+/**
  * Returns the page views for the current permalink
  * @param permalink - Link of the current Resource, defaults to Config.wpUrl if not provided
  * @returns Promise<number> - Number of views
  */
 const getViews = async (permalink?: HttpsUrl): Promise<number> => {
+  if (!hasCounts()) return 0;
   const endpoint =
     "/proxy/stats/" + parsePath(permalink ?? wpUrl) + siteQuery(permalink);
   try {
@@ -57,6 +66,7 @@ const getViews = async (permalink?: HttpsUrl): Promise<number> => {
  * @returns Promise<number> - Number of shares
  */
 const getShares = async (permalink?: HttpsUrl): Promise<number> => {
+  if (!hasCounts()) return 0;
   try {
     const data = await get<{ events: number }>(
       client,
@@ -77,6 +87,7 @@ const getShares = async (permalink?: HttpsUrl): Promise<number> => {
  * @returns Promise<number> - Number of favorites
  */
 const getFavs = async (permalink?: HttpsUrl): Promise<number> => {
+  if (!hasCounts()) return 0;
   try {
     const data = await get<{ events: number }>(
       client,
@@ -97,6 +108,7 @@ const getFavs = async (permalink?: HttpsUrl): Promise<number> => {
 const getLinks = async (
   permalink?: HttpsUrl,
 ): Promise<{ url: HttpsUrl; visitors: number }[]> => {
+  if (!hasCounts()) return [];
   try {
     const data = await get<{ links: { url: HttpsUrl; visitors: number }[] }>(
       client,

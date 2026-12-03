@@ -44,6 +44,12 @@ export interface FeedProperties {
   cutoffDate?: boolean;
   style?: StyleProp<ViewStyle>;
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  /**
+   * Called when the list is replaced (reload, settings change, empty state)
+   * and comes back scrolled to the top. No scroll event fires for that, so a
+   * parent driving a collapsing header from onScroll resets it here.
+   */
+  onScrollReset?: () => void;
   /** Show the one-time in-feed announcement cards (see useAnnouncements). */
   showAnnouncements?: boolean;
 }
@@ -51,6 +57,10 @@ export interface FeedProperties {
 /**
  * Generic Feed Takes Fetchers and Renders a Feed of their Posts in chronological order
  */
+// Scroll offset (px) up to which the feed counts as "at the top". A little
+// slack so a card isn't held back by a stray pixel of scroll.
+const AT_TOP_THRESHOLD = 24;
+
 const Feed = (properties: FeedProperties) => {
   const [posts, setPosts] = useState<Post<unknown>[]>([]);
   const flatListRef = useRef<FlatList>(null);
@@ -86,16 +96,37 @@ const Feed = (properties: FeedProperties) => {
   // cutoff again on load-more would keep discarding older WordPress articles;
   // instead load-more skips the cutoff and releases these held-back posts.
   const heldBackRef = useRef<Post<unknown>[]>([]);
+  // Whether the list is scrolled to (about) the top. Only tracked to decide
+  // when an announcement card may appear; see canInsert below.
+  const [atTop, setAtTop] = useState(true);
+  const atTopRef = useRef(true);
+  const updateAtTop = useCallback((value: boolean) => {
+    if (atTopRef.current === value) return;
+    atTopRef.current = value;
+    setAtTop(value);
+  }, []);
   const {
     activeAnnouncement,
     dismissAnnouncement,
     refresh: refreshAnnouncements,
   } = useAnnouncements(!!properties.showAnnouncements, {
-    // Only before the posts are on screen (spinner) or during pull-to-refresh,
-    // when the list is at the top anyway: a card inserted later would push
-    // the posts down mid-read.
-    canInsert: !initialLoad || refreshing,
+    // A card inserted above the posts pushes them down, so it may only appear
+    // while nobody is reading further down: before the posts are on screen
+    // (spinner), during pull-to-refresh, or while the list is at the top,
+    // where the card simply appears above the first post.
+    canInsert: !initialLoad || refreshing || atTop,
   });
+
+  const { onScroll: onScrollProperty } = properties;
+  const onScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      updateAtTop(event.nativeEvent.contentOffset.y <= AT_TOP_THRESHOLD);
+      onScrollProperty?.(event);
+    },
+    [onScrollProperty, updateAtTop],
+  );
+
+  const { onScrollReset } = properties;
 
   const updateLoadingStates = useCallback(() => {
     setRefresh(false);
@@ -171,6 +202,9 @@ const Feed = (properties: FeedProperties) => {
   // settings change skipped straight to the old page + 1.
   const reload = useCallback(() => {
     setInitialLoad(false);
+    // The list is replaced by the spinner and comes back scrolled to the top.
+    updateAtTop(true);
+    onScrollReset?.();
     setRefresh(true);
     setPage(1);
     setIsLoadingMore(true);
@@ -192,10 +226,13 @@ const Feed = (properties: FeedProperties) => {
         setLoadMoreFailed(true);
       }
     });
-  }, [getPosts]);
+  }, [getPosts, updateAtTop, onScrollReset]);
 
   useEffect(() => {
     if (properties.fetchers.length === 0) {
+      // The empty state replaces the list, which comes back at the top.
+      updateAtTop(true);
+      onScrollReset?.();
       updateLoadingStates();
       return;
     }
@@ -205,7 +242,13 @@ const Feed = (properties: FeedProperties) => {
       fetchControllerRef.current?.abort();
       fetchControllerRef.current = null;
     };
-  }, [properties.fetchers.length, reload, updateLoadingStates]);
+  }, [
+    properties.fetchers.length,
+    reload,
+    updateLoadingStates,
+    updateAtTop,
+    onScrollReset,
+  ]);
 
   const onRefresh = useCallback(() => {
     if (refreshing) return;
@@ -332,7 +375,8 @@ const Feed = (properties: FeedProperties) => {
     <View style={{ flex: 1 }}>
       <FlatList
         ref={flatListRef}
-        onScroll={properties.onScroll}
+        testID="feed-list"
+        onScroll={onScroll}
         scrollEventThrottle={16}
         viewabilityConfigCallbackPairs={viewabilityConfigCallbackPairs.current}
         initialNumToRender={3}

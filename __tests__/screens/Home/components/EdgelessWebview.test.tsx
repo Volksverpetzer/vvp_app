@@ -42,6 +42,12 @@ jest.mock("#/helpers/Linking", () => {
   };
 });
 
+const mockRecordSourceClick = jest.fn().mockResolvedValue(undefined);
+jest.mock("#/screens/Home/components/webviewSourceTracking", () => ({
+  ...jest.requireActual("#/screens/Home/components/webviewSourceTracking"),
+  recordSourceClick: (...args: unknown[]) => mockRecordSourceClick(...args),
+}));
+
 let mockLastWebViewProps: any = null;
 jest.mock("react-native-webview", () => {
   const MockWebViewComponent = (props: any) => {
@@ -322,13 +328,11 @@ describe("EdgelessWebview external schemes", () => {
     );
   });
 
-  it("still hands off a mailto: link when isTopFrame is undefined (Android)", async () => {
-    // Regression: react-native-webview's Android native code never sets
-    // isTopFrame on the event at all (only iOS does), so on a real Android
-    // device this arrives as undefined rather than true/false. A `!isTopFrame`
-    // check would have treated that the same as `isTopFrame: false` and let
-    // every request — including this one — fall through to the WebView's
-    // own (failing) loader instead of ever reaching the mailto hand-off.
+  it("still hands off a mailto: link when isTopFrame is undefined", async () => {
+    // A missing isTopFrame must count as top frame: a `!isTopFrame` check
+    // would treat it like `isTopFrame: false` and let the request fall
+    // through to the WebView's own (failing) loader instead of reaching the
+    // mailto hand-off.
     const expoLinking = jest.requireMock("expo-linking");
     await render(
       <EdgelessWebview uri="https://volksverpetzer.de/impressum-volksverpetzer/" />,
@@ -534,5 +538,185 @@ describe("EdgelessWebview redirects", () => {
       uri,
       { replace: true },
     );
+  });
+});
+
+describe("EdgelessWebview same-page check", () => {
+  beforeEach(() => {
+    mockLastWebViewProps = null;
+    jest.clearAllMocks();
+  });
+
+  it.each(["https://www.instagram.com/", "https://t.me/"])(
+    "hands a link to another site's front page (%s) off from a root page",
+    async (url) => {
+      // Regression: the same-page check compared paths only, so on a root
+      // page (empty path) any other site's front page counted as "the same
+      // page" and loaded inside the app.
+      const linkingHelpers = jest.requireMock("#/helpers/Linking");
+      await render(<EdgelessWebview uri="https://volksverpetzer.de/" />);
+      await fireLoadEnd("https://volksverpetzer.de/");
+
+      const result = mockLastWebViewProps.onShouldStartLoadWithRequest({
+        url,
+        isTopFrame: true,
+        navigationType: "click",
+      });
+
+      expect(result).toBe(false);
+      expect(linkingHelpers.onLinkPress).toHaveBeenCalledWith(
+        url,
+        expect.anything(),
+        "https://volksverpetzer.de/",
+      );
+    },
+  );
+
+  it.each([
+    "https://volksverpetzer.de/ltw-lsa/",
+    "https://www.volksverpetzer.de/ltw-lsa",
+  ])("still allows the same page under %s", async (url) => {
+    const linkingHelpers = jest.requireMock("#/helpers/Linking");
+    await render(<EdgelessWebview uri="https://volksverpetzer.de/ltw-lsa" />);
+
+    const result = mockLastWebViewProps.onShouldStartLoadWithRequest({
+      url,
+      isTopFrame: true,
+      navigationType: "other",
+    });
+
+    expect(result).toBe(true);
+    expect(linkingHelpers.onLinkPress).not.toHaveBeenCalled();
+  });
+
+  it("does not retry the slash for a 404 on another host with the same path", async () => {
+    await render(<EdgelessWebview uri="https://volksverpetzer.de/ltw-lsa/" />);
+
+    await fireHttpError("https://cdn.example.com/ltw-lsa/", 404);
+
+    expect(mockLastWebViewProps.source).toEqual({
+      uri: "https://volksverpetzer.de/ltw-lsa/",
+    });
+  });
+});
+
+describe("EdgelessWebview source tracking", () => {
+  beforeEach(() => {
+    mockLastWebViewProps = null;
+    mockRecordSourceClick.mockClear();
+  });
+
+  it("injects the source click listener alongside the Complianz blocker", async () => {
+    await render(<EdgelessWebview uri="https://volksverpetzer.de/a/" />);
+
+    const script = mockLastWebViewProps.injectedJavaScriptBeforeContentLoaded;
+    expect(script).toEqual(expect.stringContaining("vvp:source-click"));
+    expect(script).toEqual(
+      expect.stringContaining("complianz-gdpr/cookiebanner/js/complianz"),
+    );
+    // Injected again after load: Android doesn't reliably run the early one.
+    expect(mockLastWebViewProps.injectedJavaScript).toEqual(
+      expect.stringContaining("vvp:source-click"),
+    );
+  });
+
+  it("records a source click the page reports", async () => {
+    await render(<EdgelessWebview uri="https://volksverpetzer.de/a/" />);
+    const data = JSON.stringify({
+      type: "vvp:source-click",
+      href: "https://example.org/source",
+      title: "A",
+    });
+
+    await act(async () => {
+      mockLastWebViewProps.onMessage({
+        nativeEvent: { data, url: "https://volksverpetzer.de/a/" },
+      });
+      await Promise.resolve();
+    });
+
+    expect(mockRecordSourceClick).toHaveBeenCalledWith({
+      href: "https://example.org/source",
+      pageUrl: "https://volksverpetzer.de/a/",
+      title: "A",
+    });
+  });
+
+  it("attributes an origin-only message (Android) to the loaded page", async () => {
+    // Android's WebMessageListener reports only the sender's origin as the
+    // message URL, so the article path comes from the page the WebView loaded.
+    await render(<EdgelessWebview uri="https://volksverpetzer.de/artikel/" />);
+    await fireLoadEnd("https://volksverpetzer.de/artikel/");
+    const data = JSON.stringify({
+      type: "vvp:source-click",
+      href: "https://example.org/source",
+    });
+
+    await act(async () => {
+      mockLastWebViewProps.onMessage({
+        nativeEvent: { data, url: "https://volksverpetzer.de" },
+      });
+      await Promise.resolve();
+    });
+
+    expect(mockRecordSourceClick).toHaveBeenCalledWith(
+      expect.objectContaining({
+        pageUrl: "https://volksverpetzer.de/artikel/",
+      }),
+    );
+  });
+
+  it("ignores messages from another origin than the loaded page", async () => {
+    await render(<EdgelessWebview uri="https://volksverpetzer.de/a/" />);
+    await fireLoadEnd("https://volksverpetzer.de/a/");
+    const data = JSON.stringify({
+      type: "vvp:source-click",
+      href: "https://example.org/source",
+    });
+
+    await act(async () => {
+      mockLastWebViewProps.onMessage({
+        nativeEvent: { data, url: "https://www.pruefpunkt.org" },
+      });
+      await Promise.resolve();
+    });
+
+    expect(mockRecordSourceClick).not.toHaveBeenCalled();
+  });
+
+  it("logs instead of throwing when saving the source fails", async () => {
+    const error = new Error("disk full");
+    mockRecordSourceClick.mockRejectedValueOnce(error);
+    const consoleWarn = jest
+      .spyOn(console, "warn")
+      .mockImplementation(() => {});
+    await render(<EdgelessWebview uri="https://volksverpetzer.de/a/" />);
+    const data = JSON.stringify({
+      type: "vvp:source-click",
+      href: "https://example.org/source",
+    });
+
+    await act(async () => {
+      mockLastWebViewProps.onMessage({
+        nativeEvent: { data, url: "https://volksverpetzer.de/a/" },
+      });
+      await Promise.resolve();
+    });
+
+    expect(consoleWarn).toHaveBeenCalledWith("Failed to save source:", error);
+    consoleWarn.mockRestore();
+  });
+
+  it("ignores unrelated page messages", async () => {
+    await render(<EdgelessWebview uri="https://volksverpetzer.de/a/" />);
+
+    await act(async () => {
+      mockLastWebViewProps.onMessage({
+        nativeEvent: { data: "hello", url: "https://volksverpetzer.de/a/" },
+      });
+      await Promise.resolve();
+    });
+
+    expect(mockRecordSourceClick).not.toHaveBeenCalled();
   });
 });

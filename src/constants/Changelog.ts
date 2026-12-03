@@ -2,15 +2,15 @@
 import { isMimikama } from "#/helpers/utils/variant";
 
 const volksverpetzerNotes =
-  "- Technische Aktualisierungen und kleine Fehlerbehebungen";
+  "- Links auf andere Seiten öffnen sich wieder im Browser statt in der App\n- Neue Hinweise oben im Feed erscheinen jetzt ohne Neustart der App\n- Quellen aus Artikeln in der Webansicht landen jetzt auch in „Meine Quellen“\n- Technische Aktualisierungen und kleine Fehlerbehebungen";
 const mimikamaNotes =
-  "Technische Aktualisierungen und kleine Fehlerbehebungen.";
+  "Willkommen in der neuen Mimikama-App! Seit Version 1.1.7 hat sich viel getan: Die App kommt in frischem Design mit den aktuellen Mimikama-Farben und neuem Icon. Im Feed findest du Faktenchecks, Instagram-Slides, Bluesky-Beiträge und unseren Podcast an einem Ort. Was du sehen willst, legst du in den Einstellungen fest. Artikel speicherst du als Favoriten, geöffnete Quellen findest du unter „Meine Quellen“. Dazu: Suche, heller und dunkler Modus und Push-Benachrichtigungen.";
 
 const Changelog = {
-  version: "2.5.10",
-  versionCode: 2611301,
+  version: "2.5.11",
+  versionCode: 2612031,
   notes: isMimikama ? mimikamaNotes : volksverpetzerNotes,
-  showDialog: false,
+  showDialog: true,
 };
 
 export default Changelog;

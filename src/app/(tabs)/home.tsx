@@ -1,6 +1,6 @@
-import Constants from "expo-constants";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Animated, View } from "react-native";
 
 import { SearchIcon } from "#/components/Icons";
@@ -24,6 +24,8 @@ import type { FeedProperties } from "#/screens/Home/components/Feed";
 import Feed from "#/screens/Home/components/Feed";
 import Fetcher from "#/screens/Home/fetchers/FeedFetcher";
 
+import mimikamaLogo from "#assets/images/mimikama/logo_header.png";
+
 /**
  * HomeScreen is the main feed view. It fetches multiple social feeds
  * and displays content with an animated header and search shortcut.
@@ -44,6 +46,14 @@ const HomeScreen = () => {
   // The feed scrolls under the native tab bar: without this the end of the
   // list (load-more spinner text, end-of-feed prompt) stays hidden behind it.
   const tabBarClearance = useTabBarClearance();
+
+  // The feed comes back scrolled to the top after a reload (e.g. the feed
+  // selection changed in the settings) without firing a scroll event, so the
+  // header would otherwise stay collapsed above a list that starts at the top again.
+  const resetScrollOffset = useCallback(
+    () => scrollOffsetY.setValue(0),
+    [scrollOffsetY],
+  );
 
   const HEADER_HEIGHT = 220;
   const HEADER_MIN_HEIGHT = 110;
@@ -71,7 +81,20 @@ const HomeScreen = () => {
           isVolksverpetzer ? (
             <LogoBig color={color} style={{ marginLeft: spacing.xl }} />
           ) : (
-            Constants.expoConfig.name
+            <View style={globalStyles.centered}>
+              {/* eslint-disable-next-line @volksverpetzer/react-native-a11y/has-accessibility-hint -- non-interactive logo: the label names it, there is no action for a hint to explain. */}
+              <Image
+                accessibilityRole="header"
+                source={mimikamaLogo}
+                accessibilityLabel="Mimikama"
+                contentFit="contain"
+                // One color in both modes: the logo's own sage green, which
+                // (unlike its dark slate half) stays readable on the dark
+                // header too. Not a design token yet.
+                tintColor="#79978B"
+                style={{ width: 220, aspectRatio: 904 / 197 }}
+              />
+            </View>
           )
         }
         scrollOffsetY={scrollOffsetY}
@@ -108,6 +131,7 @@ const HomeScreen = () => {
             paddingBottom: tabBarClearance,
             gap: spacing.xl,
           }}
+          onScrollReset={resetScrollOffset}
           onScroll={Animated.event(
             [{ nativeEvent: { contentOffset: { y: scrollOffsetY } } }],
             {

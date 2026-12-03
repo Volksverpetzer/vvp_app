@@ -231,23 +231,68 @@ describe("Feed announcements", () => {
     expect(queryByText("Old")).toBeNull();
   });
 
-  it("does not insert a card that arrives after the posts are on screen", async () => {
+  const renderWithLateAnnouncement = async () => {
     mockFetch.mockResolvedValue(posts);
     let resolveAnnouncements!: (list: unknown) => void;
     mockFetchAnnouncements.mockReturnValue(
       new Promise((resolve) => (resolveAnnouncements = resolve)),
     );
-    const { getByTestId, queryByTestId } = await render(
+    const utils = await render(
       <Feed
         showAnnouncements
         fetchers={[{ fetcher: jest.fn().mockResolvedValue(posts) }]}
       />,
     );
-    await waitFor(() => expect(getByTestId("post-item")).toBeTruthy());
+    await waitFor(() => expect(utils.getByTestId("post-item")).toBeTruthy());
+    return { ...utils, resolveAnnouncements };
+  };
+
+  const scrollTo = (element: unknown, y: number) =>
+    fireEvent.scroll(element as never, {
+      nativeEvent: {
+        contentOffset: { x: 0, y },
+        contentSize: { height: 2000, width: 400 },
+        layoutMeasurement: { height: 800, width: 400 },
+      },
+    });
+
+  it("shows a card that arrives after the posts while the feed is at the top", async () => {
+    const { getByTestId, resolveAnnouncements } =
+      await renderWithLateAnnouncement();
+
+    await act(() => resolveAnnouncements([announcement]));
+
+    expect(getByTestId("announcement-card")).toBeTruthy();
+  });
+
+  it("holds back a late card while the feed is scrolled down, until it is back at the top", async () => {
+    const { getByTestId, queryByTestId, resolveAnnouncements } =
+      await renderWithLateAnnouncement();
+    await scrollTo(getByTestId("feed-list"), 600);
 
     await act(() => resolveAnnouncements([announcement]));
 
     expect(queryByTestId("announcement-card")).toBeNull();
     expect(mockSetCached).toHaveBeenCalledWith([announcement]);
+
+    await scrollTo(getByTestId("feed-list"), 0);
+
+    expect(getByTestId("announcement-card")).toBeTruthy();
+  });
+
+  it("still passes scroll events on to the onScroll prop", async () => {
+    const onScroll = jest.fn();
+    const { getByTestId } = await render(
+      <Feed
+        showAnnouncements
+        onScroll={onScroll}
+        fetchers={[{ fetcher: jest.fn().mockResolvedValue(posts) }]}
+      />,
+    );
+    await waitFor(() => expect(getByTestId("post-item")).toBeTruthy());
+
+    await scrollTo(getByTestId("feed-list"), 300);
+
+    expect(onScroll).toHaveBeenCalledTimes(1);
   });
 });

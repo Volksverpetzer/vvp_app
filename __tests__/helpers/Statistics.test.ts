@@ -170,6 +170,46 @@ describe("Statistics", () => {
     });
   });
 
+  describe("concurrent updates", () => {
+    it("counts both of two updates that overlap", async () => {
+      // Regression: updateData reads, increments and writes the statistic.
+      // Two overlapping updates (e.g. two source taps in quick succession)
+      // both read the old count, and one increment was lost.
+      let stored = { count: 0, streak: 1, lastDate: Date.now() };
+      jest
+        .mocked(StatisticsStore.getStatistics)
+        .mockImplementation(() => Promise.resolve({ ...stored }));
+      jest
+        .mocked(StatisticsStore.setStatistics)
+        .mockImplementation(async (_key, value) => {
+          await new Promise((resolve) => setTimeout(resolve, 5));
+          stored = value as typeof stored;
+        });
+
+      await Promise.all([
+        Statistics.countSourceChecked(),
+        Statistics.countSourceChecked(),
+      ]);
+
+      expect(stored.count).toBe(2);
+    });
+
+    it("keeps running queued updates after one fails", async () => {
+      jest
+        .mocked(StatisticsStore.getStatistics)
+        .mockRejectedValueOnce(new Error("disk full"))
+        .mockResolvedValue({ count: 0, streak: 1, lastDate: Date.now() });
+
+      const results = await Promise.allSettled([
+        Statistics.countSourceChecked(),
+        Statistics.countSourceChecked(),
+      ]);
+
+      expect(results.map((r) => r.status)).toEqual(["rejected", "fulfilled"]);
+      expect(StatisticsStore.setStatistics).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe("countArticleRead", () => {
     it("should call updateData with articlesRead key", async () => {
       // Setup

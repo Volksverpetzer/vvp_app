@@ -37,6 +37,8 @@ export interface ExtraConfigType {
   enableEngagement: boolean; // enables engagement features (favorites, views, shares, link tracking, and related UI)
   about: string; // URL to about page
   themeColor: string; // special color for the app
+  splashBackgroundColor?: string; // splash screen background, defaults to themeColor
+  splashImageWidth?: number; // splash image width in dp, defaults to expo-splash-screen's 100
   donations: {
     account: {
       bank: string; // Bank name

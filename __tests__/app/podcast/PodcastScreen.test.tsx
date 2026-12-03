@@ -49,6 +49,14 @@ jest.mock("#/helpers/provider/AudioProvider", () => ({
   usePodcastEpisode: jest.fn(),
 }));
 jest.mock("#/components/bars/NavBar", () => jest.fn(() => null));
+jest.mock("#/components/posts/PodcastShowNotes", () => {
+  const { Text } = jest.requireActual("react-native") as {
+    Text: React.ComponentType<{ testID?: string; children?: React.ReactNode }>;
+  };
+  return jest.fn(({ html }: { html: string }) => (
+    <Text testID="show-notes">{html}</Text>
+  ));
+});
 jest.mock("#/components/views/Footer", () => jest.fn(() => null));
 jest.mock("#/components/ui/UiSpinner", () => {
   const { Text } = jest.requireActual("react-native") as {
@@ -89,6 +97,25 @@ describe("PodcastScreen", () => {
       expect(getByText("Beschreibung der Folge.")).toBeTruthy();
       expect(getByText("26.6.2026 | 59 Min.")).toBeTruthy();
     });
+  });
+
+  it("shows the full show notes instead of the intro when present", async () => {
+    const content_html = "<p>Beschreibung der Folge.</p><p>Quellen</p>";
+    mockGetPodcastFeed.mockResolvedValue([{ ...episode, content_html }]);
+    const { getByTestId, queryByText } = await render(<PodcastScreen />);
+    await waitFor(() =>
+      expect(getByTestId("show-notes").props.children).toBe(content_html),
+    );
+    expect(queryByText("Beschreibung der Folge.")).toBeNull();
+  });
+
+  it("falls back to the plain description without show notes", async () => {
+    mockGetPodcastFeed.mockResolvedValue([{ ...episode, content_html: null }]);
+    const { getByText, queryByTestId } = await render(<PodcastScreen />);
+    await waitFor(() =>
+      expect(getByText("Beschreibung der Folge.")).toBeTruthy(),
+    );
+    expect(queryByTestId("show-notes")).toBeNull();
   });
 
   it("tracks the open once the episode is loaded", async () => {

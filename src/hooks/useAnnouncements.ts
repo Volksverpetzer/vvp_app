@@ -21,9 +21,9 @@ const appVersion = __DEV__
 interface UseAnnouncementsOptions {
   /**
    * Whether a card may appear where none is shown right now. The feed passes
-   * false once its posts are on screen, so a slow fetch can't push the list
-   * down while someone is reading; a withheld card shows up on the next
-   * pull-to-refresh or launch (from the cache). Replacing or removing a
+   * false while its posts are on screen and scrolled away from the top, so a
+   * slow fetch can't push the list down while someone is reading; a withheld
+   * card appears once the list is back at the top. Replacing or removing a
    * shown card is always allowed.
    */
   canInsert?: boolean;
