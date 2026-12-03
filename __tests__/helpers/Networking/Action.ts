@@ -36,7 +36,7 @@ describe("Action", () => {
     it("should return empty string if actions are disabled", async () => {
       Config.enableActions = false;
 
-      const result = await getRegions();
+      const result = await getRegions("views");
 
       expect(getSpy).not.toHaveBeenCalled();
       expect(result).toBe("");
@@ -46,10 +46,11 @@ describe("Action", () => {
       Config.enableActions = true;
       getSpy.mockResolvedValue("Germany,France,USA");
 
-      const result = await getRegions();
+      const result = await getRegions("shares");
 
       expect(getSpy).toHaveBeenCalledWith(expect.anything(), "/proxy/regions", {
         responseType: "text",
+        params: { metric: "shares" },
       });
       expect(result).toBe("Germany,France,USA");
     });
@@ -59,7 +60,7 @@ describe("Action", () => {
       const error = new Error("Network error");
       getSpy.mockRejectedValue(error);
 
-      const result = await getRegions();
+      const result = await getRegions("views");
 
       expect(consoleErrorSpy).toHaveBeenCalledWith("getRegions error:", error);
       expect(result).toBe("");
