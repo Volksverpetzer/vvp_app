@@ -121,7 +121,7 @@
   "devDependencies": {
     "@babel/core": "7.29.16",
     "@cspell/dict-de-de": "4.1.4",
-    "@cspell/eslint-plugin": "10.6.0",
+    "@cspell/eslint-plugin": "10.7.0",
     "@jest/globals": "30.5.2",
     "@react-native/jest-preset": "0.88.1",
     "@testing-library/react-native": "14.1.1",
