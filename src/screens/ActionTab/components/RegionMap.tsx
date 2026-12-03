@@ -161,7 +161,7 @@ const RegionMap = () => {
       >
         <StatisticsIcon name="map" size={iconSizes.lg} color="white" />
         <UiText size="xl" bold style={globalStyles.whiteText}>
-          Bundesländer
+          Bundesländer Statistiken
         </UiText>
       </View>
       <UiPillToggle<RegionMetric>
