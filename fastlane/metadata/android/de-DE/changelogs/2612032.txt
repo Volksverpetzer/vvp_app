@@ -1,0 +1,4 @@
+- Links auf andere Seiten öffnen sich wieder im Browser statt in der App
+- Neue Hinweise oben im Feed erscheinen jetzt ohne Neustart der App
+- Quellen aus Artikeln in der Webansicht landen jetzt auch in „Meine Quellen“
+- Technische Aktualisierungen und kleine Fehlerbehebungen

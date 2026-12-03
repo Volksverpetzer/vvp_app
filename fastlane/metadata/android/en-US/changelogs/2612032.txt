@@ -1,0 +1,4 @@
+- Links to other sites open in the browser again instead of inside the app
+- New notices at the top of the feed now appear without restarting the app
+- Sources from articles in the web view now also show up in "Meine Quellen"
+- Technical updates and small bug fixes
