@@ -44,6 +44,12 @@ export interface FeedProperties {
   cutoffDate?: boolean;
   style?: StyleProp<ViewStyle>;
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  /**
+   * Called when the list is replaced (reload, settings change, empty state)
+   * and comes back scrolled to the top. No scroll event fires for that, so a
+   * parent driving a collapsing header from onScroll resets it here.
+   */
+  onScrollReset?: () => void;
   /** Show the one-time in-feed announcement cards (see useAnnouncements). */
   showAnnouncements?: boolean;
 }
@@ -119,6 +125,8 @@ const Feed = (properties: FeedProperties) => {
     },
     [onScrollProperty, updateAtTop],
   );
+
+  const { onScrollReset } = properties;
 
   const updateLoadingStates = useCallback(() => {
     setRefresh(false);
@@ -196,6 +204,7 @@ const Feed = (properties: FeedProperties) => {
     setInitialLoad(false);
     // The list is replaced by the spinner and comes back scrolled to the top.
     updateAtTop(true);
+    onScrollReset?.();
     setRefresh(true);
     setPage(1);
     setIsLoadingMore(true);
@@ -217,10 +226,13 @@ const Feed = (properties: FeedProperties) => {
         setLoadMoreFailed(true);
       }
     });
-  }, [getPosts, updateAtTop]);
+  }, [getPosts, updateAtTop, onScrollReset]);
 
   useEffect(() => {
     if (properties.fetchers.length === 0) {
+      // The empty state replaces the list, which comes back at the top.
+      updateAtTop(true);
+      onScrollReset?.();
       updateLoadingStates();
       return;
     }
@@ -230,7 +242,13 @@ const Feed = (properties: FeedProperties) => {
       fetchControllerRef.current?.abort();
       fetchControllerRef.current = null;
     };
-  }, [properties.fetchers.length, reload, updateLoadingStates]);
+  }, [
+    properties.fetchers.length,
+    reload,
+    updateLoadingStates,
+    updateAtTop,
+    onScrollReset,
+  ]);
 
   const onRefresh = useCallback(() => {
     if (refreshing) return;

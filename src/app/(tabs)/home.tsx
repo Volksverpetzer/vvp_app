@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Animated, View } from "react-native";
 
 import { SearchIcon } from "#/components/Icons";
@@ -46,6 +46,14 @@ const HomeScreen = () => {
   // The feed scrolls under the native tab bar: without this the end of the
   // list (load-more spinner text, end-of-feed prompt) stays hidden behind it.
   const tabBarClearance = useTabBarClearance();
+
+  // The feed comes back scrolled to the top after a reload (e.g. the feed
+  // selection changed in the settings) without firing a scroll event, so the
+  // header would otherwise stay collapsed above a list that starts at the top again.
+  const resetScrollOffset = useCallback(
+    () => scrollOffsetY.setValue(0),
+    [scrollOffsetY],
+  );
 
   const HEADER_HEIGHT = 220;
   const HEADER_MIN_HEIGHT = 110;
@@ -123,6 +131,7 @@ const HomeScreen = () => {
             paddingBottom: tabBarClearance,
             gap: spacing.xl,
           }}
+          onScrollReset={resetScrollOffset}
           onScroll={Animated.event(
             [{ nativeEvent: { contentOffset: { y: scrollOffsetY } } }],
             {

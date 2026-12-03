@@ -172,4 +172,43 @@ describe("Feed rendering", () => {
     expect(inViewOf("2")).toBe(false);
     spy.mockRestore();
   });
+
+  it("calls onScrollReset when the fetchers change and the list reloads", async () => {
+    mockFetch.mockResolvedValue([makePost("1")]);
+    const onScrollReset = jest.fn();
+    const first = [{ fetcher: jest.fn(), name: "a" }];
+    const { rerender, findAllByTestId } = await render(
+      <Feed fetchers={first} onScrollReset={onScrollReset} />,
+    );
+    await findAllByTestId("post-item");
+    onScrollReset.mockClear();
+
+    const second = [
+      { fetcher: jest.fn(), name: "a" },
+      { fetcher: jest.fn(), name: "b" },
+    ];
+    await act(async () => {
+      await rerender(<Feed fetchers={second} onScrollReset={onScrollReset} />);
+    });
+    expect(onScrollReset).toHaveBeenCalled();
+  });
+
+  it("calls onScrollReset when the last feed is switched off", async () => {
+    mockFetch.mockResolvedValue([makePost("1")]);
+    const onScrollReset = jest.fn();
+    const { rerender, findAllByTestId, findByTestId } = await render(
+      <Feed
+        fetchers={[{ fetcher: jest.fn(), name: "a" }]}
+        onScrollReset={onScrollReset}
+      />,
+    );
+    await findAllByTestId("post-item");
+    onScrollReset.mockClear();
+
+    await act(async () => {
+      await rerender(<Feed fetchers={[]} onScrollReset={onScrollReset} />);
+    });
+    await findByTestId("empty-state");
+    expect(onScrollReset).toHaveBeenCalled();
+  });
 });
