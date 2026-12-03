@@ -79,10 +79,6 @@ const extraConfig: ExtraConfigType = {
     wp: [
       { handle: "https://www.mimikama.org", label: "Artikel", enabled: true },
     ],
-    insta: [
-      { handle: "mimikama_org", label: "Instagram Slides", enabled: true },
-    ],
-    bsky: { handle: "mimikama.org", enabled: true },
     podcast: { enabled: true },
   },
   colorScheme: colorScheme,
