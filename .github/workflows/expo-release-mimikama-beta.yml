@@ -1,0 +1,49 @@
+name: Expo Release Mimikama Beta
+
+# Mimikama betas are opt-in, so a VVP beta tag doesn't spend EAS build time on
+# Mimikama: push e.g. mimikama-2.5.12-beta.1 on the commit to test. No "v"
+# here, so it doesn't match the Mimikama release tag (mimikama-v*.*.*).
+on:
+  push:
+    tags:
+      - "mimikama-*.*.*-beta.*"
+
+jobs:
+  test-and-lint:
+    name: 🧪 Test and Lint
+    runs-on: ubuntu-slim
+    steps:
+      - name: ⬇️ Checkout repo
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: 🏗 Setup environment
+        uses: ./.github/actions/setup-node-pnpm-expo
+        with:
+          setup-node: "false"
+
+      - name: 🏃‍♀️ Run composite test-and-lint
+        uses: ./.github/actions/test-and-lint
+
+  beta-build:
+    name: 🚀 Beta Build
+    needs: test-and-lint
+    runs-on: ubuntu-slim
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [android, ios]
+    steps:
+      - name: ⬇️ Checkout repo
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: 🏗 Setup environment
+        uses: ./.github/actions/setup-node-pnpm-expo
+        with:
+          setup-expo-token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: 🚀 EAS Build - mimikama beta
+        run: APP=mimikama eas build --profile mimikama-beta --platform ${{ matrix.platform }} --clear-cache --non-interactive --auto-submit --no-wait

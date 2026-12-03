@@ -180,6 +180,8 @@ Mimikama releases are cut by tag, independently of VVP's: push `mimikama-vX.Y.Z`
 
 Before tagging, add the German release notes as `fastlane/mimikama/metadata/android/de-DE/changelogs/{versionCode}.txt` (same `package.json` versionCode as VVP, max 500 characters) — the metadata job fails without it. Note that the first push replaces the live listing with the texts in that folder, so edit the texts there (title ≤30, short ≤80, full ≤4000 characters), not in the Play Console.
 
+Mimikama betas are opt-in too, to save EAS build time: a VVP beta tag (`X.Y.Z-beta.N`) builds only VVP. To also send Mimikama to testers, push `mimikama-X.Y.Z-beta.N` (no `v`) on the same commit (`.github/workflows/expo-release-mimikama-beta.yml`, `mimikama-beta` profile → Play internal track / TestFlight, `preview` update channel).
+
 ### Code Style
 
 - Arrow functions, 2-space indent, Prettier with sorted imports (enforced by lint-staged on commit)
