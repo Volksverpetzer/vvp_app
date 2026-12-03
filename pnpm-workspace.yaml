@@ -1,5 +1,5 @@
 overrides:
-  "expo-atlas>expo-server": 58.1.0 # expo-atlas 0.5.0 still asks for ^57; keep it on the SDK 58 copy (same adapter/http API), bump together with expo
+  "expo-atlas>expo-server": 58.1.1 # expo-atlas 0.5.0 still asks for ^57; keep it on the SDK 58 copy (same adapter/http API), bump together with expo
   "zod@^4": 4.6.7 # GHSA memory exhaustion < 4.6.6; dev-only via eslint-plugin-react-hooks, drop once it ships a fixed zod
   react-test-renderer: 19.3.0 # must match react version; @testing-library/react-native enforces exact match at runtime
   "minimatch@>=7.0.0 <11.0.1": ^11.0.1 # GHSA-g3hv-75wg-m249 (globparts DoS); dev/build tooling only (glob, @expo/fingerprint, prettier sort-imports)
@@ -22,3 +22,17 @@ minimumReleaseAgeExclude:
   - "@atproto/lexicon@0.7.23"
   - "@atproto/syntax@0.8.0"
   - "@atproto/xrpc@0.8.22"
+  # Temporary: Expo SDK 58 patch release (expo 58.1.1, 2026-12-02 15:47
+  # UTC) required by expo-doctor. Remove after 2026-12-09.
+  - "@expo/cli@58.1.23"
+  - "@expo/metro-config@58.0.25"
+  - "@expo/metro-file-map@58.0.8"
+  - "@expo/router-server@58.0.25"
+  - babel-preset-expo@58.0.28
+  - expo-file-system@58.0.16
+  - expo-modules-core@58.2.1
+  - expo-server@58.1.1
+  - expo@58.1.1
+  - "@expo/metro-runtime@58.0.18"
+  - expo-notifications@58.1.11
+  - expo-router@58.0.34
