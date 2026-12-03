@@ -10,10 +10,6 @@ import { AppImages } from "#/helpers/AppImages";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 
 const VISIBLE_DURATION_MS = 5000;
-// Without a mascot nothing is shown, but callers still wait for onHide (the
-// memory game only moves on to the next level there), so it is called after
-// a short pause that leaves the solved board in view for a moment.
-const NO_MASCOT_HIDE_DELAY_MS = 1500;
 
 // Intrinsic size of einhorn.webp is 524x833
 const MASCOT_WIDTH = 170;
@@ -30,8 +26,7 @@ interface UnicornEasterEggProperties {
  * The Volksverpetzer mascot pops up full-screen for a few seconds — used for
  * the Settings-screen easter egg as well as celebrating milestones like a
  * completed game level — then hides itself automatically. Mimikama has no
- * mascot, so this renders nothing there and just calls onHide after a short
- * pause.
+ * mascot, so this renders nothing there.
  */
 const UnicornEasterEgg = (properties: UnicornEasterEggProperties) => {
   const { visible, onHide, message } = properties;
@@ -89,11 +84,9 @@ const UnicornEasterEgg = (properties: UnicornEasterEggProperties) => {
   // popup still hides itself on schedule even in the (real-world
   // impossible, but test-rig-relevant) case onLayout never fires.
   useEffect(() => {
-    if (!visible) return;
+    if (!visible || !mascot) return;
 
-    hideTimeoutRef.current = mascot
-      ? setTimeout(animateOut, VISIBLE_DURATION_MS)
-      : setTimeout(() => onHideRef.current(), NO_MASCOT_HIDE_DELAY_MS);
+    hideTimeoutRef.current = setTimeout(animateOut, VISIBLE_DURATION_MS);
 
     return () => clearTimeout(hideTimeoutRef.current);
   }, [visible, mascot, animateOut]);
