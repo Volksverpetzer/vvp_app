@@ -10,7 +10,7 @@
       ]
     }
   },
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": "24.x"
   },
@@ -53,7 +53,7 @@
   },
   "dependencies": {
     "@algolia/client-search": "5.65.1",
-    "@atproto/api": "0.32.11",
+    "@atproto/api": "0.33.1",
     "@babel/runtime": "7.29.16",
     "@expo-google-fonts/source-sans-3": "0.4.2",
     "@expo/config": "58.0.13",
@@ -61,7 +61,7 @@
     "@expo/metro-runtime": "58.0.18",
     "@expo/require-utils": "58.0.6",
     "@likashefqet/react-native-image-zoom": "4.3.0",
-    "@native-html/iframe-plugin": "3.0.0-alpha.0",
+    "@native-html/iframe-plugin": "3.0.0-alpha.1",
     "@native-html/render": "1.0.4",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-vector-icons/lucide": "14.0.0",
@@ -70,7 +70,7 @@
     "@volksverpetzer/design-tokens": "1.1.0",
     "buffer": "6.0.3",
     "domhandler": "6.0.1",
-    "domutils": "4.0.2",
+    "domutils": "4.1.2",
     "expo": "58.1.1",
     "expo-application": "58.1.2",
     "expo-asset": "58.0.21",
@@ -121,7 +121,7 @@
   "devDependencies": {
     "@babel/core": "7.29.16",
     "@cspell/dict-de-de": "4.1.4",
-    "@cspell/eslint-plugin": "10.6.0",
+    "@cspell/eslint-plugin": "10.7.0",
     "@jest/globals": "30.5.2",
     "@react-native/jest-preset": "0.88.1",
     "@testing-library/react-native": "14.1.1",
@@ -135,8 +135,8 @@
     "@volksverpetzer/eslint-plugin-react-native-a11y": "3.6.0",
     "babel-jest": "30.5.2",
     "babel-plugin-module-resolver": "5.0.3",
-    "babel-preset-expo": "58.0.27",
-    "cspell": "10.6.0",
+    "babel-preset-expo": "58.0.28",
+    "cspell": "10.7.0",
     "eslint": "9.39.5",
     "eslint-config-expo": "58.0.4",
     "eslint-config-prettier": "10.1.9",
@@ -152,7 +152,7 @@
     "jest-react-native": "18.0.0",
     "license-checker-rseidelsohn": "5.0.1",
     "lint-staged": "17.6.3",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "ts-node": "10.9.2",
     "typedoc": "0.28.20",
     "typescript": "6.0.3"
