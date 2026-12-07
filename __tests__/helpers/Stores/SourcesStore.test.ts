@@ -35,6 +35,20 @@ describe("SourcesStore", () => {
   });
 
   describe("onAddSource", () => {
+    it("does not save a non-https source", async () => {
+      const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+      await SourcesStore.onAddSource(
+        "http://example.com" as `https://${string}`,
+        "test-slug",
+      );
+
+      expect(BaseStore.getItem).not.toHaveBeenCalled();
+      expect(BaseStore.setItem).not.toHaveBeenCalled();
+      expect(Achievements.setAchievementValue).not.toHaveBeenCalled();
+      expect(warnSpy).toHaveBeenCalled();
+    });
+
     it("should add new source to empty storage", async () => {
       // Setup
       jest.spyOn(BaseStore, "getItem").mockResolvedValue(null);

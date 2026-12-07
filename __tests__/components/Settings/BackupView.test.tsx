@@ -395,6 +395,114 @@ describe("BackupView", () => {
         expect(SourcesStore.setStoredSources).not.toHaveBeenCalled();
       });
     });
+    it("restores the rest of the file when a source has an http:// key", async () => {
+      jest.mocked(DocumentPicker.getDocumentAsync).mockResolvedValue({
+        canceled: false,
+        assets: [{ uri: "file://http-source.json" }],
+      } as any);
+      mockFileText.mockResolvedValue(
+        JSON.stringify({
+          favorites: { abc: { contentType: "article" } },
+          sources: {
+            "https://example.com": { slug: "example" },
+            "http://insecure.example.com/page": { slug: "insecure" },
+          },
+        }),
+      );
+
+      const { getByText } = await render(<BackupView />);
+      await fireEvent.press(getByText("Sammlung importieren"));
+
+      await waitFor(() => {
+        expect(FavoritesStore.replaceFavorites).toHaveBeenCalledTimes(1);
+        expect(SourcesStore.setStoredSources).toHaveBeenCalledWith({
+          "https://example.com": { slug: "example" },
+          "https://insecure.example.com/page": { slug: "insecure" },
+        });
+        expect(toast.success).toHaveBeenCalledWith(
+          "Import erfolgreich",
+          "Deine Daten wurden wiederhergestellt.",
+        );
+      });
+    });
+
+    it("skips unusable sources and says how many", async () => {
+      jest.mocked(DocumentPicker.getDocumentAsync).mockResolvedValue({
+        canceled: false,
+        assets: [{ uri: "file://mixed-sources.json" }],
+      } as any);
+      mockFileText.mockResolvedValue(
+        JSON.stringify({
+          sources: {
+            "https://example.com": { slug: "example" },
+            "example.org": { slug: "no-scheme" },
+            "https://bad.com": { slug: 99 },
+          },
+        }),
+      );
+
+      const { getByText } = await render(<BackupView />);
+      await fireEvent.press(getByText("Sammlung importieren"));
+
+      await waitFor(() => {
+        expect(SourcesStore.setStoredSources).toHaveBeenCalledWith({
+          "https://example.com": { slug: "example" },
+        });
+        expect(toast.success).toHaveBeenCalledWith(
+          "Import erfolgreich",
+          "Deine Daten wurden wiederhergestellt. 2 Quellen konnten nicht übernommen werden.",
+        );
+      });
+    });
+
+    it("keeps the stored sources when no source in the file is usable", async () => {
+      jest.mocked(DocumentPicker.getDocumentAsync).mockResolvedValue({
+        canceled: false,
+        assets: [{ uri: "file://favs-bad-sources.json" }],
+      } as any);
+      mockFileText.mockResolvedValue(
+        JSON.stringify({
+          favorites: { abc: { contentType: "article" } },
+          sources: { "https://example.com": { slug: 99 } },
+        }),
+      );
+
+      const { getByText } = await render(<BackupView />);
+      await fireEvent.press(getByText("Sammlung importieren"));
+
+      await waitFor(() => {
+        expect(FavoritesStore.replaceFavorites).toHaveBeenCalledTimes(1);
+        expect(SourcesStore.setStoredSources).not.toHaveBeenCalled();
+        expect(toast.success).toHaveBeenCalledWith(
+          "Import erfolgreich",
+          "Deine Daten wurden wiederhergestellt. Eine Quelle konnte nicht übernommen werden.",
+        );
+      });
+    });
+
+    it("shows an error toast when sources is not an object", async () => {
+      jest.mocked(DocumentPicker.getDocumentAsync).mockResolvedValue({
+        canceled: false,
+        assets: [{ uri: "file://sources-array.json" }],
+      } as any);
+      mockFileText.mockResolvedValue(
+        JSON.stringify({
+          favorites: { abc: { contentType: "article" } },
+          sources: ["https://example.com"],
+        }),
+      );
+
+      const { getByText } = await render(<BackupView />);
+      await fireEvent.press(getByText("Sammlung importieren"));
+
+      await waitFor(() => {
+        expect(toast.error).toHaveBeenCalledWith(
+          "Ungültige Backup-Datei",
+          "Das Format der Datei konnte nicht erkannt werden.",
+        );
+        expect(FavoritesStore.replaceFavorites).not.toHaveBeenCalled();
+      });
+    });
   });
 
   describe("export content", () => {

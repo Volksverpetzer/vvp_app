@@ -5,6 +5,7 @@ import { parsePath } from "#/helpers/Linking";
 import { getApiUrl } from "#/helpers/apiUrl";
 import { registerEvent } from "#/helpers/network/Analytics";
 import { resolveAnalyticsSite } from "#/helpers/utils/analyticsSite";
+import { upgradeToHttps } from "#/helpers/utils/httpsUrl";
 import { createClient, get } from "#/helpers/utils/networking";
 import type { HttpsUrl } from "#/types";
 
@@ -110,11 +111,18 @@ const getLinks = async (
 ): Promise<{ url: HttpsUrl; visitors: number }[]> => {
   if (!hasCounts()) return [];
   try {
-    const data = await get<{ links: { url: HttpsUrl; visitors: number }[] }>(
+    const data = await get<{ links: { url: unknown; visitors: number }[] }>(
       client,
       `/proxy/links/${parsePath(permalink ?? wpUrl)}${siteQuery(permalink)}`,
     );
-    return data.links;
+    // The URLs are outbound clicks recorded by Plausible, so http:// ones
+    // occur; upgrade them, as the article renderer does, and drop the rest.
+    // A non-https URL saved as a source would break the backup import.
+    if (!Array.isArray(data?.links)) return [];
+    return data.links.flatMap((link) => {
+      const url = upgradeToHttps(link?.url);
+      return url ? [{ ...link, url }] : [];
+    });
   } catch (error) {
     console.error("getLinks error:", error);
     return [];

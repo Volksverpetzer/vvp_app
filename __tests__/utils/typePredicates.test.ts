@@ -7,9 +7,9 @@ import {
   hasUri,
   isObjectRecord,
   isValidFavorites,
-  isValidSources,
   isValidStoredFav,
   isValidStoredSource,
+  sanitizeSources,
 } from "#/helpers/utils/typePredicates";
 
 describe("typePredicates", () => {
@@ -136,28 +136,65 @@ describe("isValidFavorites", () => {
   });
 });
 
-describe("isValidSources", () => {
-  it("accepts a map of valid sources keyed by https URL", () => {
-    expect(isValidSources({ "https://example.com": { slug: "example" } })).toBe(
-      true,
-    );
+describe("sanitizeSources", () => {
+  it("keeps a map of valid sources keyed by https URL unchanged", () => {
+    const sources = { "https://example.com": { slug: "example" } };
+    expect(sanitizeSources(sources)).toEqual({ sources, skipped: 0 });
   });
 
   it("accepts an empty object", () => {
-    expect(isValidSources({})).toBe(true);
+    expect(sanitizeSources({})).toEqual({ sources: {}, skipped: 0 });
   });
 
-  it("rejects keys that do not start with https://", () => {
-    expect(isValidSources({ "http://example.com": { slug: "x" } })).toBe(false);
-    expect(isValidSources({ "example.com": { slug: "x" } })).toBe(false);
+  it("upgrades http:// keys to https://", () => {
+    expect(
+      sanitizeSources({
+        "http://example.com/a": { slug: "x" },
+        "HTTP://example.org": { slug: "y" },
+      }),
+    ).toEqual({
+      sources: {
+        "https://example.com/a": { slug: "x" },
+        "https://example.org": { slug: "y" },
+      },
+      skipped: 0,
+    });
   });
 
-  it("rejects when any source has a non-string slug", () => {
-    expect(isValidSources({ "https://example.com": { slug: 99 } })).toBe(false);
+  it("skips entries with an unusable key or value and keeps the rest", () => {
+    expect(
+      sanitizeSources({
+        "https://good.com": { slug: "good" },
+        "example.com": { slug: "x" },
+        "ftp://example.com": { slug: "x" },
+        "https://bad.com": { slug: 99 },
+      }),
+    ).toEqual({
+      sources: { "https://good.com": { slug: "good" } },
+      skipped: 3,
+    });
   });
 
-  it("rejects non-object values", () => {
-    expect(isValidSources(null)).toBe(false);
-    expect(isValidSources([])).toBe(false);
+  it("keeps the https entry when both variants of a URL are present", () => {
+    const https = { slug: "https-entry" };
+    const http = { slug: "http-entry" };
+    expect(
+      sanitizeSources({
+        "http://example.com": http,
+        "https://example.com": https,
+      }),
+    ).toEqual({ sources: { "https://example.com": https }, skipped: 1 });
+    expect(
+      sanitizeSources({
+        "https://example.com": https,
+        "http://example.com": http,
+      }),
+    ).toEqual({ sources: { "https://example.com": https }, skipped: 1 });
+  });
+
+  it("returns undefined for non-object values", () => {
+    expect(sanitizeSources(null)).toBeUndefined();
+    expect(sanitizeSources([])).toBeUndefined();
+    expect(sanitizeSources("https://example.com")).toBeUndefined();
   });
 });
