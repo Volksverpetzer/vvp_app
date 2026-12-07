@@ -5,7 +5,7 @@ export default {
     licenseUrl:
       "https://github.com/algolia/algoliasearch-client-javascript/raw/HEAD/LICENSE",
   },
-  "@atproto/api@0.32.11": {
+  "@atproto/api@0.33.1": {
     licenses: "MIT",
     repository: "https://github.com/bluesky-social/atproto",
     licenseUrl:
@@ -47,7 +47,7 @@ export default {
     licenseUrl:
       "https://github.com/likashefqet/react-native-image-zoom/raw/HEAD/LICENSE",
   },
-  "@native-html/iframe-plugin@3.0.0-alpha.0": {
+  "@native-html/iframe-plugin@3.0.0-alpha.1": {
     licenses: "MIT",
     repository: "https://github.com/native-html/plugins",
     licenseUrl: "https://github.com/native-html/plugins/raw/HEAD/LICENSE",
@@ -97,7 +97,7 @@ export default {
     repository: "https://github.com/fb55/domhandler",
     licenseUrl: "https://github.com/fb55/domhandler/raw/HEAD/LICENSE",
   },
-  "domutils@4.0.2": {
+  "domutils@4.1.2": {
     licenses: "BSD-2-Clause",
     repository: "https://github.com/fb55/domutils",
     licenseUrl: "https://github.com/fb55/domutils/raw/HEAD/LICENSE",
