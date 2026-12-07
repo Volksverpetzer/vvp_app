@@ -75,6 +75,10 @@ describe("StripeButton (iOS)", () => {
     await fireEvent.press(button);
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
+    expect(toast.error).toHaveBeenCalledWith(
+      "Zahlung fehlgeschlagen",
+      "Versuche es erneut.",
+    );
     expect(confirm).not.toHaveBeenCalled();
     expect(onSuccess).not.toHaveBeenCalled();
     await waitFor(() =>
@@ -92,6 +96,10 @@ describe("StripeButton (iOS)", () => {
     await fireEvent.press(button);
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
+    expect(toast.error).toHaveBeenCalledWith(
+      "Zahlung fehlgeschlagen",
+      "Versuche es erneut.",
+    );
     expect(onSuccess).not.toHaveBeenCalled();
   });
 
