@@ -91,8 +91,8 @@ const BackupView = () => {
         );
         return;
       }
-      // Unusable source entries (e.g. an http:// one saved by an older app
-      // version) are skipped, so they don't cost the user the rest of the file.
+      // Unusable source entries are skipped, so they don't cost the user the
+      // rest of the file. http:// sources (saved by older versions) are kept.
       const sanitized =
         sources === undefined ? undefined : sanitizeSources(sources);
       if (sources !== undefined && !sanitized) {

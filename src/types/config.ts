@@ -3,6 +3,7 @@ import type { FeedsConfig } from "./feeds";
 import type { NotificationSettingType } from "./settings";
 
 export type HttpsUrl = `https://${string}`;
+export type HttpUrl = `http://${string}`;
 
 /**
  * Represents the extra configuration of the app as defined in the app.json

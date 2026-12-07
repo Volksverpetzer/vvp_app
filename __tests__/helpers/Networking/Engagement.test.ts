@@ -255,6 +255,7 @@ describe("Engagement", () => {
           { url: "https://another.com", visitors: 2 },
           { url: "mailto:someone@example.com", visitors: 1 },
           { url: null, visitors: 1 },
+          { url: "https://?q", visitors: 1 },
         ],
       });
 

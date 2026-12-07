@@ -146,18 +146,30 @@ describe("sanitizeSources", () => {
     expect(sanitizeSources({})).toEqual({ sources: {}, skipped: 0 });
   });
 
-  it("upgrades http:// keys to https://", () => {
+  it("keeps http:// keys as they are", () => {
     expect(
       sanitizeSources({
         "http://example.com/a": { slug: "x" },
-        "HTTP://example.org": { slug: "y" },
+        "https://example.com/a": { slug: "y" },
       }),
     ).toEqual({
       sources: {
-        "https://example.com/a": { slug: "x" },
-        "https://example.org": { slug: "y" },
+        "http://example.com/a": { slug: "x" },
+        "https://example.com/a": { slug: "y" },
       },
       skipped: 0,
+    });
+  });
+
+  it("lowercases only the scheme, keeping the first of two equal keys", () => {
+    expect(
+      sanitizeSources({
+        "HTTP://Example.com/A": { slug: "first" },
+        "http://Example.com/A": { slug: "second" },
+      }),
+    ).toEqual({
+      sources: { "http://Example.com/A": { slug: "first" } },
+      skipped: 1,
     });
   });
 
@@ -167,29 +179,14 @@ describe("sanitizeSources", () => {
         "https://good.com": { slug: "good" },
         "example.com": { slug: "x" },
         "ftp://example.com": { slug: "x" },
+        "https://?q": { slug: "x" },
+        "https:///path": { slug: "x" },
         "https://bad.com": { slug: 99 },
       }),
     ).toEqual({
       sources: { "https://good.com": { slug: "good" } },
-      skipped: 3,
+      skipped: 5,
     });
-  });
-
-  it("keeps the https entry when both variants of a URL are present", () => {
-    const https = { slug: "https-entry" };
-    const http = { slug: "http-entry" };
-    expect(
-      sanitizeSources({
-        "http://example.com": http,
-        "https://example.com": https,
-      }),
-    ).toEqual({ sources: { "https://example.com": https }, skipped: 1 });
-    expect(
-      sanitizeSources({
-        "https://example.com": https,
-        "http://example.com": http,
-      }),
-    ).toEqual({ sources: { "https://example.com": https }, skipped: 1 });
   });
 
   it("returns undefined for non-object values", () => {

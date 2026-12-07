@@ -6,7 +6,7 @@ import Config from "#/constants/Config";
 import { registerEvent } from "#/helpers/network/Analytics";
 import { getInternalWpHosts } from "#/helpers/utils/feeds";
 import { normalizeHost } from "#/helpers/utils/host";
-import type { HttpsUrl } from "#/types";
+import type { HttpUrl, HttpsUrl } from "#/types";
 
 import { shouldExcludeFromDeepLink } from "./DeepLinkFilter";
 
@@ -149,7 +149,7 @@ const openInAppBrowser = async (href: string, article_link?: string) => {
  * @param href - The outbound URL to open.
  * @param article_link - Optional article URL for analytics context.
  */
-const outBoundLinkPress = (href: HttpsUrl, article_link?: string) =>
+const outBoundLinkPress = (href: HttpsUrl | HttpUrl, article_link?: string) =>
   openInAppBrowser(href, article_link);
 
 /**

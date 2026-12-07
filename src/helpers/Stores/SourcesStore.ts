@@ -1,7 +1,7 @@
 import { Achievements } from "#/helpers/Achievements";
 import BaseStore from "#/helpers/Storage";
 import { isHttpsUrl } from "#/helpers/utils/networking";
-import type { HttpsUrl, StoredSources } from "#/types";
+import type { HttpsUrl, StoredSourceUrl, StoredSources } from "#/types";
 
 // Every change reads the whole object, edits it and writes it back. Running
 // two at once (e.g. two source links tapped in quick succession) would let
@@ -64,7 +64,7 @@ const SourcesStore = {
     });
   },
 
-  removeSource(source: HttpsUrl): Promise<void> {
+  removeSource(source: StoredSourceUrl): Promise<void> {
     return serialized(async () => {
       try {
         const storedSourcesJson =

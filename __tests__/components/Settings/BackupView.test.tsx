@@ -417,7 +417,7 @@ describe("BackupView", () => {
         expect(FavoritesStore.replaceFavorites).toHaveBeenCalledTimes(1);
         expect(SourcesStore.setStoredSources).toHaveBeenCalledWith({
           "https://example.com": { slug: "example" },
-          "https://insecure.example.com/page": { slug: "insecure" },
+          "http://insecure.example.com/page": { slug: "insecure" },
         });
         expect(toast.success).toHaveBeenCalledWith(
           "Import erfolgreich",
