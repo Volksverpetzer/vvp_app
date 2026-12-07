@@ -54,7 +54,7 @@
   "dependencies": {
     "@algolia/client-search": "5.65.1",
     "@atproto/api": "0.33.1",
-    "@babel/runtime": "7.29.16",
+    "@babel/runtime": "8.1.5",
     "@expo-google-fonts/source-sans-3": "0.4.2",
     "@expo/config": "58.0.13",
     "@expo/dom-webview": "58.0.2",
