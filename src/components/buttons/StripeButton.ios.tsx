@@ -86,6 +86,7 @@ const StripeButton = (props: StripeButtonProperties) => {
 
     setIsProcessing(true);
     onStart?.();
+    let paid = false;
     try {
       const clientSecret = await fetchPaymentIntentClientSecret();
       const applePay: PlatformPay.ApplePayBaseParams = {
@@ -110,13 +111,18 @@ const StripeButton = (props: StripeButtonProperties) => {
         }
         return;
       }
-      onSuccess();
+      paid = true;
     } catch (error) {
       // e.g. offline or a server error while creating the payment intent
       console.error(error);
       showPaymentError();
     } finally {
       setIsProcessing(false);
+    }
+    // Outside the try: an error in the callback must not be reported as a
+    // failed payment, or the user might pay again after a successful charge
+    if (paid) {
+      onSuccess();
     }
   };
 

@@ -6,6 +6,9 @@ import StripeButton from "#/components/buttons/StripeButton.ios";
 import API from "#/helpers/network/ServerAPI";
 import { toast } from "#/helpers/toast";
 
+// The promise returned by the last pay() call, so a test can await its outcome
+let mockLastPress: Promise<unknown> | undefined;
+
 jest.mock("@stripe/stripe-react-native", () => {
   const { Pressable } = require("react-native");
   const isPlatformPaySupported = jest.fn(() => Promise.resolve(true));
@@ -25,7 +28,11 @@ jest.mock("@stripe/stripe-react-native", () => {
         accessibilityRole="button"
         accessibilityState={{ disabled }}
         disabled={disabled}
-        onPress={onPress}
+        onPress={() => {
+          mockLastPress = onPress();
+          // Mark it handled; a test that cares awaits it via mockLastPress
+          mockLastPress.catch(() => {});
+        }}
       />
     ),
     confirmPlatformPayPayment: jest.fn(),
@@ -125,6 +132,21 @@ describe("StripeButton (iOS)", () => {
     await fireEvent.press(button);
 
     await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1));
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it("does not report an error in onSuccess as a failed payment", async () => {
+    paymentIntent.mockResolvedValueOnce({ client_secret: "secret" } as any);
+    confirm.mockResolvedValueOnce({ paymentIntent: {} } as any);
+    const { button, onSuccess } = await renderButton();
+    onSuccess.mockImplementation(() => {
+      throw new Error("callback broke");
+    });
+
+    await fireEvent.press(button);
+
+    await expect(mockLastPress).rejects.toThrow("callback broke");
+    expect(onSuccess).toHaveBeenCalledTimes(1);
     expect(toast.error).not.toHaveBeenCalled();
   });
 });
