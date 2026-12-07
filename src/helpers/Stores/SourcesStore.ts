@@ -1,6 +1,7 @@
 import { Achievements } from "#/helpers/Achievements";
 import BaseStore from "#/helpers/Storage";
-import type { HttpsUrl, StoredSources } from "#/types";
+import { isHttpsUrl } from "#/helpers/utils/networking";
+import type { HttpsUrl, StoredSourceUrl, StoredSources } from "#/types";
 
 // Every change reads the whole object, edits it and writes it back. Running
 // two at once (e.g. two source links tapped in quick succession) would let
@@ -16,6 +17,12 @@ const SourcesStore = {
   sourcesKey: "sources",
 
   onAddSource(source: HttpsUrl, slug: string, text?: string): Promise<void> {
+    // The type isn't checked at runtime; a non-https key would make the
+    // exported backup fail to import in older app versions.
+    if (!isHttpsUrl(source)) {
+      console.warn("Not saving non-https source:", source);
+      return Promise.resolve();
+    }
     return serialized(async () => {
       try {
         const storedSourcesJson =
@@ -57,7 +64,7 @@ const SourcesStore = {
     });
   },
 
-  removeSource(source: HttpsUrl): Promise<void> {
+  removeSource(source: StoredSourceUrl): Promise<void> {
     return serialized(async () => {
       try {
         const storedSourcesJson =

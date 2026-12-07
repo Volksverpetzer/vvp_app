@@ -7,9 +7,9 @@ import {
   hasUri,
   isObjectRecord,
   isValidFavorites,
-  isValidSources,
   isValidStoredFav,
   isValidStoredSource,
+  sanitizeSources,
 } from "#/helpers/utils/typePredicates";
 
 describe("typePredicates", () => {
@@ -136,28 +136,62 @@ describe("isValidFavorites", () => {
   });
 });
 
-describe("isValidSources", () => {
-  it("accepts a map of valid sources keyed by https URL", () => {
-    expect(isValidSources({ "https://example.com": { slug: "example" } })).toBe(
-      true,
-    );
+describe("sanitizeSources", () => {
+  it("keeps a map of valid sources keyed by https URL unchanged", () => {
+    const sources = { "https://example.com": { slug: "example" } };
+    expect(sanitizeSources(sources)).toEqual({ sources, skipped: 0 });
   });
 
   it("accepts an empty object", () => {
-    expect(isValidSources({})).toBe(true);
+    expect(sanitizeSources({})).toEqual({ sources: {}, skipped: 0 });
   });
 
-  it("rejects keys that do not start with https://", () => {
-    expect(isValidSources({ "http://example.com": { slug: "x" } })).toBe(false);
-    expect(isValidSources({ "example.com": { slug: "x" } })).toBe(false);
+  it("keeps http:// keys as they are", () => {
+    expect(
+      sanitizeSources({
+        "http://example.com/a": { slug: "x" },
+        "https://example.com/a": { slug: "y" },
+      }),
+    ).toEqual({
+      sources: {
+        "http://example.com/a": { slug: "x" },
+        "https://example.com/a": { slug: "y" },
+      },
+      skipped: 0,
+    });
   });
 
-  it("rejects when any source has a non-string slug", () => {
-    expect(isValidSources({ "https://example.com": { slug: 99 } })).toBe(false);
+  it("lowercases only the scheme, keeping the first of two equal keys", () => {
+    expect(
+      sanitizeSources({
+        "HTTP://Example.com/A": { slug: "first" },
+        "http://Example.com/A": { slug: "second" },
+      }),
+    ).toEqual({
+      sources: { "http://Example.com/A": { slug: "first" } },
+      skipped: 1,
+    });
   });
 
-  it("rejects non-object values", () => {
-    expect(isValidSources(null)).toBe(false);
-    expect(isValidSources([])).toBe(false);
+  it("skips entries with an unusable key or value and keeps the rest", () => {
+    expect(
+      sanitizeSources({
+        "https://good.com": { slug: "good" },
+        "example.com": { slug: "x" },
+        "ftp://example.com": { slug: "x" },
+        "https://?q": { slug: "x" },
+        "https:///path": { slug: "x" },
+        "https://bad.com": { slug: 99 },
+      }),
+    ).toEqual({
+      sources: { "https://good.com": { slug: "good" } },
+      skipped: 5,
+    });
+  });
+
+  it("returns undefined for non-object values", () => {
+    expect(sanitizeSources(null)).toBeUndefined();
+    expect(sanitizeSources([])).toBeUndefined();
+    expect(sanitizeSources("https://example.com")).toBeUndefined();
   });
 });

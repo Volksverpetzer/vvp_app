@@ -20,7 +20,7 @@ import { toast } from "#/helpers/toast";
 import {
   isObjectRecord,
   isValidFavorites,
-  isValidSources,
+  sanitizeSources,
 } from "#/helpers/utils/typePredicates";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 
@@ -91,14 +91,23 @@ const BackupView = () => {
         );
         return;
       }
-      if (sources !== undefined && !isValidSources(sources)) {
+      // Unusable source entries are skipped, so they don't cost the user the
+      // rest of the file. http:// sources (saved by older versions) are kept.
+      const sanitized =
+        sources === undefined ? undefined : sanitizeSources(sources);
+      if (sources !== undefined && !sanitized) {
         toast.error(
           "Ungültige Backup-Datei",
           "Das Format der Datei konnte nicht erkannt werden.",
         );
         return;
       }
-      if (!favorites && !sources) {
+      // An empty map in the file is restored as is; a map whose every entry
+      // was skipped leaves the stored sources alone.
+      const restoreSources =
+        sanitized !== undefined &&
+        (Object.keys(sanitized.sources).length > 0 || sanitized.skipped === 0);
+      if (!favorites && !restoreSources) {
         toast.error(
           "Ungültige Backup-Datei",
           "Das Format der Datei konnte nicht erkannt werden.",
@@ -109,13 +118,18 @@ const BackupView = () => {
       if (isValidFavorites(favorites)) {
         await FavoritesStore.replaceFavorites(favorites);
       }
-      if (isValidSources(sources)) {
-        await SourcesStore.setStoredSources(sources);
+      if (restoreSources) {
+        await SourcesStore.setStoredSources(sanitized.sources);
       }
 
+      const skipped = sanitized?.skipped ?? 0;
       toast.success(
         "Import erfolgreich",
-        "Deine Daten wurden wiederhergestellt.",
+        skipped === 0
+          ? "Deine Daten wurden wiederhergestellt."
+          : skipped === 1
+            ? "Deine Daten wurden wiederhergestellt. Eine Quelle konnte nicht übernommen werden."
+            : `Deine Daten wurden wiederhergestellt. ${skipped} Quellen konnten nicht übernommen werden.`,
       );
     } catch {
       toast.error("Import fehlgeschlagen", "Versuche es erneut.");
