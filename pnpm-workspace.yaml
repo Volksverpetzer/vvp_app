@@ -28,3 +28,6 @@ minimumReleaseAgeExclude:
   - "@expo/metro-runtime@58.0.18"
   - expo-notifications@58.1.11
   - expo-router@58.0.34
+  # Temporary: design-tokens 1.2.0 (2026-12-07 11:50 UTC). Remove after
+  # 2026-12-08 12:00 UTC.
+  - "@volksverpetzer/design-tokens@1.2.0"
