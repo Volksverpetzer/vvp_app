@@ -1,6 +1,7 @@
 import {
   PlatformPay,
   PlatformPayButton,
+  PlatformPayError,
   confirmPlatformPayPayment,
   usePlatformPay,
 } from "@stripe/stripe-react-native";
@@ -13,6 +14,11 @@ import UiSpinner from "#/components/ui/UiSpinner";
 import { radii } from "#/constants/BorderRadius";
 import Config from "#/constants/Config";
 import API from "#/helpers/network/ServerAPI";
+import { toast } from "#/helpers/toast";
+
+const showPaymentError = () => {
+  toast.error("Zahlung fehlgeschlagen", "Versuche es erneut.");
+};
 
 const styles = StyleSheet.create({
   loadingContainer: {
@@ -97,10 +103,18 @@ const StripeButton = (props: StripeButtonProperties) => {
         applePay,
       });
       if (result.error) {
-        console.error(result.error);
+        // Closing the Apple Pay sheet is not an error worth reporting
+        if (result.error.code !== PlatformPayError.Canceled) {
+          console.error(result.error);
+          showPaymentError();
+        }
         return;
       }
       onSuccess();
+    } catch (error) {
+      // e.g. offline or a server error while creating the payment intent
+      console.error(error);
+      showPaymentError();
     } finally {
       setIsProcessing(false);
     }
