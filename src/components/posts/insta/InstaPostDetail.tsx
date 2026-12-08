@@ -4,6 +4,8 @@ import { View, useWindowDimensions } from "react-native";
 import { Hyperlink } from "react-native-hyperlink";
 
 import InstaPostImage from "#/components/posts/insta/InstaPostImage";
+import ReelVideo from "#/components/posts/insta/ReelVideo";
+import { toAppInstaUrl } from "#/components/posts/insta/instaShared";
 import Typography from "#/components/ui/Typography";
 import Config from "#/constants/Config";
 import { CARD_CONTENT_GAP } from "#/constants/GlobalStyles";
@@ -16,7 +18,7 @@ import { useCorporateColor, useLinkColor } from "#/hooks/useAppColorScheme";
 import type { HttpsUrl, InstaPostProperties } from "#/types";
 
 const InstaPostDetail = (properties: InstaPostProperties) => {
-  const { id, permalink, media_url, caption, children } = properties;
+  const { id, permalink, media_url, caption, children, video_url } = properties;
   // URL of the post whose swipe was sent: the screen can switch to another
   // post without remounting, which then has to count again.
   const [swipedUrl, setSwipedUrl] = useState<string>();
@@ -33,7 +35,7 @@ const InstaPostDetail = (properties: InstaPostProperties) => {
   );
 
   const computedPermalink = useMemo(
-    () => permalink.replace("https://www.instagram.com/p/", `${wpUrl}/insta/`),
+    () => toAppInstaUrl(permalink, wpUrl),
     [permalink, wpUrl],
   );
 
@@ -59,15 +61,26 @@ const InstaPostDetail = (properties: InstaPostProperties) => {
 
   return (
     <View style={{ gap: CARD_CONTENT_GAP }}>
-      <InstaPostImage
-        photos={photos}
-        width={width}
-        corporate={corporate}
-        inView={true}
-        id={id}
-        onLongPress={handleLongPress}
-        onPageChange={handlePageChange}
-      />
+      {video_url ? (
+        <ReelVideo
+          videoUrl={video_url}
+          thumbnailUrl={properties.thumbnail_url}
+          title={caption?.slice(0, 70) ?? ""}
+          onPlay={() =>
+            registerPostInteraction(computedPermalink, "instagram", "play")
+          }
+        />
+      ) : (
+        <InstaPostImage
+          photos={photos}
+          width={width}
+          corporate={corporate}
+          inView={true}
+          id={id}
+          onLongPress={handleLongPress}
+          onPageChange={handlePageChange}
+        />
+      )}
       <Hyperlink linkStyle={{ color: linkColor }} onPress={handleLinkPress}>
         <Typography
           type="body"
