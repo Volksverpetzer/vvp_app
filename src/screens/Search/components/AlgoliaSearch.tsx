@@ -82,7 +82,13 @@ const AlgoliaSearchResults = ({
       try {
         const { hits } = await getAlgoliaClient().searchSingleIndex({
           indexName: Config.algolia.indexName,
-          searchParams: { query: searchString, hitsPerPage: maxResults },
+          searchParams: {
+            query: searchString,
+            hitsPerPage: maxResults,
+            // The website and faktencheck search share this index and key;
+            // the tag splits app searches out in Algolia Analytics.
+            analyticsTags: ["app"],
+          },
         });
         if (!cancelled) {
           setResults(hits);
