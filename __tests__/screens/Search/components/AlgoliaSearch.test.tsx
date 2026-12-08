@@ -96,7 +96,11 @@ describe("AlgoliaSearchResults", () => {
     expect(mockSearchClient).toHaveBeenCalledWith("APP", "KEY");
     expect(mockSearchSingleIndex).toHaveBeenCalledWith({
       indexName: "INDEX",
-      searchParams: { query: "treffer", hitsPerPage: 10 },
+      searchParams: {
+        query: "treffer",
+        hitsPerPage: 10,
+        analyticsTags: ["app"],
+      },
     });
     expect(onResultsLength).toHaveBeenCalledWith(1);
   });
