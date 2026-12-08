@@ -61,8 +61,9 @@ const PodcastScreen = () => {
       try {
         const episodes = await API.getPodcastFeed(controller.signal);
         if (controller.signal.aborted) return;
-        const decodedId = decodeURIComponent(id);
-        const found = episodes.find((e) => e.id === decodedId);
+        // expo-router already decodes the param: decoding it again throws on
+        // a lone "%" or turns "%41" into "A", and the episode isn't found
+        const found = episodes.find((e) => e.id === id);
         if (!found) {
           router.back();
           return;
