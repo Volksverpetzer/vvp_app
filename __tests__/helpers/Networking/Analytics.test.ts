@@ -88,6 +88,7 @@ describe("Analytics (Plausible)", () => {
             OSversion: Platform.Version,
             appVersion: Application.nativeApplicationVersion,
             appBuild: Application.nativeBuildVersion,
+            source: "app",
             customProp: "value",
           }),
         }),
@@ -268,12 +269,12 @@ describe("Analytics (Plausible)", () => {
           announcement_title: "Wir sind nominiert!",
         }),
       );
-      expect(body.props).not.toHaveProperty("source");
+      expect(body.props).not.toHaveProperty("trigger");
     });
 
-    it("registerAnnouncementEvent passes the action source through", async () => {
+    it("registerAnnouncementEvent passes the action trigger through", async () => {
       await registerAnnouncementEvent("Announcement Action", announcement, {
-        source: "link",
+        trigger: "link",
       });
 
       const [, , body] = postSpy.mock.calls[0];
@@ -282,7 +283,7 @@ describe("Analytics (Plausible)", () => {
         expect.objectContaining({
           announcement_id: "grimme-preis-voting-2026-10",
           announcement_title: "Wir sind nominiert!",
-          source: "link",
+          trigger: "link",
         }),
       );
     });
@@ -328,12 +329,14 @@ describe("Analytics (Plausible)", () => {
       // keep the OS platform value intact.
       const widened: Record<string, unknown> = {
         platform: "evil",
+        source: "evil",
         custom: "ok",
       };
       await registerEvent("https://example.com", "FullRead", widened);
 
       const [, , body] = postSpy.mock.calls[0];
       expect(body.props.platform).toBe(Platform.OS);
+      expect(body.props.source).toBe("app");
       expect(body.props.custom).toBe("ok");
     });
   });

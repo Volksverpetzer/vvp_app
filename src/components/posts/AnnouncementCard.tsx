@@ -59,7 +59,7 @@ const AnnouncementCard = ({
 
   const handleAction = () => {
     void registerAnnouncementEvent("Announcement Action", announcement, {
-      source: "button",
+      trigger: "button",
     });
     onDismiss(announcement.id);
     const { route } = announcement;
@@ -127,7 +127,7 @@ const AnnouncementCard = ({
                       void registerAnnouncementEvent(
                         "Announcement Action",
                         announcement,
-                        { source: "link" },
+                        { trigger: "link" },
                       );
                       onLinkPress(url, router);
                     }}

@@ -209,7 +209,7 @@ describe("AnnouncementCard", () => {
       expect(mockRegisterAnnouncementEvent).toHaveBeenCalledWith(
         "Announcement Action",
         announcement,
-        { source: "button" },
+        { trigger: "button" },
       );
     });
 
@@ -227,7 +227,7 @@ describe("AnnouncementCard", () => {
       expect(mockRegisterAnnouncementEvent).toHaveBeenCalledWith(
         "Announcement Action",
         expect.objectContaining({ id: announcement.id }),
-        { source: "link" },
+        { trigger: "link" },
       );
     });
   });
