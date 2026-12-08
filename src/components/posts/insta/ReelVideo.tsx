@@ -1,6 +1,7 @@
 import { Image } from "expo-image";
+import { useIsFocused } from "expo-router/react-navigation";
 import { VideoView, useVideoPlayer } from "expo-video";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { View, useWindowDimensions } from "react-native";
 
 import { PlayIcon } from "#/components/Icons";
@@ -8,6 +9,10 @@ import UiBadge from "#/components/ui/UiBadge";
 import UiPressable from "#/components/ui/UiPressable";
 import UiText from "#/components/ui/UiText";
 import { globalStyles } from "#/constants/GlobalStyles";
+import {
+  isPostVisible,
+  subscribeToVisiblePosts,
+} from "#/helpers/feedVisibility";
 import { useCorporateColor } from "#/hooks/useAppColorScheme";
 import { useFeedDimensions } from "#/hooks/useFeedDimensions";
 
@@ -22,8 +27,8 @@ type ReelVideoProps = {
   videoUrl: string;
   thumbnailUrl?: string;
   title: string;
-  /** false once the card scrolled out of view: the player pauses. */
-  inView?: boolean;
+  /** Feed post id: the player pauses once the feed scrolls it away. */
+  postId?: string;
   onPlay?: () => void;
   maxHeight?: number;
 };
@@ -34,15 +39,28 @@ type ReelVideoProps = {
  */
 const ReelPlayer = ({
   videoUrl,
-  inView,
-}: Pick<ReelVideoProps, "videoUrl" | "inView">) => {
+  postId,
+}: Pick<ReelVideoProps, "videoUrl" | "postId">) => {
   const player = useVideoPlayer(videoUrl, (p) => {
     p.play();
   });
 
+  // Pause when the feed scrolls the Reel away. Only a change from visible to
+  // hidden counts: lists that don't report visibility never pause it.
+  const visible = useSyncExternalStore(subscribeToVisiblePosts, () =>
+    postId ? isPostVisible(postId) : false,
+  );
+  const wasVisible = useRef(false);
   useEffect(() => {
-    if (inView === false) player.pause();
-  }, [inView, player]);
+    if (wasVisible.current && !visible) player.pause();
+    wasVisible.current = visible;
+  }, [visible, player]);
+
+  // Pause when another screen opens on top or the tab changes.
+  const focused = useIsFocused();
+  useEffect(() => {
+    if (!focused) player.pause();
+  }, [focused, player]);
 
   return (
     <VideoView
@@ -65,7 +83,7 @@ const ReelVideo = ({
   videoUrl,
   thumbnailUrl,
   title,
-  inView,
+  postId,
   onPlay,
   maxHeight,
 }: ReelVideoProps) => {
@@ -81,7 +99,7 @@ const ReelVideo = ({
   if (started)
     return (
       <View style={{ width: "100%", height, backgroundColor: BLACK }}>
-        <ReelPlayer videoUrl={videoUrl} inView={inView} />
+        <ReelPlayer videoUrl={videoUrl} postId={postId} />
       </View>
     );
 

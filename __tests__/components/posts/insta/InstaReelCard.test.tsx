@@ -44,7 +44,7 @@ const reelVideoProps = () =>
   (ReelVideo as unknown as jest.Mock).mock.calls.at(-1)[0] as {
     videoUrl: string;
     thumbnailUrl?: string;
-    inView?: boolean;
+    postId?: string;
     onPlay: () => void;
   };
 
@@ -70,7 +70,7 @@ describe("InstaReelCard", () => {
     expect(reelVideoProps()).toMatchObject({
       videoUrl: reel.video_url,
       thumbnailUrl: reel.thumbnail_url,
-      inView: true,
+      postId: "reel1",
     });
   });
 

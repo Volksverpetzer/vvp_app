@@ -29,10 +29,13 @@ const InstaPostDetail = (properties: InstaPostProperties) => {
   const { width } = useWindowDimensions();
   const wpUrl = Config.wpUrl;
 
-  const photos = useMemo(
-    () => children?.data?.map((p) => p.media_url) ?? [media_url],
-    [children, media_url],
-  );
+  const photos = useMemo(() => {
+    // A Reel without our Bunny copy: show its cover, never load Meta's video
+    // link as an image.
+    if (properties.media_type === "VIDEO")
+      return properties.thumbnail_url ? [properties.thumbnail_url] : [];
+    return children?.data?.map((p) => p.media_url) ?? [media_url];
+  }, [children, media_url, properties.media_type, properties.thumbnail_url]);
 
   const computedPermalink = useMemo(
     () => toAppInstaUrl(permalink, wpUrl),

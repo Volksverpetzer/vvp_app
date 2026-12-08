@@ -236,6 +236,26 @@ describe("InstaPostDetail with a Reel", () => {
     expect(InstaPostImage).not.toHaveBeenCalled();
   });
 
+  it("shows only the cover of a Reel that has no Bunny video", async () => {
+    await render(
+      <InstaPostDetail
+        {...post}
+        media_type="VIDEO"
+        media_url="https://scontent.cdninstagram.com/v.mp4"
+        thumbnail_url="https://scontent.cdninstagram.com/t.jpg"
+      />,
+    );
+
+    expect(ReelVideo).not.toHaveBeenCalled();
+    expect(
+      (InstaPostImage as unknown as jest.Mock).mock.calls.at(-1)[0],
+    ).toEqual(
+      expect.objectContaining({
+        photos: ["https://scontent.cdninstagram.com/t.jpg"],
+      }),
+    );
+  });
+
   it("keeps showing photos for image posts", async () => {
     await render(<InstaPostDetail {...post} />);
 

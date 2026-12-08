@@ -111,6 +111,23 @@ describe("InstaScreen", () => {
     );
   });
 
+  it("tracks a Reel's open under the app's insta URL", async () => {
+    ContentStore.getStoredInstaPost.mockResolvedValue({
+      ...makeMockInstaPost(),
+      permalink: "https://www.instagram.com/reel/reel123/",
+    });
+
+    await render(<InstaScreen />);
+
+    await waitFor(() => {
+      expect(registerPostInteraction).toHaveBeenCalledWith(
+        "https://example.com/insta/reel123/",
+        "instagram",
+        "open",
+      );
+    });
+  });
+
   it("calls router.back() when post is not found", async () => {
     ContentStore.getStoredInstaPost.mockResolvedValue(null);
     jest

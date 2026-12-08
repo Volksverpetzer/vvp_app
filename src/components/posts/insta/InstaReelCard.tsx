@@ -19,8 +19,7 @@ import type { InstaPostProperties } from "#/types";
  * from our Bunny video zone, with the caption excerpt below.
  */
 const InstaReelCard = (properties: InstaPostProperties) => {
-  const { id, permalink, caption, thumbnail_url, video_url, inView } =
-    properties;
+  const { id, permalink, caption, thumbnail_url, video_url } = properties;
   const router = useRouter();
 
   const appUrl = useMemo(
@@ -47,7 +46,7 @@ const InstaReelCard = (properties: InstaPostProperties) => {
         videoUrl={video_url}
         thumbnailUrl={thumbnail_url}
         title={captionExcerpt(caption)}
-        inView={inView}
+        postId={id}
         onPlay={handlePlay}
       />
       <InstaCaptionTeaser caption={caption} onPress={handlePress} />

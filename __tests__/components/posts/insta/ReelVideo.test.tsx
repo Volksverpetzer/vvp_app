@@ -1,8 +1,17 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import * as ExpoVideo from "expo-video";
 
 import ReelVideo from "#/components/posts/insta/ReelVideo";
+import {
+  clearVisiblePosts,
+  publishVisiblePosts,
+} from "#/helpers/feedVisibility";
+
+let mockFocused = true;
+jest.mock("expo-router/react-navigation", () => ({
+  useIsFocused: () => mockFocused,
+}));
 
 jest.mock("expo-image", () => ({
   __esModule: true,
@@ -20,6 +29,7 @@ const THUMB = "https://volksverpetzer-app.de/proxy/media_url?hash=x";
 describe("ReelVideo", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockFocused = true;
   });
 
   it("shows cover and no player before tap", async () => {
@@ -59,16 +69,47 @@ describe("ReelVideo", () => {
     expect(screen.getByTestId("reel-video-view")).toBeTruthy();
   });
 
-  it("pauses when scrolled out of view", async () => {
-    const { rerender } = await render(
-      <ReelVideo videoUrl={VIDEO} title="Clip" inView />,
+  it("pauses when the feed scrolls it out of view", async () => {
+    await render(<ReelVideo videoUrl={VIDEO} title="Clip" postId="r1" />);
+    await fireEvent.press(
+      screen.getByLabelText("Instagram Video abspielen: Clip"),
     );
+    await act(() => {
+      publishVisiblePosts("feed", ["r1"]);
+    });
+    expect(mockPlayer.pause).not.toHaveBeenCalled();
+
+    await act(() => {
+      publishVisiblePosts("feed", ["other"]);
+    });
+
+    expect(mockPlayer.pause).toHaveBeenCalled();
+    clearVisiblePosts("feed");
+  });
+
+  it("keeps playing where no list reports visibility", async () => {
+    await render(<ReelVideo videoUrl={VIDEO} title="Clip" postId="r2" />);
+    await fireEvent.press(
+      screen.getByLabelText("Instagram Video abspielen: Clip"),
+    );
+
+    await act(() => {
+      publishVisiblePosts("feed", ["other"]);
+    });
+
+    expect(mockPlayer.pause).not.toHaveBeenCalled();
+    clearVisiblePosts("feed");
+  });
+
+  it("pauses when its screen loses focus", async () => {
+    await render(<ReelVideo videoUrl={VIDEO} title="Clip" />);
     await fireEvent.press(
       screen.getByLabelText("Instagram Video abspielen: Clip"),
     );
     expect(mockPlayer.pause).not.toHaveBeenCalled();
 
-    await rerender(<ReelVideo videoUrl={VIDEO} title="Clip" inView={false} />);
+    mockFocused = false;
+    await screen.rerender(<ReelVideo videoUrl={VIDEO} title="Clip" />);
 
     expect(mockPlayer.pause).toHaveBeenCalled();
   });
