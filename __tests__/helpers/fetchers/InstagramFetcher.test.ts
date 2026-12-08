@@ -11,6 +11,11 @@ jest.mock("#/components/posts/insta/InstaPostCard", () => ({
   default: "InstaPostCard",
 }));
 
+jest.mock("#/components/posts/insta/InstaReelCard", () => ({
+  __esModule: true,
+  default: "InstaReelCard",
+}));
+
 const item = (overrides: Record<string, unknown> = {}) => ({
   id: "1",
   media_type: "IMAGE",
@@ -39,6 +44,24 @@ describe("InstagramFetcher", () => {
     expect(result[0].datetime).toBe("2026-11-01T10:00:00");
     expect(result[0].shareable).toEqual([
       { url: "https://www.instagram.com/p/1/", title: "Instagram Post teilen" },
+    ]);
+  });
+
+  it("keeps videos with a video_url as reel cards", async () => {
+    jest.spyOn(API, "getInstaFeed").mockResolvedValue([
+      item(),
+      item({
+        id: "4",
+        media_type: "VIDEO",
+        video_url: "https://vvp-video.b-cdn.net/reels/acc/4.mp4",
+      }),
+    ] as any);
+
+    const result = await InstagramFetcher.createFeedFetcher("acc")();
+
+    expect(result.map((p) => [p.id, p.component])).toEqual([
+      ["1", "InstaPostCard"],
+      ["4", "InstaReelCard"],
     ]);
   });
 

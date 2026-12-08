@@ -1,17 +1,17 @@
-import InstaPostCard from "#/components/posts/insta/InstaPostCard";
+import {
+  instaCardFor,
+  isDisplayableInstaPost,
+} from "#/components/posts/insta/instaCard";
 import Post from "#/helpers/Post";
 import API from "#/helpers/network/ServerAPI";
 import type { InstaPostProperties } from "#/types";
 
 import FetcherUtilities from "./FetcherUtilities";
 
-// Videos and reels aren't shown; filtered before mapping so they don't count
-// as skipped items.
+// Videos are only shown as Reels with a video on our Bunny zone; filtered
+// before mapping so the others don't count as skipped items.
 const displayablePosts = (data: InstaPostProperties[]) =>
-  data.filter(
-    (post) =>
-      post?.media_type === "IMAGE" || post?.media_type === "CAROUSEL_ALBUM",
-  );
+  data.filter(isDisplayableInstaPost);
 
 // The meme feed is registered under the historic "reddit" key in FeedFetcher;
 // log under that key so failures match the feed name.
@@ -41,7 +41,7 @@ export const InstagramFetcher = {
           return new Post(
             datetime,
             post.id,
-            InstaPostCard,
+            instaCardFor(post),
             post,
             share(post),
             1,
@@ -64,7 +64,13 @@ export const InstagramFetcher = {
       (post) => {
         const datetime = FetcherUtilities.toFeedDatetime(post.timestamp);
         if (!datetime) return null;
-        return new Post(datetime, post.id, InstaPostCard, post, share(post));
+        return new Post(
+          datetime,
+          post.id,
+          instaCardFor(post),
+          post,
+          share(post),
+        );
       },
     );
   },

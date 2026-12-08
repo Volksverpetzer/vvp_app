@@ -4,7 +4,10 @@ import { View } from "react-native";
 
 import { StarIcon } from "#/components/Icons";
 import GenericPost from "#/components/posts/GenericPost";
-import InstaPostCard from "#/components/posts/insta/InstaPostCard";
+import {
+  instaCardFor,
+  isDisplayableInstaPost,
+} from "#/components/posts/insta/instaCard";
 import UiEmptyState from "#/components/ui/UiEmptyState";
 import UiSpace from "#/components/ui/UiSpace";
 import UiSpinner from "#/components/ui/UiSpinner";
@@ -97,17 +100,14 @@ const loadFavoriteInstaPost = async (
         console.warn(`Could not refresh Instagram favorite ${id}:`, error);
       }
     }
-    if (
-      !post ||
-      (post.media_type !== "IMAGE" && post.media_type !== "CAROUSEL_ALBUM")
-    ) {
+    if (!isDisplayableInstaPost(post)) {
       return undefined;
     }
 
     return new Post<InstaPostProperties>(
       post.timestamp,
       post.id,
-      InstaPostCard,
+      instaCardFor(post),
       post,
       [{ url: post.permalink, title: "Instagram Post teilen" }],
       1,
