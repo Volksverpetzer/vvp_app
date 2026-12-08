@@ -7,9 +7,10 @@ import { registerPostInteraction } from "#/helpers/network/Analytics";
 
 const mockRouterBack = jest.fn();
 const mockGetPodcastFeed = jest.fn();
+let mockId = "abc123";
 
 jest.mock("expo-router", () => ({
-  useLocalSearchParams: jest.fn(() => ({ id: "abc123" })),
+  useLocalSearchParams: jest.fn(() => ({ id: mockId })),
   useRouter: jest.fn(() => ({ back: mockRouterBack })),
 }));
 
@@ -81,6 +82,7 @@ const episode = {
 describe("PodcastScreen", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockId = "abc123";
   });
 
   it("shows a spinner while the feed is loading", async () => {
@@ -142,6 +144,21 @@ describe("PodcastScreen", () => {
       ),
     );
   });
+
+  // expo-router hands the route param over already decoded, so the screen
+  // must not decode it again
+  it.each(["100%-wahr", "a%41b"])(
+    "opens an episode whose id contains a percent sign (%s)",
+    async (id) => {
+      mockId = id;
+      mockGetPodcastFeed.mockResolvedValue([{ ...episode, id }]);
+      const { getByText } = await render(<PodcastScreen />);
+      await waitFor(() =>
+        expect(getByText("Folge 24: Testfolge")).toBeTruthy(),
+      );
+      expect(mockRouterBack).not.toHaveBeenCalled();
+    },
+  );
 
   it("navigates back when the episode is not in the feed", async () => {
     mockGetPodcastFeed.mockResolvedValue([{ ...episode, id: "other" }]);
