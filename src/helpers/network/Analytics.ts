@@ -98,7 +98,13 @@ export type AnalyticsEvent =
  * letting it become a confusing no-op.
  */
 type ReservedPropKey =
-  "platform" | "OSversion" | "appVersion" | "appBuild" | "buildLabel" | "width";
+  | "platform"
+  | "OSversion"
+  | "appVersion"
+  | "appBuild"
+  | "buildLabel"
+  | "width"
+  | "source";
 
 /**
  * Custom event properties: any keys/values, except that any reserved base-prop
@@ -147,6 +153,10 @@ const registerEvent = async <T extends Record<string, unknown>>(
       // slips past the type guard, so this ordering is what actually
       // guarantees base props can never be overwritten at runtime.
       ...properties,
+      // Which project sent the event: the website, crowdfunding and the
+      // other sites send "website", "crowdfunding" and so on, so events
+      // sent under the same name can be split in Plausible.
+      source: "app",
       platform: Platform.OS,
       OSversion: Platform.Version,
       appVersion: Application?.nativeApplicationVersion,
@@ -217,11 +227,13 @@ const announcementTitle = ({ message }: AnnouncementEntry): string => {
  * event with an action prop) so each can be a Plausible goal and Shown →
  * Action can be a funnel. `announcement_id` is the stable key to break them
  * down by; `announcement_title` makes the card recognizable in the dashboard.
+ * `trigger` (not `source`, which says which project sent the event) tells
+ * the button from an inline link.
  */
 const registerAnnouncementEvent = (
   event: AnnouncementEvent,
   announcement: AnnouncementEntry,
-  properties: { source?: "button" | "link" } = {},
+  properties: { trigger?: "button" | "link" } = {},
 ): Promise<void> =>
   registerEvent("", event, {
     announcement_id: announcement.id,
