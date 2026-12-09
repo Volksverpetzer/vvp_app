@@ -34,7 +34,7 @@ jest.mock("#/helpers/Sharing", () => ({
 
 jest.mock("#/constants/Config", () => ({
   __esModule: true,
-  default: { wpUrl: "https://example.com" },
+  default: { wpUrl: "https://example.com", feeds: {} },
 }));
 
 jest.mock("#/hooks/useAppColorScheme", () => ({
@@ -108,6 +108,53 @@ describe("InstaScreen", () => {
       "https://example.com/insta/abc123/",
       "instagram",
       "open",
+    );
+  });
+
+  it("tracks a Reel's open under the app's insta URL", async () => {
+    ContentStore.getStoredInstaPost.mockResolvedValue({
+      ...makeMockInstaPost(),
+      permalink: "https://www.instagram.com/reel/reel123/",
+    });
+
+    await render(<InstaScreen />);
+
+    await waitFor(() => {
+      expect(registerPostInteraction).toHaveBeenCalledWith(
+        "https://example.com/insta/reel123/",
+        "instagram",
+        "open",
+      );
+    });
+  });
+
+  it("refetches a stored Reel that has no Bunny video yet", async () => {
+    const InstaPostDetail = jest.requireMock(
+      "#/components/posts/insta/InstaPostDetail",
+    );
+    const API = jest.requireMock("#/helpers/network/ServerAPI").default;
+    const fresh = {
+      ...makeMockInstaPost(),
+      media_type: "VIDEO",
+      video_url: "https://vvp-video.b-cdn.net/reels/volksverpetzer/post123.mp4",
+    };
+    ContentStore.getStoredInstaPost.mockResolvedValue({
+      ...makeMockInstaPost(),
+      media_type: "VIDEO",
+    });
+    API.getInstaPost.mockResolvedValue(fresh);
+
+    await render(<InstaScreen />);
+
+    await waitFor(() => {
+      expect(InstaPostDetail).toHaveBeenCalledWith(
+        expect.objectContaining({ video_url: fresh.video_url }),
+        undefined,
+      );
+    });
+    expect(ContentStore.setStoredInstaPost).toHaveBeenCalledWith(
+      "test-post-id",
+      fresh,
     );
   });
 

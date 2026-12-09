@@ -221,6 +221,26 @@ jest.mock("expo-application", () => ({
   nativeBuildVersion: "1.0.0",
 }));
 
+// expo-video is native; tests read the shared player through
+// require("expo-video").mockPlayer.
+jest.mock("expo-video", () => {
+  const React = require("react");
+  const { View } = require("react-native");
+  const mockPlayer = { play: jest.fn(), pause: jest.fn() };
+  return {
+    __esModule: true,
+    mockPlayer,
+    useVideoPlayer: jest.fn(
+      (_source: unknown, setup?: (player: typeof mockPlayer) => void) => {
+        setup?.(mockPlayer);
+        return mockPlayer;
+      },
+    ),
+    VideoView: (props: object) =>
+      React.createElement(View, { testID: "reel-video-view", ...props }),
+  };
+});
+
 jest.mock("expo/fetch", () => ({
   fetch: (...args: unknown[]) => (globalThis as any).fetch(...args),
 }));

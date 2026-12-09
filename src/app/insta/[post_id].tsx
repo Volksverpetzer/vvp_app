@@ -5,6 +5,7 @@ import { ScrollView } from "react-native-gesture-handler";
 
 import NavBar from "#/components/bars/NavBar";
 import InstaPostDetail from "#/components/posts/insta/InstaPostDetail";
+import { toAppInstaUrl } from "#/components/posts/insta/instaShared";
 import UiSpinner from "#/components/ui/UiSpinner";
 import Footer from "#/components/views/Footer";
 import Colors from "#/constants/Colors";
@@ -13,7 +14,11 @@ import { globalStyles } from "#/constants/GlobalStyles";
 import { onShare } from "#/helpers/Sharing";
 import ContentStore from "#/helpers/Stores/ContentStore";
 import { registerPostInteraction } from "#/helpers/network/Analytics";
-import { fetchInstaPostFromAnyAccount } from "#/helpers/utils/instaPost";
+import {
+  fetchInstaPostFromAnyAccount,
+  isReelWithoutVideo,
+} from "#/helpers/utils/instaPost";
+import { isAbortError } from "#/helpers/utils/networking";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 import type { InstaPostProperties } from "#/types";
 
@@ -52,11 +57,16 @@ const InstaScreen = () => {
         let post = await ContentStore.getStoredInstaPost(parameters.post_id);
         if (controller.signal.aborted) return;
 
-        if (!post) {
-          post = await fetchInstaPostFromAnyAccount(
-            parameters.post_id,
-            controller.signal,
-          );
+        if (!post || isReelWithoutVideo(post)) {
+          try {
+            post = await fetchInstaPostFromAnyAccount(
+              parameters.post_id,
+              controller.signal,
+            );
+          } catch (error) {
+            // A stored Reel without its video still shows its cover.
+            if (!post || isAbortError(error)) throw error;
+          }
           if (controller.signal.aborted) return;
           await ContentStore.setStoredInstaPost(parameters.post_id, post);
           if (controller.signal.aborted) return;
@@ -84,10 +94,7 @@ const InstaScreen = () => {
   // Counted here rather than on the feed card, so opens via a link from
   // outside the app count too. Same URL as the card's impression. Keyed on
   // the URL so a re-run of the load effect doesn't count the open again.
-  const openedUrl = data?.permalink.replace(
-    "https://www.instagram.com/p/",
-    `${wpUrl}/insta/`,
-  );
+  const openedUrl = data && toAppInstaUrl(data.permalink, wpUrl);
   useEffect(() => {
     if (openedUrl) registerPostInteraction(openedUrl, "instagram", "open");
   }, [openedUrl]);

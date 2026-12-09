@@ -26,10 +26,19 @@ const isRefreshableMediaUrl = (url: string | undefined): boolean => {
 };
 
 /**
+ * A Reel stored before the server had copied its video to Bunny: fetching it
+ * again may give it its video_url.
+ */
+export const isReelWithoutVideo = (post: InstaPostProperties): boolean =>
+  post.media_type === "VIDEO" && !post.video_url;
+
+/**
  * Whether a stored snapshot of an Instagram post (e.g. a favorite) has image
- * links that may have expired for good, so the post should be fetched again.
+ * links that may have expired for good, or is a Reel without its video yet,
+ * so the post should be fetched again.
  */
 export const hasStaleMediaUrls = (post: InstaPostProperties): boolean =>
+  isReelWithoutVideo(post) ||
   !isRefreshableMediaUrl(post.media_url) ||
   (post.children?.data ?? []).some(
     (child) => !isRefreshableMediaUrl(child.media_url),

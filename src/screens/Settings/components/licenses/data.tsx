@@ -230,6 +230,11 @@ export default {
     licenses: "MIT",
     repository: "https://github.com/expo/expo",
   },
+  "expo-video@58.0.14": {
+    licenses: "MIT",
+    repository: "https://github.com/expo/expo",
+    licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
+  },
   "expo-web-browser@58.1.0": {
     licenses: "MIT",
     repository: "https://github.com/expo/expo",

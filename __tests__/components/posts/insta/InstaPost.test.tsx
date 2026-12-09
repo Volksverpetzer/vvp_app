@@ -7,6 +7,7 @@ import InstaPostCard, {
 } from "#/components/posts/insta/InstaPostCard";
 import InstaPostDetail from "#/components/posts/insta/InstaPostDetail";
 import InstaPostImage from "#/components/posts/insta/InstaPostImage";
+import ReelVideo from "#/components/posts/insta/ReelVideo";
 import Config from "#/constants/Config";
 import { registerPostInteraction } from "#/helpers/network/Analytics";
 import { registerViews } from "#/helpers/network/Engagement";
@@ -24,6 +25,11 @@ jest.mock("react-native-hyperlink", () => ({
     mockHyperlink(props);
     return <>{props.children}</>;
   },
+}));
+
+jest.mock("#/components/posts/insta/ReelVideo", () => ({
+  __esModule: true,
+  default: jest.fn(() => null),
 }));
 
 jest.mock("#/components/posts/insta/InstaPostImage", () => ({
@@ -208,5 +214,52 @@ describe("InstaPostDetail", () => {
     expect(mockHyperlink).toHaveBeenCalledWith(
       expect.objectContaining({ linkStyle: { color: "#4A9CC7" } }),
     );
+  });
+});
+
+describe("InstaPostDetail with a Reel", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("plays the Reel instead of showing photos", async () => {
+    const video_url =
+      "https://vvp-video.b-cdn.net/reels/volksverpetzer/insta1.mp4";
+    await render(
+      <InstaPostDetail {...post} media_type="VIDEO" video_url={video_url} />,
+    );
+
+    expect(ReelVideo).toHaveBeenCalledWith(
+      expect.objectContaining({ videoUrl: video_url }),
+      undefined,
+    );
+    expect(InstaPostImage).not.toHaveBeenCalled();
+  });
+
+  it("shows only the cover of a Reel that has no Bunny video", async () => {
+    await render(
+      <InstaPostDetail
+        {...post}
+        media_type="VIDEO"
+        media_url="https://scontent.cdninstagram.com/v.mp4"
+        thumbnail_url="https://scontent.cdninstagram.com/t.jpg"
+      />,
+    );
+
+    expect(ReelVideo).not.toHaveBeenCalled();
+    expect(
+      (InstaPostImage as unknown as jest.Mock).mock.calls.at(-1)[0],
+    ).toEqual(
+      expect.objectContaining({
+        photos: ["https://scontent.cdninstagram.com/t.jpg"],
+      }),
+    );
+  });
+
+  it("keeps showing photos for image posts", async () => {
+    await render(<InstaPostDetail {...post} />);
+
+    expect(InstaPostImage).toHaveBeenCalled();
+    expect(ReelVideo).not.toHaveBeenCalled();
   });
 });

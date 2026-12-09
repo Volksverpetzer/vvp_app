@@ -1,6 +1,7 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, render, waitFor } from "@testing-library/react-native";
 
+import { isPostVisible } from "#/helpers/feedVisibility";
 import Feed from "#/screens/Home/components/Feed";
 
 jest.mock("expo-router", () => ({
@@ -122,5 +123,35 @@ describe("Feed load-more with the date cutoff", () => {
       "wp2",
     ]);
     expect(wp).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }));
+  });
+});
+
+describe("Feed visibility for Reels", () => {
+  it("reports the posts currently on screen and forgets them on unmount", async () => {
+    const fetcher = jest.fn(() =>
+      Promise.resolve([post("a", 20), post("b", 19)]),
+    );
+    const view = await render(<Feed fetchers={[{ fetcher, props: {} }]} />);
+    await waitFor(() => expect(ids(lastListProps.data)).toEqual(["a", "b"]));
+    const changed =
+      lastListProps.viewabilityConfigCallbackPairs[0].onViewableItemsChanged;
+
+    await act(() => {
+      changed({
+        viewableItems: [{ item: { id: "a" }, isViewable: true }],
+      });
+    });
+    expect(isPostVisible("a")).toBe(true);
+
+    await act(() => {
+      changed({
+        viewableItems: [{ item: { id: "b" }, isViewable: true }],
+      });
+    });
+    expect(isPostVisible("a")).toBe(false);
+    expect(isPostVisible("b")).toBe(true);
+
+    await view.unmount();
+    expect(isPostVisible("b")).toBe(false);
   });
 });

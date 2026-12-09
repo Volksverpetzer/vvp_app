@@ -1,6 +1,7 @@
 import { act, render, waitFor } from "@testing-library/react-native";
 
 import GenericPost from "#/components/posts/GenericPost";
+import InstaReelCard from "#/components/posts/insta/InstaReelCard";
 import FavoritesStore from "#/helpers/Stores/FavoritesStore";
 import { registerViews } from "#/helpers/network/Engagement";
 import API from "#/helpers/network/ServerAPI";
@@ -59,6 +60,11 @@ jest.mock("#/components/ui/UiText", () => {
 });
 
 jest.mock("#/components/posts/insta/InstaPostCard", () => ({
+  __esModule: true,
+  default: jest.fn(() => null),
+}));
+
+jest.mock("#/components/posts/insta/InstaReelCard", () => ({
   __esModule: true,
   default: jest.fn(() => null),
 }));
@@ -327,6 +333,35 @@ describe("MyFavs", () => {
             url: "https://www.instagram.com/p/ppShortcode/",
           },
         ],
+      }),
+    );
+  });
+
+  it("rebuilds a favorited Reel with the Reel card", async () => {
+    const snapshot = {
+      id: "reel1",
+      media_type: "VIDEO",
+      media_url:
+        "https://volksverpetzer-app.de/proxy/media_url?hash=h&url=u&post_id=reel1&account=volksverpetzer",
+      video_url: "https://vvp-video.b-cdn.net/reels/volksverpetzer/reel1.mp4",
+      caption: "Reel caption",
+      timestamp: "2026-12-01T12:00:00Z",
+      permalink: "https://www.instagram.com/reel/reelCode/",
+    };
+    (FavoritesStore.getAllFavorites as jest.Mock).mockResolvedValue({
+      reel1: { contentType: FAV_TYPE_INSTA, payload: snapshot },
+    });
+
+    await render(<MyFavs />);
+
+    await waitFor(() => {
+      expect(GenericPost).toHaveBeenCalledTimes(1);
+    });
+    const [properties] = (GenericPost as unknown as jest.Mock).mock.calls[0];
+    expect(properties).toEqual(
+      expect.objectContaining({
+        contentFavIdentifier: "reel1",
+        component: InstaReelCard,
       }),
     );
   });
