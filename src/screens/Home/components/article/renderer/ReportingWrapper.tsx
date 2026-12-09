@@ -9,6 +9,20 @@ import { iconSizes } from "#/constants/IconSizes";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 import type { HttpsUrl } from "#/types";
 
+/**
+ * Leftward travel (px) before the report swipe takes the touch. The library
+ * default of 10 px is less than a finger drifts sideways during a normal
+ * vertical flick, so the swipe kept stealing the article's scroll.
+ */
+export const REPORT_SWIPE_ACTIVATION_OFFSET = 40;
+
+/**
+ * There are no left actions, so a rightward swipe has nothing to open. A
+ * threshold no finger reaches keeps rightward drift from activating the swipe
+ * (and blocking the scroll) at all.
+ */
+export const RIGHTWARD_SWIPE_DISABLED_OFFSET = 10_000;
+
 interface ReportingWrapperProperties {
   url: HttpsUrl;
   renderIndex: number;
@@ -42,6 +56,8 @@ const ReportingWrapper = ({
 
   return (
     <Swipeable
+      dragOffsetFromRight={-REPORT_SWIPE_ACTIVATION_OFFSET}
+      dragOffsetFromLeft={RIGHTWARD_SWIPE_DISABLED_OFFSET}
       renderRightActions={(p, d, s) => (
         <RightAction
           progress={p}
