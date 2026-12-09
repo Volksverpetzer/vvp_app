@@ -68,7 +68,7 @@ Why this way: the video must come from our own infrastructure (Bunny), not from 
 - **`InstaReelCard`** (new, `src/components/posts/insta/`):
   - Before tap: `thumbnail_url` in a portrait frame (9:16, height capped like the TikTok card so it doesn't fill the screen), play icon, a "Video" badge as on the YouTube card.
   - On tap: create the player (`useVideoPlayer` with `video_url`) only now, show `VideoView` with native controls and fullscreen, start playing with sound. Register `registerPostInteraction(<insta link>, "instagram", "play")`.
-  - Pause when the card leaves the viewport (`inView` false); release on unmount.
+  - Pause when the card leaves the viewport and when its screen loses focus; release on unmount. The feed's `inView` only ever turns true (it drives lazy loading), so `Feed` publishes the posts currently on screen to `src/helpers/feedVisibility.ts` (`publishVisiblePosts(listKey, ids)`, cleared on unmount); the player subscribes with its `postId` and pauses on a visible → hidden change. Lists that don't publish (the favorites ScrollView) only pause on blur/unmount.
   - Below the video: caption excerpt and "mehr" → `/insta/[id]`, same as `InstaPostCard`. Store the post via `ContentStore.setStoredInstaPost` as `InstaPostCard` does, so the detail screen and favorites have it.
 - **Detail screen**: `InstaPostDetail` renders the same player instead of `InstaPostImage` when the post has `video_url`.
 - **Accessibility**: German labels/hints for the play button and player, matching the existing cards.

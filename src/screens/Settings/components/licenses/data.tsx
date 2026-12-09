@@ -5,7 +5,7 @@ export default {
     licenseUrl:
       "https://github.com/algolia/algoliasearch-client-javascript/raw/HEAD/LICENSE",
   },
-  "@atproto/api@0.33.1": {
+  "@atproto/api@0.33.3": {
     licenses: "MIT",
     repository: "https://github.com/bluesky-social/atproto",
     licenseUrl:
@@ -81,7 +81,7 @@ export default {
     licenseUrl:
       "https://github.com/stripe/stripe-react-native/raw/HEAD/LICENSE",
   },
-  "@volksverpetzer/design-tokens@1.1.0": {
+  "@volksverpetzer/design-tokens@1.2.0": {
     licenses: "MIT",
     repository: "https://github.com/Volksverpetzer/vvp_design_system",
     licenseUrl:
@@ -229,6 +229,11 @@ export default {
   "expo-updates@58.0.23": {
     licenses: "MIT",
     repository: "https://github.com/expo/expo",
+  },
+  "expo-video@58.0.14": {
+    licenses: "MIT",
+    repository: "https://github.com/expo/expo",
+    licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
   },
   "expo-web-browser@58.1.0": {
     licenses: "MIT",

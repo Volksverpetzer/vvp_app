@@ -27,7 +27,7 @@
 1. Upload fails midway (Meta link 403/expired, Bunny 5xx, timeout) → no DB record, post has no `video_url`, retried on the next feed build; the feed response itself still returns 200.
 2. Env vars unset (Mimikama, local dev, CI) → zero outgoing requests to Meta video or Bunny; `VIDEO` posts lack `video_url`; app hides them.
 3. Reel already mirrored → no download/upload on later builds, `video_url` comes from the DB record.
-4. Playing Reel scrolls out of view (`inView` becomes false) → player pauses.
+4. Playing Reel scrolls out of view → player pauses (via `feedVisibility`, see Task 4).
 5. Reel without `thumbnail_url` → card still renders (corporate-colour background + play button), no crash.
 
 ---
@@ -119,14 +119,14 @@
 
 **Interfaces:**
 
-- Produces: `ReelVideo({ videoUrl: string; thumbnailUrl?: string; title: string; inView?: boolean; onPlay?: () => void; maxHeight?: number })` default export. Before tap: `UiPressable` (role button, label `` `Instagram Video abspielen: ${title}` ``, hint `"Startet die Wiedergabe des Videos"`) with `expo-image` cover (`contentFit="cover"`, corporate-colour background), `PlayIcon`, `UiBadge` "Video" (as in `YouTubePost`). Frame 9:16 of the feed width, height capped by `maxHeight` (default: `windowHeight * 0.7`). On tap: calls `onPlay`, mounts inner `ReelPlayer` which calls `useVideoPlayer(videoUrl, p => p.play())` and renders `VideoView` with native controls and fullscreen enabled (check the SDK 58 prop names in the expo-video docs). `ReelPlayer` pauses the player when `inView === false`.
+- Produces: `ReelVideo({ videoUrl: string; thumbnailUrl?: string; title: string; postId?: string; onPlay?: () => void; maxHeight?: number })` default export. Before tap: `UiPressable` (role button, label `` `Instagram Video abspielen: ${title}` ``, hint `"Startet die Wiedergabe des Videos"`) with `expo-image` cover (`contentFit="cover"`, corporate-colour background), `PlayIcon`, `UiBadge` "Video" (as in `YouTubePost`). Frame 9:16 of the feed width, height capped by `maxHeight` (default: `windowHeight * 0.7`). On tap: calls `onPlay`, mounts inner `ReelPlayer` which calls `useVideoPlayer(videoUrl, p => p.play())` and renders `VideoView` with native controls and fullscreen enabled (check the SDK 58 prop names in the expo-video docs). `ReelPlayer` pauses the player when its `postId` goes from visible to hidden in `src/helpers/feedVisibility.ts` (`publishVisiblePosts`/`clearVisiblePosts`/`isPostVisible`/`subscribeToVisiblePosts`; `Feed` publishes its viewable ids under a `useId()` key and clears them on unmount), and when `useIsFocused()` turns false. (Changed after the final review: the feed's `inView` only ever turns true.)
 
 - [ ] **Step 1:** `npx expo install expo-video`; `chmod +x` prettier bin if lint-staged hits EACCES (see memory). Add a jest mock for `expo-video` in `jest-setup.ts` (`useVideoPlayer` returns `{ play: jest.fn(), pause: jest.fn() }` kept in a shared object for assertions, `VideoView` renders a `View` with `testID="reel-video-view"`).
 - [ ] **Step 2: Write failing tests:**
   - `shows cover and no player before tap`: image with `thumbnailUrl` rendered, `useVideoPlayer` not called.
   - `renders without thumbnail`: `thumbnailUrl` undefined → play button still present, no crash.
   - `tap creates player, plays and calls onPlay`: after `fireEvent.press` → `useVideoPlayer` called with `videoUrl`, `play` called, `onPlay` called once, `reel-video-view` present.
-  - `pauses when scrolled out of view`: after tap, rerender with `inView={false}` → `pause` called.
+  - `pauses when the feed scrolls it out of view`: after tap with `postId="r1"`, publish `["r1"]` then `["other"]` → `pause` called; `keeps playing where no list reports visibility`; `pauses when its screen loses focus`.
 - [ ] **Step 3:** Run `pnpm test -- __tests__/components/posts/insta/ReelVideo.test.tsx` → FAIL.
 - [ ] **Step 4:** Implement `ReelVideo.tsx`.
 - [ ] **Step 5:** Run → PASS; `pnpm lint`, `pnpm check:ts`.
@@ -145,8 +145,8 @@
 **Interfaces:**
 
 - Consumes: Task 4 `ReelVideo`.
-- Produces: `InstaReelCard(properties: InstaPostProperties)` default export (`React.memo`). Renders `ReelVideo` (`videoUrl = video_url`, `thumbnailUrl = thumbnail_url`, `title` = caption excerpt, `inView`), `onPlay` → `registerPostInteraction(<permalink rewritten to wpUrl/insta/ like InstaPostCard>, "instagram", "play")` and `ContentStore.setStoredInstaPost(id, properties)`; below it the same caption excerpt + "mehr" button → `router.push(`/insta/${id}`)` as `InstaPostCard`. Extract the permalink rewrite and the excerpt+"mehr" block from `InstaPostCard` into shared helpers in the same folder rather than duplicating them.
-- `InstaPostDetail`: when `video_url` is set, render `ReelVideo` instead of `InstaPostImage` (no `inView` → never auto-paused).
+- Produces: `InstaReelCard(properties: InstaPostProperties)` default export (`React.memo`). Renders `ReelVideo` (`videoUrl = video_url`, `thumbnailUrl = thumbnail_url`, `title` = caption excerpt, `postId = id`), `onPlay` → `registerPostInteraction(<permalink rewritten to wpUrl/insta/ like InstaPostCard>, "instagram", "play")` and `ContentStore.setStoredInstaPost(id, properties)`; below it the same caption excerpt + "mehr" button → `router.push(`/insta/${id}`)` as `InstaPostCard`. Extract the permalink rewrite and the excerpt+"mehr" block from `InstaPostCard` into shared helpers in the same folder rather than duplicating them.
+- `InstaPostDetail`: when `video_url` is set, render `ReelVideo` instead of `InstaPostImage` (no `postId`: pauses only on blur/unmount).
 
 - [ ] **Step 1: Write failing tests:**
   - `InstaReelCard` renders caption excerpt and "mehr"; pressing "mehr" pushes `/insta/<id>`.
