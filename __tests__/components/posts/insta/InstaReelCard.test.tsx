@@ -80,6 +80,12 @@ describe("InstaReelCard", () => {
     await fireEvent.press(getByText("mehr"));
 
     expect(mockRouter.push).toHaveBeenCalledWith("/insta/reel1");
+    // Stored first, so the detail screen gets this post with its video_url
+    // instead of an older snapshot.
+    expect(ContentStore.setStoredInstaPost).toHaveBeenCalledWith(
+      "reel1",
+      expect.objectContaining({ video_url: reel.video_url }),
+    );
   });
 
   it("counts a play and stores the post when the video starts", async () => {

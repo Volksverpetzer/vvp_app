@@ -14,7 +14,11 @@ import { globalStyles } from "#/constants/GlobalStyles";
 import { onShare } from "#/helpers/Sharing";
 import ContentStore from "#/helpers/Stores/ContentStore";
 import { registerPostInteraction } from "#/helpers/network/Analytics";
-import { fetchInstaPostFromAnyAccount } from "#/helpers/utils/instaPost";
+import {
+  fetchInstaPostFromAnyAccount,
+  isReelWithoutVideo,
+} from "#/helpers/utils/instaPost";
+import { isAbortError } from "#/helpers/utils/networking";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 import type { InstaPostProperties } from "#/types";
 
@@ -53,11 +57,16 @@ const InstaScreen = () => {
         let post = await ContentStore.getStoredInstaPost(parameters.post_id);
         if (controller.signal.aborted) return;
 
-        if (!post) {
-          post = await fetchInstaPostFromAnyAccount(
-            parameters.post_id,
-            controller.signal,
-          );
+        if (!post || isReelWithoutVideo(post)) {
+          try {
+            post = await fetchInstaPostFromAnyAccount(
+              parameters.post_id,
+              controller.signal,
+            );
+          } catch (error) {
+            // A stored Reel without its video still shows its cover.
+            if (!post || isAbortError(error)) throw error;
+          }
           if (controller.signal.aborted) return;
           await ContentStore.setStoredInstaPost(parameters.post_id, post);
           if (controller.signal.aborted) return;

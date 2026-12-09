@@ -27,10 +27,12 @@ const InstaReelCard = (properties: InstaPostProperties) => {
     [permalink],
   );
 
-  const handlePress = useCallback(() => {
-    // The open is counted by the detail screen.
+  const handlePress = useCallback(async () => {
+    // Store this post first: the detail screen reads the stored copy, and an
+    // older one may lack the video_url. The open is counted there.
+    await ContentStore.setStoredInstaPost(id, properties);
     router.push(`/insta/${id}`);
-  }, [id, router]);
+  }, [id, properties, router]);
 
   const handlePlay = useCallback(() => {
     registerPostInteraction(appUrl, "instagram", "play");
