@@ -1,0 +1,4 @@
+- Manche Podcastfolgen lassen sich wieder öffnen
+- Ein Tipp auf eine Benachrichtigung öffnet den Artikel nur noch einmal
+- Der Backup-Import scheitert nicht mehr an einzelnen älteren Quellen
+- Technische Aktualisierungen und kleine Fehlerbehebungen

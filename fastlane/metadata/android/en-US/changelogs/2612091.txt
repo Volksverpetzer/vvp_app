@@ -1,0 +1,7 @@
+- New: watch Instagram Reels right in the feed – the videos come from our own servers, not from Instagram
+- With "Erweitertes Reporting" on, articles scroll smoothly again
+- Some podcast episodes open again
+- Tapping a notification now opens the article only once
+- Apple Pay shows a message when a donation doesn't go through
+- The backup import no longer fails because of a single older source
+- Technical updates and small bug fixes
