@@ -1,0 +1,7 @@
+- Neu: Instagram-Reels direkt im Feed – die Videos kommen von unseren eigenen Servern, nicht von Instagram
+- Mit „Erweitertes Reporting“ scrollen Artikel wieder flüssig
+- Manche Podcastfolgen lassen sich wieder öffnen
+- Ein Tipp auf eine Benachrichtigung öffnet den Artikel nur noch einmal
+- Apple Pay zeigt eine Meldung, wenn eine Spende nicht klappt
+- Der Backup-Import scheitert nicht mehr an einzelnen älteren Quellen
+- Technische Aktualisierungen und kleine Fehlerbehebungen
