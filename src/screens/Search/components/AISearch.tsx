@@ -38,6 +38,12 @@ import type { AISearchResponse } from "#/types";
 
 interface AISearchProperties {
   search: string;
+  /**
+   * Bumped on every submit. Resets the order even when the same text is sent
+   * again; the request itself is not repeated, as the AI search has a daily
+   * limit (an error offers its own reload).
+   */
+  searchNonce?: number;
   setResultsLength: (results: number) => void;
   setIsLoading: (loading: boolean) => void;
   showFaktenBot?: boolean; /** Receives the list's scroll offset so the search header can collapse. */
@@ -51,6 +57,7 @@ const ORDER_OPTIONS: readonly PillToggleOption<AISearchOrder>[] = [
 
 const AISearch = ({
   search,
+  searchNonce,
   setResultsLength,
   setIsLoading,
   showFaktenBot = false,
@@ -74,7 +81,7 @@ const AISearch = ({
   // A new search starts in the backend's order again.
   useEffect(() => {
     setOrder("relevance");
-  }, [search]);
+  }, [search, searchNonce]);
 
   const changeOrder = useCallback((next: AISearchOrder) => {
     setOrder(next);

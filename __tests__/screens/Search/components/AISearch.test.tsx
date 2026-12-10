@@ -105,6 +105,34 @@ describe("AISearch", () => {
     ]);
   });
 
+  it("goes back to 'Relevanz' when the same query is sent again", async () => {
+    withResults([
+      {
+        url: "https://example.org/a/",
+        title: "Alt",
+        text: "",
+        date: "2018-09-15T12:00:00+00:00",
+      },
+      {
+        url: "https://example.org/b/",
+        title: "Neu",
+        text: "",
+        date: "2026-07-06T12:00:00+00:00",
+      },
+    ]);
+    const titles = (getAllByTestId: (id: string) => any[]) =>
+      hitTexts(getAllByTestId).map((t) => t.split("|")[0]);
+
+    const { getAllByTestId, getByText, rerender } = await render(
+      <AISearch {...props} searchNonce={1} />,
+    );
+    await fireEvent.press(getByText("Neueste"));
+    expect(titles(getAllByTestId)).toEqual(["Neu", "Alt"]);
+
+    await rerender(<AISearch {...props} searchNonce={2} />);
+    expect(titles(getAllByTestId)).toEqual(["Alt", "Neu"]);
+  });
+
   it("hides the sort switch when no hit has a date", async () => {
     withResults([
       { url: "https://example.org/faktencheck/x/", title: "A", text: "" },
