@@ -1,5 +1,5 @@
 export default {
-  "@algolia/client-search@5.65.1": {
+  "@algolia/client-search@5.66.0": {
     licenses: "MIT",
     repository: "https://github.com/algolia/algoliasearch-client-javascript",
     licenseUrl:
