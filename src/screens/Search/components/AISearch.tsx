@@ -1,7 +1,7 @@
 import * as Linking from "expo-linking";
 import { useRouter } from "expo-router";
 import { decode } from "html-entities";
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import type {
   Animated,
@@ -14,6 +14,8 @@ import FaktenBot from "#/components/animations/FaktenBot";
 import BackToTopButton from "#/components/buttons/BackToTopButton";
 import Typography from "#/components/ui/Typography";
 import UiEmptyState from "#/components/ui/UiEmptyState";
+import UiPillToggle from "#/components/ui/UiPillToggle";
+import type { PillToggleOption } from "#/components/ui/UiPillToggle";
 import UiPressable from "#/components/ui/UiPressable";
 import UiSpinner from "#/components/ui/UiSpinner";
 import UiText from "#/components/ui/UiText";
@@ -23,7 +25,12 @@ import { globalStyles } from "#/constants/GlobalStyles";
 import { layers } from "#/constants/Layers";
 import { spacing } from "#/constants/Spacing";
 import { onLinkPress } from "#/helpers/Linking";
-import { useAISearch } from "#/hooks/useAISearch";
+import {
+  formatResultDate,
+  sortAISearchResults,
+  useAISearch,
+} from "#/hooks/useAISearch";
+import type { AISearchOrder } from "#/hooks/useAISearch";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 import { useBackToTop } from "#/hooks/useBackToTop";
 import SearchResultItem from "#/screens/Search/components/SearchResultItem";
@@ -31,14 +38,26 @@ import type { AISearchResponse } from "#/types";
 
 interface AISearchProperties {
   search: string;
+  /**
+   * Bumped on every submit. Resets the order even when the same text is sent
+   * again; the request itself is not repeated, as the AI search has a daily
+   * limit (an error offers its own reload).
+   */
+  searchNonce?: number;
   setResultsLength: (results: number) => void;
   setIsLoading: (loading: boolean) => void;
   showFaktenBot?: boolean; /** Receives the list's scroll offset so the search header can collapse. */
   scrollOffsetY?: Animated.Value;
 }
 
+const ORDER_OPTIONS: readonly PillToggleOption<AISearchOrder>[] = [
+  { key: "relevance", label: "Relevanz" },
+  { key: "newest", label: "Neueste" },
+];
+
 const AISearch = ({
   search,
+  searchNonce,
   setResultsLength,
   setIsLoading,
   showFaktenBot = false,
@@ -48,9 +67,26 @@ const AISearch = ({
     useAISearch({ search, setResultsLength, setIsLoading });
   const router = useRouter();
   const colorScheme = useAppColorScheme();
-  const corporate = Colors[colorScheme].primary;
+  const { primary: corporate, surfaceInput, textMuted } = Colors[colorScheme];
   const listReference = useRef<FlatList>(null);
   const backToTop = useBackToTop();
+  const [order, setOrder] = useState<AISearchOrder>("relevance");
+  const sortedResults = useMemo(
+    () => sortAISearchResults(results, order),
+    [results, order],
+  );
+  // Sorting by date only makes sense when the backend sends dates.
+  const canSortByDate = results.some((item) => item.date);
+
+  // A new search starts in the backend's order again.
+  useEffect(() => {
+    setOrder("relevance");
+  }, [search, searchNonce]);
+
+  const changeOrder = useCallback((next: AISearchOrder) => {
+    setOrder(next);
+    listReference.current?.scrollToOffset({ offset: 0, animated: false });
+  }, []);
 
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -62,14 +98,18 @@ const AISearch = ({
 
   const renderItem = useCallback(
     ({ item }: { item: AISearchResponse }) => {
-      const hostname = Linking.parse(item.url).hostname;
+      const hostname = Linking.parse(item.url).hostname ?? item.url;
+      const meta = item.date
+        ? `${hostname} · ${formatResultDate(item.date)}`
+        : hostname;
       return (
         <SearchResultItem
           title={decode(item.title)}
           onPress={() => onLinkPress(item.url, router)}
           text={item.text}
+          image={item.image}
           collapsible
-          subtitle={<Typography type="meta">{hostname ?? item.url}</Typography>}
+          subtitle={<Typography type="meta">{meta}</Typography>}
         />
       );
     },
@@ -178,8 +218,23 @@ const AISearch = ({
       )}
       <FlatList
         ref={listReference}
-        data={results}
-        keyExtractor={(_, index) => index.toString()}
+        data={sortedResults}
+        keyExtractor={(item, index) => `${item.url}-${index}`}
+        ListHeaderComponent={
+          canSortByDate ? (
+            <UiPillToggle<AISearchOrder>
+              options={ORDER_OPTIONS}
+              value={order}
+              onChange={changeOrder}
+              colors={{
+                activeBackground: corporate,
+                activeText: "white",
+                inactiveBackground: surfaceInput,
+                inactiveText: textMuted,
+              }}
+            />
+          ) : null
+        }
         contentContainerStyle={{
           paddingBottom: 100,
           gap: spacing.xl,

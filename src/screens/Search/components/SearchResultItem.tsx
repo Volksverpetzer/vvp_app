@@ -1,4 +1,5 @@
 import RenderHtml from "@native-html/render";
+import { Image } from "expo-image";
 import { decode } from "html-entities";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -9,6 +10,7 @@ import Typography from "#/components/ui/Typography";
 import UiCard from "#/components/ui/UiCard";
 import UiPressable from "#/components/ui/UiPressable";
 import UiText from "#/components/ui/UiText";
+import { radii } from "#/constants/BorderRadius";
 import Colors from "#/constants/Colors";
 import { fontFamily } from "#/constants/FontFamily";
 import { CONTENT_LINE_HEIGHT } from "#/constants/FontSizes";
@@ -30,6 +32,9 @@ const IGNORED_DOM_TAGS = ["img", "script", "iframe", "style"];
 // `collapsible` is set.
 const COLLAPSED_LINES = 4;
 
+// Share images (og:image) are usually 1200x630.
+const OG_IMAGE_ASPECT_RATIO = 1200 / 630;
+
 interface SearchResultItemProps {
   title: string;
   text: string;
@@ -39,6 +44,8 @@ interface SearchResultItemProps {
   collapsible?: boolean;
   /** Hard-clamp `text` to this many lines (no toggle; the whole card stays pressable). */
   maxLines?: number;
+  /** Lead image shown above the title; hidden if it fails to load. */
+  image?: string;
 }
 
 const SearchResultItem = ({
@@ -48,6 +55,7 @@ const SearchResultItem = ({
   onPress,
   collapsible = false,
   maxLines,
+  image,
 }: SearchResultItemProps) => {
   const colorScheme = useAppColorScheme();
   const textColor = Colors[colorScheme].text;
@@ -57,6 +65,7 @@ const SearchResultItem = ({
   const [expanded, setExpanded] = useState(false);
   const [isTruncated, setIsTruncated] = useState(false);
   const [hasMeasured, setHasMeasured] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
 
   // The excerpt's <p> tag carries its own paddingBottom (see
   // getTagStyles — it has no paddingTop under the bottom-only spacing
@@ -90,6 +99,11 @@ const SearchResultItem = ({
     setHasMeasured(false);
   }, [text, contentWidth, fontScale]);
 
+  // A recycled list item may get a new image after the old one failed.
+  useEffect(() => {
+    setImageFailed(false);
+  }, [image]);
+
   const baseStyle = useMemo(
     () => ({
       fontFamily: fontFamily.regular,
@@ -116,6 +130,20 @@ const SearchResultItem = ({
   const content = (
     <UiCard>
       <View style={{ gap: spacing.md }}>
+        {image && !imageFailed ? (
+          <Image
+            testID="search-result-image"
+            source={{ uri: image }}
+            style={{
+              width: "100%",
+              aspectRatio: OG_IMAGE_ASPECT_RATIO,
+              borderRadius: radii.lg,
+            }}
+            contentFit="cover"
+            accessible={false}
+            onError={() => setImageFailed(true)}
+          />
+        ) : null}
         {title ? <Typography type="heading">{decode(title)}</Typography> : null}
 
         {/* Source/date stays outside the clamped area so it's always visible. */}

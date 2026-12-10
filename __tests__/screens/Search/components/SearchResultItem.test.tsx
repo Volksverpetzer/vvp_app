@@ -6,6 +6,15 @@ import SearchResultItem from "#/screens/Search/components/SearchResultItem";
 
 jest.mock("@native-html/render", () => jest.fn(() => null));
 
+jest.mock("expo-image", () => {
+  const { View } = require("react-native");
+  return {
+    Image: jest.fn(({ testID, onError }: any) => (
+      <View testID={testID} onError={onError} />
+    )),
+  };
+});
+
 jest.mock("html-entities", () => ({
   decode: jest.fn((s: string) => s),
 }));
@@ -64,6 +73,36 @@ jest.mock("#/helpers/utils/articleTagStyles", () => ({
 
 describe("SearchResultItem", () => {
   beforeEach(() => jest.clearAllMocks());
+
+  it("shows the image above the title when given", async () => {
+    const { getByTestId } = await render(
+      <SearchResultItem
+        title="T"
+        text="<p>Test</p>"
+        image="https://example.org/a.jpg"
+      />,
+    );
+    expect(getByTestId("search-result-image")).toBeTruthy();
+  });
+
+  it("shows no image without one", async () => {
+    const { queryByTestId } = await render(
+      <SearchResultItem title="T" text="<p>Test</p>" />,
+    );
+    expect(queryByTestId("search-result-image")).toBeNull();
+  });
+
+  it("hides the image when it fails to load", async () => {
+    const { getByTestId, queryByTestId } = await render(
+      <SearchResultItem
+        title="T"
+        text="<p>Test</p>"
+        image="https://example.org/broken.jpg"
+      />,
+    );
+    await fireEvent(getByTestId("search-result-image"), "error");
+    expect(queryByTestId("search-result-image")).toBeNull();
+  });
 
   it("clamps the excerpt to maxLines without adding a toggle", async () => {
     const { getByTestId, queryByTestId } = await render(

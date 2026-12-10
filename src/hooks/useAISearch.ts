@@ -71,6 +71,36 @@ export const urlToQueryText = (url: string): string => {
   }
 };
 
+/** Order of the AI search hits: as the backend ranked them, or newest first. */
+export type AISearchOrder = "relevance" | "newest";
+
+/**
+ * Returns the hits in the given order. "newest" sorts by publish date, newest
+ * first; hits without a date go last, in the backend's order.
+ */
+export const sortAISearchResults = (
+  results: AISearchResponse[],
+  order: AISearchOrder,
+): AISearchResponse[] => {
+  if (order === "relevance") return results;
+  const time = (item: AISearchResponse) =>
+    item.date ? Date.parse(item.date) : Number.NaN;
+  // Array.prototype.sort is stable, so equal dates keep the backend's order.
+  return [...results].sort((a, b) => {
+    const ta = time(a);
+    const tb = time(b);
+    if (Number.isNaN(ta)) return Number.isNaN(tb) ? 0 : 1;
+    if (Number.isNaN(tb)) return -1;
+    return tb - ta;
+  });
+};
+
+/** Formats an ISO date as the calendar date in the device's time zone, e.g. "15.9.2018". */
+export const formatResultDate = (iso: string): string => {
+  const date = new Date(iso);
+  return `${date.getDate()}.${date.getMonth() + 1}.${date.getFullYear()}`;
+};
+
 const X_HOSTS = ["x.com", "twitter.com"];
 
 /**
