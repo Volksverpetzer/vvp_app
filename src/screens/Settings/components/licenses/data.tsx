@@ -337,7 +337,7 @@ export default {
     licenseUrl:
       "https://github.com/software-mansion/react-native-reanimated/raw/HEAD/LICENSE",
   },
-  "react-native@0.88.1": {
+  "react-native@0.88.2": {
     licenses: "MIT",
     repository: "https://github.com/react/react-native",
     licenseUrl: "https://github.com/react/react-native/raw/HEAD/LICENSE",
