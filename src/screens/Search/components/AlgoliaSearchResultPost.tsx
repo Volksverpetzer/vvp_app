@@ -6,7 +6,7 @@ import ArticleCard from "#/components/posts/ArticleCard";
 import Config from "#/constants/Config";
 import { onLinkPress } from "#/helpers/Linking";
 import { onShare } from "#/helpers/Sharing";
-import { isHttpsUrl } from "#/helpers/utils/networking";
+import { upgradeToHttps } from "#/helpers/utils/httpsUrl";
 
 /** The fields of a WP Search with Algolia record that the card uses. */
 export interface AlgoliaHit {
@@ -73,8 +73,8 @@ const AlgoliaSearchResultPost = ({
     setImageFailed(false);
   }, [image]);
 
-  const link =
-    hit.permalink && isHttpsUrl(hit.permalink) ? hit.permalink : undefined;
+  // Older records may still carry an http:// permalink.
+  const link = upgradeToHttps(hit.permalink);
 
   const handlePress = useCallback(() => {
     if (link) onLinkPress(link, router);

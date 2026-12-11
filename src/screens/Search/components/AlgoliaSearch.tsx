@@ -17,6 +17,7 @@ import UiSpinner from "#/components/ui/UiSpinner";
 import Config from "#/constants/Config";
 import { globalStyles } from "#/constants/GlobalStyles";
 import { spacing } from "#/constants/Spacing";
+import { upgradeToHttps } from "#/helpers/utils/httpsUrl";
 import { useBackToTop } from "#/hooks/useBackToTop";
 import FetcherUtilities from "#/screens/Home/fetchers/FetcherUtilities";
 import AlgoliaSearchResultPost from "#/screens/Search/components/AlgoliaSearchResultPost";
@@ -122,7 +123,10 @@ const AlgoliaSearchResults = ({
       <GenericPost
         component={AlgoliaSearchResultPost}
         data={{ hit: item }}
-        shareable={FetcherUtilities.shareLink(item.permalink, "Artikel teilen")}
+        shareable={FetcherUtilities.shareLink(
+          upgradeToHttps(item.permalink),
+          "Artikel teilen",
+        )}
         contentFavIdentifier={slugFromPermalink(item.permalink)}
         contentType={FAV_TYPE_ARTICLE}
         inView

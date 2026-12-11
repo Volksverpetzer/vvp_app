@@ -1,11 +1,14 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
+import { Image } from "expo-image";
 import React from "react";
 
 import { onLinkPress } from "#/helpers/Linking";
+import { onShare } from "#/helpers/Sharing";
 import AISearchResultPost, {
   formatAIExcerpt,
 } from "#/screens/Search/components/AISearchResultPost";
 
+jest.mock("expo-image", () => ({ Image: jest.fn(() => null) }));
 jest.mock("expo-router", () => ({ useRouter: jest.fn(() => ({})) }));
 jest.mock("#/helpers/Linking", () => ({ onLinkPress: jest.fn() }));
 jest.mock("#/helpers/Sharing", () => ({ onShare: jest.fn() }));
@@ -59,5 +62,25 @@ describe("AISearchResultPost", () => {
 
     await fireEvent.press(getByRole("button"));
     expect(onLinkPress).toHaveBeenCalledWith(item.url, {});
+  });
+
+  it("shares the article on long press", async () => {
+    const { getByRole } = await render(<AISearchResultPost item={item} />);
+
+    await fireEvent(getByRole("button"), "longPress");
+    expect(onShare).toHaveBeenCalledWith(item.url, {
+      location: "longPressPost",
+    });
+  });
+
+  it("drops the image area when the image fails to load", async () => {
+    const MockedImage = Image as unknown as jest.Mock;
+    const withImage = { ...item, image: "https://example.org/x.png" as const };
+    const { rerender } = await render(<AISearchResultPost item={withImage} />);
+    const { onError } = MockedImage.mock.calls.at(-1)[0];
+    await act(() => onError());
+    MockedImage.mockClear();
+    await rerender(<AISearchResultPost item={{ ...withImage }} />);
+    expect(MockedImage).not.toHaveBeenCalled();
   });
 });
