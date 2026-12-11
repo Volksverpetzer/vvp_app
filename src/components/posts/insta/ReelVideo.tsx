@@ -87,7 +87,11 @@ const ReelVideo = ({
   onPlay,
   maxHeight,
 }: ReelVideoProps) => {
-  const [started, setStarted] = useState(false);
+  // The video that was started: when the screen switches to another post
+  // without remounting, the new one shows its cover again instead of
+  // playing without a tap.
+  const [startedUrl, setStartedUrl] = useState<string>();
+  const started = startedUrl === videoUrl;
   const corporate = useCorporateColor();
   const { width } = useFeedDimensions();
   const { height: windowHeight } = useWindowDimensions();
@@ -109,7 +113,7 @@ const ReelVideo = ({
       accessibilityLabel={`Instagram Video abspielen: ${title}`}
       accessibilityHint="Startet die Wiedergabe des Videos"
       onPress={() => {
-        setStarted(true);
+        setStartedUrl(videoUrl);
         onPlay?.();
       }}
       style={{ width: "100%", height, backgroundColor: corporate }}

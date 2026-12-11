@@ -1,6 +1,12 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { Animated, StyleSheet, View } from "react-native";
+import {
+  Animated,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  StyleSheet,
+  View,
+} from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 
 import { LinkIcon, StarIcon } from "#/components/Icons";
@@ -14,6 +20,7 @@ import { iconSizes } from "#/constants/IconSizes";
 import { spacing } from "#/constants/Spacing";
 import { updateBadgeState } from "#/helpers/provider/BadgeProvider";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
+import { useScrollViewVisibility } from "#/hooks/useScrollViewVisibility";
 import MyFavs from "#/screens/PersonalTab/components/MyFavs";
 import MySources from "#/screens/PersonalTab/components/MySources";
 
@@ -26,6 +33,7 @@ const PersonalTab = () => {
   );
 
   const scrollOffsetY = useRef(new Animated.Value(0)).current;
+  const visibility = useScrollViewVisibility();
   const colorScheme = useAppColorScheme();
   const backgroundColor = Colors[colorScheme].surface;
 
@@ -97,13 +105,24 @@ const PersonalTab = () => {
           globalStyles.content,
           { paddingTop: HEADER_HEIGHT },
         ]}
+        onLayout={(event) =>
+          visibility.onViewportLayout(event.nativeEvent.layout.height)
+        }
         onScroll={Animated.event(
           [{ nativeEvent: { contentOffset: { y: scrollOffsetY } } }],
-          { useNativeDriver: false },
+          {
+            useNativeDriver: false,
+            listener: (event: NativeSyntheticEvent<NativeScrollEvent>) =>
+              visibility.onScroll(event.nativeEvent.contentOffset.y),
+          },
         )}
         scrollEventThrottle={16}
       >
-        {activeTab === "favs" ? <MyFavs /> : <MySources />}
+        {activeTab === "favs" ? (
+          <MyFavs visibility={visibility} />
+        ) : (
+          <MySources />
+        )}
       </ScrollView>
     </TabScreenView>
   );
