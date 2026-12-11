@@ -1,6 +1,4 @@
-import * as Linking from "expo-linking";
 import { useRouter } from "expo-router";
-import { decode } from "html-entities";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import type {
@@ -12,7 +10,7 @@ import type {
 import { SafetyIcon } from "#/components/Icons";
 import FaktenBot from "#/components/animations/FaktenBot";
 import BackToTopButton from "#/components/buttons/BackToTopButton";
-import Typography from "#/components/ui/Typography";
+import GenericPost from "#/components/posts/GenericPost";
 import UiEmptyState from "#/components/ui/UiEmptyState";
 import UiPillToggle from "#/components/ui/UiPillToggle";
 import type { PillToggleOption } from "#/components/ui/UiPillToggle";
@@ -24,16 +22,12 @@ import Colors from "#/constants/Colors";
 import { globalStyles } from "#/constants/GlobalStyles";
 import { layers } from "#/constants/Layers";
 import { spacing } from "#/constants/Spacing";
-import { onLinkPress } from "#/helpers/Linking";
-import {
-  formatResultDate,
-  sortAISearchResults,
-  useAISearch,
-} from "#/hooks/useAISearch";
+import { sortAISearchResults, useAISearch } from "#/hooks/useAISearch";
 import type { AISearchOrder } from "#/hooks/useAISearch";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 import { useBackToTop } from "#/hooks/useBackToTop";
-import SearchResultItem from "#/screens/Search/components/SearchResultItem";
+import FetcherUtilities from "#/screens/Home/fetchers/FetcherUtilities";
+import AISearchResultPost from "#/screens/Search/components/AISearchResultPost";
 import type { AISearchResponse } from "#/types";
 
 interface AISearchProperties {
@@ -96,24 +90,17 @@ const AISearch = ({
     [backToTop, scrollOffsetY],
   );
 
+  // Same card as an article in the home feed, share bar included.
   const renderItem = useCallback(
-    ({ item }: { item: AISearchResponse }) => {
-      const hostname = Linking.parse(item.url).hostname ?? item.url;
-      const meta = item.date
-        ? `${hostname} · ${formatResultDate(item.date)}`
-        : hostname;
-      return (
-        <SearchResultItem
-          title={decode(item.title)}
-          onPress={() => onLinkPress(item.url, router)}
-          text={item.text}
-          image={item.image}
-          collapsible
-          subtitle={<Typography type="meta">{meta}</Typography>}
-        />
-      );
-    },
-    [router],
+    ({ item }: { item: AISearchResponse }) => (
+      <GenericPost
+        component={AISearchResultPost}
+        data={{ item }}
+        shareable={FetcherUtilities.shareLink(item.url, "Artikel teilen")}
+        inView
+      />
+    ),
+    [],
   );
 
   if (results.length === 0 && !error && !noResults) {
@@ -226,6 +213,7 @@ const AISearch = ({
               options={ORDER_OPTIONS}
               value={order}
               onChange={changeOrder}
+              style={styles.orderToggle}
               colors={{
                 activeBackground: corporate,
                 activeText: "white",
@@ -256,6 +244,9 @@ const AISearch = ({
 const styles = StyleSheet.create({
   counterText: {
     textAlign: "center",
+  },
+  orderToggle: {
+    justifyContent: "center",
   },
   reportButton: {
     borderRadius: radii.md,
