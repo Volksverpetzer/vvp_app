@@ -17,12 +17,16 @@ jest.mock("#/hooks/useAppColorScheme", () => ({
   useAppColorScheme: jest.fn(() => "light"),
 }));
 
-// Renders each hit as its title plus meta line, so order and date are visible.
-jest.mock("#/screens/Search/components/SearchResultItem", () => {
+jest.mock("#/helpers/Sharing", () => ({ onShare: jest.fn() }));
+jest.mock("#/components/bars/ShareBar", () => jest.fn(() => null));
+
+// Renders each hit as title, meta line and image, so order and date are
+// visible. The real AISearchResultPost and GenericPost stay in between.
+jest.mock("#/components/posts/ArticleCard", () => {
   const { Text } = require("react-native");
-  return jest.fn(({ title, subtitle, image }: any) => (
+  return jest.fn(({ title, meta, imageUrl }: any) => (
     <Text testID="hit">
-      {title}|{subtitle.props.children}|{image ?? "-"}
+      {title}|{meta}|{imageUrl ?? "-"}
     </Text>
   ));
 });

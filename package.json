@@ -10,7 +10,7 @@
       ]
     }
   },
-  "packageManager": "pnpm@12.28.0",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": "24.x"
   },
@@ -52,7 +52,7 @@
     "update:deps": "pnpx npm-check-updates -c 1d -i --format group"
   },
   "dependencies": {
-    "@algolia/client-search": "5.65.1",
+    "@algolia/client-search": "5.66.0",
     "@atproto/api": "0.33.3",
     "@babel/runtime": "7.29.16",
     "@expo-google-fonts/source-sans-3": "0.4.2",
@@ -126,7 +126,7 @@
     "@jest/globals": "30.5.2",
     "@react-native/jest-preset": "0.88.2",
     "@testing-library/react-native": "14.1.1",
-    "@trivago/prettier-plugin-sort-imports": "6.1.0",
+    "@trivago/prettier-plugin-sort-imports": "6.1.2",
     "@types/jest": "30.0.0",
     "@types/lodash": "4.17.28",
     "@types/node": "24.19.2",
