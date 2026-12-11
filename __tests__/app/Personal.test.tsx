@@ -3,6 +3,7 @@ import { fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 
 import PersonalTab from "#/app/(tabs)/personal";
+import { isPostVisible } from "#/helpers/feedVisibility";
 
 jest.mock("expo-router", () => ({
   useFocusEffect: jest.fn(),
@@ -28,9 +29,17 @@ jest.mock("#/helpers/provider/BadgeProvider", () => ({
   updateBadgeState: jest.fn(),
 }));
 
+// Places one favorite 100–400 in the scroll content, as MyFavs reports it.
 jest.mock("#/screens/PersonalTab/components/MyFavs", () => {
   const { Text } = require("react-native");
-  return jest.fn(() => <Text>MyFavs</Text>);
+  const { useEffect } = require("react");
+  return jest.fn(({ visibility }: any) => {
+    useEffect(() => {
+      visibility?.onContainerLayout(100);
+      visibility?.onItemLayout("fav1", { y: 0, height: 300 });
+    }, [visibility]);
+    return <Text>MyFavs</Text>;
+  });
 });
 
 jest.mock("#/screens/PersonalTab/components/MySources", () => {
@@ -38,9 +47,16 @@ jest.mock("#/screens/PersonalTab/components/MySources", () => {
   return jest.fn(() => <Text>MySources</Text>);
 });
 
-jest.mock("react-native-gesture-handler", () => ({
-  ScrollView: jest.fn(({ children }: any) => children),
-}));
+jest.mock("react-native-gesture-handler", () => {
+  const { View } = require("react-native");
+  return {
+    ScrollView: jest.fn(({ children, onLayout, onScroll }: any) => (
+      <View testID="personal-scroll" onLayout={onLayout} onScroll={onScroll}>
+        {children}
+      </View>
+    )),
+  };
+});
 
 jest.mock("@react-native-vector-icons/lucide/static", () => ({
   default: jest.fn(() => null),
@@ -72,5 +88,28 @@ describe("PersonalTab", () => {
     await fireEvent.press(getByRole("tab", { name: "Favoriten" }));
     expect(getByText("MyFavs")).toBeTruthy();
     expect(queryByText("MySources")).toBeNull();
+  });
+
+  it("marks a favorite invisible once it is scrolled out of the viewport", async () => {
+    const { getByTestId, unmount } = await render(<PersonalTab />);
+    const scrollView = getByTestId("personal-scroll");
+
+    await fireEvent(scrollView, "layout", {
+      nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 500 } },
+    });
+    expect(isPostVisible("fav1")).toBe(true);
+
+    await fireEvent.scroll(scrollView, {
+      nativeEvent: { contentOffset: { x: 0, y: 450 } },
+    });
+    expect(isPostVisible("fav1")).toBe(false);
+
+    await fireEvent.scroll(scrollView, {
+      nativeEvent: { contentOffset: { x: 0, y: 200 } },
+    });
+    expect(isPostVisible("fav1")).toBe(true);
+
+    await unmount();
+    expect(isPostVisible("fav1")).toBe(false);
   });
 });

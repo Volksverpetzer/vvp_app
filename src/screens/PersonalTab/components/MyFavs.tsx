@@ -165,6 +165,7 @@ const VisibilityItem = ({
   useEffect(() => () => visibility?.onItemLayout(id, null), [id, visibility]);
   return (
     <View
+      testID={`fav-${id}`}
       onLayout={(event) => {
         const { y, height } = event.nativeEvent.layout;
         visibility?.onItemLayout(id, { y, height });
@@ -254,6 +255,7 @@ const MyFavs = ({ visibility }: MyFavsProps) => {
 
   return (
     <View
+      testID="favs-list"
       onLayout={(event) =>
         visibility?.onContainerLayout(event.nativeEvent.layout.y)
       }
