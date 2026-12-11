@@ -113,4 +113,21 @@ describe("ReelVideo", () => {
 
     expect(mockPlayer.pause).toHaveBeenCalled();
   });
+
+  it("shows the cover again when it gets another video", async () => {
+    await render(<ReelVideo videoUrl={VIDEO} title="Clip" />);
+    await fireEvent.press(
+      screen.getByLabelText("Instagram Video abspielen: Clip"),
+    );
+    useVideoPlayer.mockClear();
+
+    const OTHER = "https://vvp-video.b-cdn.net/reels/pruefpunkt/2.mp4";
+    await screen.rerender(<ReelVideo videoUrl={OTHER} title="Other" />);
+
+    expect(
+      screen.getByLabelText("Instagram Video abspielen: Other"),
+    ).toBeTruthy();
+    expect(screen.queryByTestId("reel-video-view")).toBeNull();
+    expect(useVideoPlayer).not.toHaveBeenCalled();
+  });
 });
