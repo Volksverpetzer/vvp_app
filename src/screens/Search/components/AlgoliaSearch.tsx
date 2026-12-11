@@ -1,5 +1,4 @@
 import { searchClient } from "@algolia/client-search";
-import { useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import type {
@@ -10,17 +9,23 @@ import type {
 
 import { SearchIcon } from "#/components/Icons";
 import BackToTopButton from "#/components/buttons/BackToTopButton";
+import GenericPost from "#/components/posts/GenericPost";
 import UiButton from "#/components/ui/UiButton";
 import UiEmptyState from "#/components/ui/UiEmptyState";
 import UiErrorCard from "#/components/ui/UiErrorCard";
 import UiSpinner from "#/components/ui/UiSpinner";
-import UiText from "#/components/ui/UiText";
 import Config from "#/constants/Config";
 import { globalStyles } from "#/constants/GlobalStyles";
 import { spacing } from "#/constants/Spacing";
-import { onLinkPress } from "#/helpers/Linking";
 import { useBackToTop } from "#/hooks/useBackToTop";
-import SearchResultItem from "#/screens/Search/components/SearchResultItem";
+import FetcherUtilities from "#/screens/Home/fetchers/FetcherUtilities";
+import AlgoliaSearchResultPost from "#/screens/Search/components/AlgoliaSearchResultPost";
+import type { AlgoliaHit } from "#/screens/Search/components/AlgoliaSearchResultPost";
+import { FAV_TYPE_ARTICLE } from "#/types";
+
+// The WordPress slug is the permalink's last path segment.
+const slugFromPermalink = (permalink?: string) =>
+  permalink?.split("/").findLast(Boolean);
 
 // Created lazily: variants without an Algolia config use WpSearch instead.
 let algoliaClient: ReturnType<typeof searchClient> | undefined;
@@ -50,11 +55,10 @@ const AlgoliaSearchResults = ({
   onResultsLength,
   scrollOffsetY,
 }: AlgoliaSearchProperties) => {
-  const [results, setResults] = useState([]);
+  const [results, setResults] = useState<AlgoliaHit[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
-  const router = useRouter();
   const listReference = useRef<FlatList>(null);
   const backToTop = useBackToTop();
 
@@ -91,7 +95,7 @@ const AlgoliaSearchResults = ({
           },
         });
         if (!cancelled) {
-          setResults(hits);
+          setResults(hits as AlgoliaHit[]);
           onResultsLength?.(hits.length);
           setIsLoading(false);
         }
@@ -112,32 +116,19 @@ const AlgoliaSearchResults = ({
     // searchNonce and retryCount re-run an unchanged query after a failure
   }, [searchString, maxResults, onResultsLength, searchNonce, retryCount]);
 
-  const handleResultPress = useCallback(
-    (item) => {
-      onLinkPress(item.permalink, router);
-    },
-    [router],
-  );
-
+  // Same card as an article in the home feed, share and favorite included.
   const renderItem = useCallback(
-    ({ item }) => {
-      const _date = new Date(item.post_date * 1000);
-      const date =
-        _date.getDate() +
-        "." +
-        (_date.getMonth() + 1) +
-        "." +
-        _date.getFullYear();
-      return (
-        <SearchResultItem
-          title={item.post_title}
-          text={`<div>${item._highlightResult?.content?.value?.slice(0, 200) || ""}...</div>`}
-          subtitle={<UiText style={{ textAlign: "right" }}>{date}</UiText>}
-          onPress={() => handleResultPress(item)}
-        />
-      );
-    },
-    [handleResultPress],
+    ({ item }: { item: AlgoliaHit }) => (
+      <GenericPost
+        component={AlgoliaSearchResultPost}
+        data={{ hit: item }}
+        shareable={FetcherUtilities.shareLink(item.permalink, "Artikel teilen")}
+        contentFavIdentifier={slugFromPermalink(item.permalink)}
+        contentType={FAV_TYPE_ARTICLE}
+        inView
+      />
+    ),
+    [],
   );
 
   if (isLoading) {

@@ -54,12 +54,20 @@ jest.mock("#/components/ui/UiErrorCard", () => {
   const { Text } = require("react-native");
   return jest.fn(({ text }: any) => <Text testID="error">{text}</Text>);
 });
-jest.mock("#/screens/Search/components/SearchResultItem", () => {
+// Expose what each card gets instead of rendering the whole card.
+jest.mock("#/components/posts/GenericPost", () => {
   const { Text } = require("react-native");
-  return jest.fn(({ title }: any) => <Text testID="result">{title}</Text>);
+  return jest.fn(({ data, contentFavIdentifier, shareable }: any) => (
+    <Text testID="result">
+      {data.hit.post_title}|{contentFavIdentifier ?? "-"}|
+      {shareable?.[0]?.url ?? "-"}
+    </Text>
+  ));
 });
 
 const flushDebounce = () => act(() => jest.advanceTimersByTimeAsync(300));
+
+const resultText = (node: any) => [node.props.children].flat().join("");
 
 describe("AlgoliaSearchResults", () => {
   beforeEach(() => {
@@ -171,5 +179,25 @@ describe("AlgoliaSearchResults", () => {
     );
     await flushDebounce();
     await waitFor(() => expect(getByTestId("empty")).toBeTruthy());
+  });
+
+  it("shows each hit as a feed card that can be shared and saved", async () => {
+    mockSearchSingleIndex.mockResolvedValue({
+      hits: [
+        {
+          objectID: "1",
+          post_title: "Treffer",
+          permalink: "https://volksverpetzer.de/aktuelles/mein-artikel/",
+        },
+      ],
+    });
+    const { getAllByTestId } = await render(
+      <AlgoliaSearchResults searchString="treffer" />,
+    );
+    await flushDebounce();
+    await waitFor(() => expect(getAllByTestId("result")).toHaveLength(1));
+    expect(resultText(getAllByTestId("result")[0])).toBe(
+      "Treffer|mein-artikel|https://volksverpetzer.de/aktuelles/mein-artikel/",
+    );
   });
 });
