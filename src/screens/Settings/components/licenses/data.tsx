@@ -41,12 +41,6 @@ export default {
     repository: "https://github.com/expo/expo",
     licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
   },
-  "@likashefqet/react-native-image-zoom@4.3.0": {
-    licenses: "MIT",
-    repository: "https://github.com/likashefqet/react-native-image-zoom",
-    licenseUrl:
-      "https://github.com/likashefqet/react-native-image-zoom/raw/HEAD/LICENSE",
-  },
   "@native-html/iframe-plugin@3.0.0-alpha.1": {
     licenses: "MIT",
     repository: "https://github.com/native-html/plugins",
@@ -336,6 +330,12 @@ export default {
     repository: "https://github.com/software-mansion/react-native-reanimated",
     licenseUrl:
       "https://github.com/software-mansion/react-native-reanimated/raw/HEAD/LICENSE",
+  },
+  "react-native-zoom-toolkit@5.1.1": {
+    licenses: "MIT",
+    repository: "https://github.com/Glazzes/react-native-zoom-toolkit",
+    licenseUrl:
+      "https://github.com/Glazzes/react-native-zoom-toolkit/raw/HEAD/LICENSE",
   },
   "react-native@0.88.2": {
     licenses: "MIT",

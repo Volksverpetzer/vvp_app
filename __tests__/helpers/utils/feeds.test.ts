@@ -100,7 +100,11 @@ describe("getEnabledFeeds", () => {
         },
       ],
       insta: [
-        { handle: "volksverpetzer", label: "Instagram Slides", enabled: true },
+        {
+          handle: "volksverpetzer",
+          label: "Instagram",
+          enabled: true,
+        },
       ],
     };
     const result = getEnabledFeeds(config);
@@ -117,7 +121,11 @@ describe("getEnabledFeeds", () => {
   it("returns one key per enabled insta entry", () => {
     const config: FeedsConfig = {
       insta: [
-        { handle: "volksverpetzer", label: "Instagram Slides", enabled: true },
+        {
+          handle: "volksverpetzer",
+          label: "Instagram",
+          enabled: true,
+        },
         { handle: "pruefpunkt", label: "Prüfpunkt Instagram", enabled: true },
         { handle: "disabled-account", label: "Aus" },
       ],
