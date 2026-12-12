@@ -144,7 +144,10 @@ describe("SettingsStore", () => {
       const settings: ContentSettingType = {
         reddit: { value: true, name: "Memes" },
         "wp:volksverpetzer.de": { value: false, name: "Artikel" },
-        "insta:volksverpetzer": { value: true, name: "Instagram Slides" },
+        "insta:volksverpetzer": {
+          value: true,
+          name: "Instagram",
+        },
         "insta:pruefpunkt": { value: true, name: "Prüfpunkt Instagram" },
         yt: { value: true, name: "YouTube Videos" },
         tiktok: { value: true, name: "TikTok Videos" },
