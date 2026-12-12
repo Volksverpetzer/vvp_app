@@ -20,10 +20,12 @@ jest.mock("react-native-reanimated", () => ({
   },
 }));
 
-jest.mock("@likashefqet/react-native-image-zoom", () => {
+jest.mock("react-native-zoom-toolkit", () => {
   const { View } = require("react-native");
   return {
-    Zoomable: ({ children }: { children: unknown }) => <View>{children}</View>,
+    SnapbackZoom: jest.fn(({ children }: { children: unknown }) => (
+      <View>{children}</View>
+    )),
   };
 });
 
@@ -45,6 +47,41 @@ describe("InstaPostImage", () => {
       <InstaPostImage {...baseProps} photos={["a.jpg", "b.jpg", "c.jpg"]} />,
     );
     expect(getAllByRole("button")).toHaveLength(3);
+  });
+
+  // Taps go through SnapbackZoom's gestures, not a Pressable, so the
+  // handlers must be wired to it — and to the screen-reader actions.
+  it("passes tap and long press to SnapbackZoom and to accessibility actions", async () => {
+    const { SnapbackZoom } = jest.requireMock("react-native-zoom-toolkit") as {
+      SnapbackZoom: jest.Mock<(props: any) => unknown>;
+    };
+    SnapbackZoom.mockClear();
+    const onPress = jest.fn();
+    const onLongPress = jest.fn();
+    const { getAllByRole } = await render(
+      <InstaPostImage
+        {...baseProps}
+        onPress={onPress}
+        onLongPress={onLongPress}
+        photos={["a.jpg", "b.jpg"]}
+      />,
+    );
+
+    const [props] = SnapbackZoom.mock.calls[1] as [any];
+    props.onTap();
+    props.onLongPress();
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(onLongPress).toHaveBeenCalledWith("b.jpg");
+
+    const [first] = getAllByRole("button");
+    first.props.onAccessibilityAction({
+      nativeEvent: { actionName: "activate" },
+    });
+    first.props.onAccessibilityAction({
+      nativeEvent: { actionName: "longpress" },
+    });
+    expect(onPress).toHaveBeenCalledTimes(2);
+    expect(onLongPress).toHaveBeenLastCalledWith("a.jpg");
   });
 
   it("does not render pagination dots for a single photo", async () => {

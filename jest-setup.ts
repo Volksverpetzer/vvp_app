@@ -114,7 +114,7 @@ jest.mock("expo-constants", () => ({
           insta: [
             {
               handle: "volksverpetzer",
-              label: "Instagram Slides",
+              label: "Instagram",
               enabled: true,
             },
             {

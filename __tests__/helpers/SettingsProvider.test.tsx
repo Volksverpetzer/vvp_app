@@ -28,7 +28,7 @@ jest.mock("#/helpers/Stores/SettingsStore", () => ({
     defaultContentSettings: {
       reddit: { value: true, name: "Memes" },
       wp: { value: true, name: "Artikel" },
-      insta: { value: true, name: "Instagram Slides" },
+      insta: { value: true, name: "Instagram" },
       yt: { value: true, name: "YouTube Videos" },
       tiktok: { value: true, name: "TikTok Videos" },
       bsky: { value: false, name: "Bluesky Posts" },

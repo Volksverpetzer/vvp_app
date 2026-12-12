@@ -41,12 +41,6 @@ export default {
     repository: "https://github.com/expo/expo",
     licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
   },
-  "@likashefqet/react-native-image-zoom@4.3.0": {
-    licenses: "MIT",
-    repository: "https://github.com/likashefqet/react-native-image-zoom",
-    licenseUrl:
-      "https://github.com/likashefqet/react-native-image-zoom/raw/HEAD/LICENSE",
-  },
   "@native-html/iframe-plugin@3.0.0-alpha.1": {
     licenses: "MIT",
     repository: "https://github.com/native-html/plugins",
@@ -142,7 +136,7 @@ export default {
     licenseUrl:
       "https://github.com/malaa-tech/expo-custom-assets/raw/HEAD/LICENSE",
   },
-  "expo-dev-client@58.0.22": {
+  "expo-dev-client@58.0.23": {
     licenses: "MIT",
     repository: "https://github.com/expo/expo",
     licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
@@ -157,7 +151,7 @@ export default {
     repository: "https://github.com/expo/expo",
     licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
   },
-  "expo-file-system@58.0.17": {
+  "expo-file-system@58.0.18": {
     licenses: "MIT",
     repository: "https://github.com/expo/expo",
     licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
@@ -202,7 +196,7 @@ export default {
     repository: "https://github.com/expo/expo",
     licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
   },
-  "expo-router@58.0.35": {
+  "expo-router@58.1.0": {
     licenses: "MIT",
     repository: "https://github.com/expo/expo",
   },
@@ -240,7 +234,7 @@ export default {
     repository: "https://github.com/expo/expo",
     licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
   },
-  "expo@58.1.2": {
+  "expo@58.1.3": {
     licenses: "MIT",
     repository: "https://github.com/expo/expo",
     licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
@@ -336,6 +330,12 @@ export default {
     repository: "https://github.com/software-mansion/react-native-reanimated",
     licenseUrl:
       "https://github.com/software-mansion/react-native-reanimated/raw/HEAD/LICENSE",
+  },
+  "react-native-zoom-toolkit@5.1.1": {
+    licenses: "MIT",
+    repository: "https://github.com/Glazzes/react-native-zoom-toolkit",
+    licenseUrl:
+      "https://github.com/Glazzes/react-native-zoom-toolkit/raw/HEAD/LICENSE",
   },
   "react-native@0.88.2": {
     licenses: "MIT",
