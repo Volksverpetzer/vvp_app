@@ -1,0 +1,6 @@
+- New: watch Instagram Reels right in the feed – the videos come from our own servers, not from Instagram
+- The AI search shows each article's image and date and can sort by newest
+- Copy the name, bank and IBAN for your donation one by one
+- With "Erweitertes Reporting" on, articles scroll smoothly again
+- Fixes for podcasts, notifications, the backup import and Apple Pay
+- Technical updates and small bug fixes

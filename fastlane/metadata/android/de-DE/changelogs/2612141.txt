@@ -1,0 +1,6 @@
+- Neu: Instagram-Reels direkt im Feed – die Videos kommen von unseren eigenen Servern, nicht von Instagram
+- KI-Suche zeigt Bild und Datum und sortiert auf Wunsch nach den neuesten Artikeln
+- Name, Bank und IBAN für deine Spende lassen sich einzeln kopieren
+- Mit „Erweitertes Reporting“ scrollen Artikel wieder flüssig
+- Fehler bei Podcasts, Benachrichtigungen, Backup-Import und Apple Pay behoben
+- Technische Aktualisierungen und kleine Fehlerbehebungen
