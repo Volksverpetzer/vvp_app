@@ -1,11 +1,11 @@
 export default {
-  "@algolia/client-search@5.66.0": {
+  "@algolia/client-search@5.67.0": {
     licenses: "MIT",
     repository: "https://github.com/algolia/algoliasearch-client-javascript",
     licenseUrl:
       "https://github.com/algolia/algoliasearch-client-javascript/raw/HEAD/LICENSE",
   },
-  "@atproto/api@0.33.3": {
+  "@atproto/api@0.34.0": {
     licenses: "MIT",
     repository: "https://github.com/bluesky-social/atproto",
     licenseUrl:

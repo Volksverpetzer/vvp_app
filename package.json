@@ -52,8 +52,8 @@
     "update:deps": "pnpx npm-check-updates -c 1d -i --format group"
   },
   "dependencies": {
-    "@algolia/client-search": "5.66.0",
-    "@atproto/api": "0.33.3",
+    "@algolia/client-search": "5.67.0",
+    "@atproto/api": "0.34.0",
     "@babel/runtime": "7.29.16",
     "@expo-google-fonts/source-sans-3": "0.4.2",
     "@expo/config": "58.0.13",
@@ -136,7 +136,7 @@
     "@volksverpetzer/eslint-plugin-react-native-a11y": "3.6.0",
     "babel-jest": "30.5.2",
     "babel-plugin-module-resolver": "5.0.3",
-    "babel-preset-expo": "58.0.29",
+    "babel-preset-expo": "58.0.30",
     "cspell": "10.7.0",
     "eslint": "9.39.5",
     "eslint-config-expo": "58.0.4",
