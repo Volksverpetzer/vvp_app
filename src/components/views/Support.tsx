@@ -133,12 +133,13 @@ const Support = ({ article_link }: SupportProperties) => {
         <View style={styles.body}>
           <UiSpace size={spacing.lg} />
           <UiText size="base" style={styles.centered}>
-            Wow! Du bist der Hammer! Danke für deine Mühe, wir wissen das echt
-            zu schätzen
+            Wow, du bist der Hammer! Danke für deine Mühe, wir wissen das echt
+            zu schätzen!
           </UiText>
           <UiSpace size={spacing.xl} />
           <UiText size="base" style={styles.centered}>
-            IBAN ist in die Zwischenablage kopiert, hier nochmal zur Sicherheit:
+            Die IBAN ist schon in deiner Zwischenablage. Alle Angaben kannst du
+            hier auch einzeln kopieren:
           </UiText>
           <UiSpace size={spacing.lg} />
           <View style={styles.details}>
