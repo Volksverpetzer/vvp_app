@@ -90,7 +90,7 @@ const extraConfig: ExtraConfigType = {
     insta: [
       {
         handle: "volksverpetzer",
-        label: "Instagram Slides",
+        label: "Instagram",
         enabled: true,
       },
       {

@@ -1,4 +1,5 @@
 import Config from "#/constants/Config";
+import { upgradeToHttps } from "#/helpers/utils/httpsUrl";
 import {
   FetchError,
   createClient,
@@ -54,15 +55,24 @@ class IntelligenceAPI {
           url: HttpsUrl;
           distance: number;
           rerank_score: number | null;
+          /** ISO 8601; null or missing on older backends. */
+          date?: string | null;
+          image?: string | null;
         }[];
       },
       { query: string; n_results: number }
     >("/api/vector-search/", { query, n_results: 20 }, signal);
-    return rawResponse.results.map((item) => ({
-      url: item.url,
-      text: item.excerpt,
-      title: item.title,
-    }));
+    return rawResponse.results.map((item) => {
+      const image = upgradeToHttps(item.image);
+      const hasDate = !!item.date && !Number.isNaN(Date.parse(item.date));
+      return {
+        url: item.url,
+        text: item.excerpt,
+        title: item.title,
+        ...(hasDate ? { date: item.date } : {}),
+        ...(image ? { image } : {}),
+      };
+    });
   }
 
   /**

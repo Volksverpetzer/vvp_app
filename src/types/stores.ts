@@ -1,4 +1,4 @@
-import type { HttpsUrl } from "#/types/config";
+import type { HttpUrl, HttpsUrl } from "#/types/config";
 import type {
   InstaPostProperties,
   PodcastEpisodeProperties,
@@ -42,4 +42,10 @@ export type StoredSource = {
   date?: string;
 };
 
-export type StoredSources = Record<HttpsUrl, StoredSource>;
+/**
+ * Key of a saved source. The app saves https URLs only, but sources saved by
+ * older versions (and restored from their backups) can be http.
+ */
+export type StoredSourceUrl = HttpsUrl | HttpUrl;
+
+export type StoredSources = Record<StoredSourceUrl, StoredSource>;

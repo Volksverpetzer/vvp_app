@@ -84,6 +84,10 @@ export const CloseIcon = ({ size, ...rest }: LucideProps) => (
   <Lucide {...rest} name="x" size={size ?? iconSizes.lg} />
 );
 
+export const CopyIcon = ({ ...rest }: LucideProps) => (
+  <Lucide {...rest} name="copy" />
+);
+
 export const DeleteIcon = ({ ...rest }: LucideProps) => (
   <Lucide {...rest} name="trash-2" />
 );

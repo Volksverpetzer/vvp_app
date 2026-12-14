@@ -93,16 +93,17 @@ For platform-specific runs:
 
 ## EAS Build Profiles
 
-| Profile       | `distribution`  | Used for                                                                            |
-| ------------- | --------------- | ----------------------------------------------------------------------------------- |
-| `development` | `internal`      | Dev builds with `expo-dev-client` for the team (`dev:*` scripts)                    |
-| `preview`     | `internal`      | Direct APK sharing with designers (`preview:build`)                                 |
-| `internal`    | store (default) | Beta store submission — Play Store + App Store (`expo-release-beta.yml`)            |
-| `production`  | store (default) | Stable store submission + GitHub release APK (`expo-release.yml`, default profile)  |
-| `local-apk`   | `internal`      | Local Android APK build — run via `pnpm android:local` or `expo-release(-beta).yml` |
-| `local-ios`   | `internal`      | Local iOS simulator build — run via `pnpm ios:local`                                |
-| `mimikama`    | store (default) | Mimikama variant store submission                                                   |
-| `fdroid`      | `internal`      | F-Droid / FOSS local build (no push notifications)                                  |
+| Profile         | `distribution`  | Used for                                                                                    |
+| --------------- | --------------- | ------------------------------------------------------------------------------------------- |
+| `development`   | `internal`      | Dev builds with `expo-dev-client` for the team (`dev:*` scripts)                            |
+| `preview`       | `internal`      | Direct APK sharing with designers (`preview:build`)                                         |
+| `internal`      | store (default) | Beta store submission — Play Store + App Store (`expo-release-beta.yml`)                    |
+| `production`    | store (default) | Stable store submission + GitHub release APK (`expo-release.yml`, default profile)          |
+| `local-apk`     | `internal`      | Local Android APK build — run via `pnpm android:local` or `expo-release(-beta).yml`         |
+| `local-ios`     | `internal`      | Local iOS simulator build — run via `pnpm ios:local`                                        |
+| `mimikama`      | store (default) | Mimikama stable store submission (`expo-release-mimikama.yml`)                              |
+| `mimikama-beta` | store (default) | Mimikama beta store submission, `preview` update channel (`expo-release-mimikama-beta.yml`) |
+| `fdroid`        | `internal`      | F-Droid / FOSS local build (no push notifications)                                          |
 
 ## Development Builds (EAS)
 
@@ -208,6 +209,17 @@ When enough features have accumulated to warrant a beta:
    ```
 
    The workflow runs lint/tests, submits to both stores, and creates a GitHub prerelease with the APK attached.
+   It builds **only Volksverpetzer**: Mimikama betas are opt-in (see step 4).
+
+4. **Mimikama beta (optional)** — to also send Mimikama to testers, push a `mimikama-` tag on the
+   same commit (no `v`). It triggers `expo-release-mimikama-beta.yml`, which runs lint/tests and
+   builds both platforms with the `mimikama-beta` profile (Play internal track + TestFlight,
+   `preview` update channel):
+
+   ```bash
+   git tag mimikama-1.2.3-beta.1
+   git push origin mimikama-1.2.3-beta.1
+   ```
 
 ---
 
@@ -235,6 +247,28 @@ Stable releases target the public Play Store and App Store tracks and produce a 
    > F-Droid after a few days, check the build status at
    > <https://monitor.f-droid.org/builds> and the app's page at
    > <https://f-droid.org/packages/de.volksverpetzer.app/>.
+
+4. **Release Mimikama** — Mimikama is released by its own tag, on the same commit or later. Each
+   tag only starts its own workflow, so this doesn't rebuild Volksverpetzer.
+
+   Before tagging, make sure the Mimikama release notes exist at
+   `fastlane/mimikama/metadata/android/de-DE/changelogs/{versionCode}.txt` (same `versionCode` as
+   Volksverpetzer, max. 500 characters). Without it the Play metadata job fails and Mimikama shows
+   no in-app "Was ist neu?" dialog for this version.
+
+   ```bash
+   git tag mimikama-v1.2.3
+   git push origin mimikama-v1.2.3
+   ```
+
+   The tag triggers `expo-release-mimikama.yml`: it runs lint/tests, builds both platforms with the
+   `mimikama` profile (Play **internal** track + TestFlight, `production` update channel) and pushes
+   the Play listing texts and release notes from `fastlane/mimikama/metadata/android`. That push
+   replaces the live Play listing, so edit the texts there, not in the Play Console.
+
+   Nothing reaches users automatically: promote the build from internal to production in the Play
+   Console, and submit it for review in App Store Connect (the App Store listing and release notes
+   are maintained there by hand).
 
 ---
 

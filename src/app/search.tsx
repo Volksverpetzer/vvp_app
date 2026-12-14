@@ -168,6 +168,7 @@ const SearchContent = ({
             <AISearch
               setIsLoading={setIsLoading}
               search={searchParams}
+              searchNonce={searchNonce}
               setResultsLength={setResultsLength}
               scrollOffsetY={scrollOffsetY}
             />

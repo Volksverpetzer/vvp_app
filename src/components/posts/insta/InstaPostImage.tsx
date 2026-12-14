@@ -1,4 +1,3 @@
-import { Zoomable } from "@likashefqet/react-native-image-zoom";
 import type { ImageLoadEventData } from "expo-image";
 import { Image } from "expo-image";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -12,8 +11,8 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import type { SharedValue } from "react-native-reanimated";
+import { SnapbackZoom } from "react-native-zoom-toolkit";
 
-import UiPressable from "#/components/ui/UiPressable";
 import { globalStyles } from "#/constants/GlobalStyles";
 import { spacing } from "#/constants/Spacing";
 
@@ -170,14 +169,33 @@ const InstaPostImage = ({
           onMomentumScrollEnd={handleMomentumScrollEnd}
         >
           {photos.map((source, index) => (
-            <UiPressable
+            // Tap and long press go through SnapbackZoom's own gestures
+            // instead of a Pressable around it: a JS Pressable and the
+            // native gesture-handler taps inside would race for the same
+            // touch. The View keeps the button semantics for screen readers.
+            <View
+              key={index * 163 + id}
+              accessible
               accessibilityRole="button"
               accessibilityHint="Gedrückt halten zum Teilen"
-              key={index * 163 + id}
-              onPress={onPress}
-              onLongPress={() => onLongPress(source)}
+              accessibilityActions={[
+                { name: "activate" },
+                { name: "longpress" },
+              ]}
+              onAccessibilityAction={({ nativeEvent }) => {
+                if (nativeEvent.actionName === "activate") onPress?.();
+                if (nativeEvent.actionName === "longpress") onLongPress(source);
+              }}
             >
-              <Zoomable doubleTapScale={2} maxScale={3} minScale={1}>
+              {/* Snaps back to its original size once the pinch ends, like
+                  Instagram's feed. Unlike the previous zoom library it never
+                  turns trackpad swipes into a pan (web, iPad, Mac), so the
+                  image no longer moves when swiping over it. */}
+              <SnapbackZoom
+                maxScale={3}
+                onTap={onPress}
+                onLongPress={() => onLongPress(source)}
+              >
                 <Image
                   onLoad={handleLoad}
                   contentFit="cover"
@@ -195,8 +213,8 @@ const InstaPostImage = ({
                   }
                   style={imageStyle}
                 />
-              </Zoomable>
-            </UiPressable>
+              </SnapbackZoom>
+            </View>
           ))}
         </Animated.ScrollView>
       </View>

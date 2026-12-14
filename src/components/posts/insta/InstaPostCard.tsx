@@ -3,20 +3,17 @@ import React, { useCallback, useMemo } from "react";
 import { View } from "react-native";
 
 import InstaPostImage from "#/components/posts/insta/InstaPostImage";
-import UiPressable from "#/components/ui/UiPressable";
-import UiText from "#/components/ui/UiText";
-import Config from "#/constants/Config";
 import {
-  CARD_CONTENT_GAP,
-  POST_PADDING_HORIZONTAL,
-  globalStyles,
-} from "#/constants/GlobalStyles";
-import { spacing } from "#/constants/Spacing";
+  InstaCaptionTeaser,
+  toAppInstaUrl,
+} from "#/components/posts/insta/instaShared";
+import Config from "#/constants/Config";
+import { CARD_CONTENT_GAP } from "#/constants/GlobalStyles";
 import { Achievements } from "#/helpers/Achievements";
 import { onShare } from "#/helpers/Sharing";
 import ContentStore from "#/helpers/Stores/ContentStore";
 import { registerPostInteraction } from "#/helpers/network/Analytics";
-import { useCorporateColor, useLinkColor } from "#/hooks/useAppColorScheme";
+import { useCorporateColor } from "#/hooks/useAppColorScheme";
 import { useFeedDimensions } from "#/hooks/useFeedDimensions";
 import type { InstaPostProperties } from "#/types";
 
@@ -35,7 +32,6 @@ const InstaPostCard = (properties: InstaPostProperties) => {
 
   const router = useRouter();
   const corporate = useCorporateColor();
-  const linkColor = useLinkColor();
   const { width } = useFeedDimensions();
   const wpUrl = Config.wpUrl;
 
@@ -43,10 +39,8 @@ const InstaPostCard = (properties: InstaPostProperties) => {
     () => children?.data?.map((p) => p.media_url) ?? [media_url],
     [children, media_url],
   );
-  const excerpt = useMemo(() => caption?.slice(0, 70) ?? "", [caption]);
-
   const computedPermalink = useMemo(
-    () => permalink.replace("https://www.instagram.com/p/", `${wpUrl}/insta/`),
+    () => toAppInstaUrl(permalink, wpUrl),
     [permalink, wpUrl],
   );
 
@@ -86,23 +80,7 @@ const InstaPostCard = (properties: InstaPostProperties) => {
         onFirstLoad={handleFirstLoad}
         onPageChange={handlePageChange}
       />
-      <UiPressable
-        accessibilityRole="button"
-        onPress={handlePress}
-        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        style={{
-          paddingHorizontal: POST_PADDING_HORIZONTAL,
-          paddingBottom: spacing.md,
-          opacity: 1,
-        }}
-      >
-        <UiText size="base">{excerpt}…</UiText>
-        <View style={[globalStyles.row, { justifyContent: "flex-end" }]}>
-          <UiText size="base" style={{ color: linkColor }}>
-            mehr
-          </UiText>
-        </View>
-      </UiPressable>
+      <InstaCaptionTeaser caption={caption} onPress={handlePress} />
     </View>
   );
 };

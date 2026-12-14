@@ -1,0 +1,3 @@
+- New: watch Instagram Reels right in the feed – the videos come from our own servers, not from Instagram
+- The AI search shows each article's image and date and can sort by newest
+- Technical updates and small bug fixes

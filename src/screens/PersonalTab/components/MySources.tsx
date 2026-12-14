@@ -21,10 +21,10 @@ import { outBoundLinkPress } from "#/helpers/Linking";
 import SourcesStore from "#/helpers/Stores/SourcesStore";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 import { useTabBarClearance } from "#/hooks/useTabBarClearance";
-import type { HttpsUrl, StoredSources } from "#/types";
+import type { StoredSourceUrl, StoredSources } from "#/types";
 
 interface SourceEntry {
-  href: HttpsUrl;
+  href: StoredSourceUrl;
   text?: string;
   date?: string;
 }
@@ -47,7 +47,7 @@ const MySources = () => {
     }, []),
   );
 
-  const handleDelete = useCallback(async (href: HttpsUrl) => {
+  const handleDelete = useCallback(async (href: StoredSourceUrl) => {
     await SourcesStore.removeSource(href);
     setSources((prev) => {
       const { [href]: _removed, ...rest } = prev;
@@ -63,7 +63,7 @@ const MySources = () => {
         groupMap[slug] = { slug, latestDate: date ?? "", entries: [] };
       }
       const group = groupMap[slug];
-      group.entries.push({ href: href as HttpsUrl, text, date });
+      group.entries.push({ href: href as StoredSourceUrl, text, date });
       if ((date ?? "") > group.latestDate) {
         group.latestDate = date ?? "";
       }

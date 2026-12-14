@@ -247,6 +247,35 @@ describe("Engagement", () => {
       expect(result).toEqual(expectedLinks);
     });
 
+    it("upgrades http:// links and drops non-web ones", async () => {
+      parseSpy.mockReturnValue({ path: "/article" });
+      getSpy.mockResolvedValue({
+        links: [
+          { url: "http://example.com/a", visitors: 3 },
+          { url: "https://another.com", visitors: 2 },
+          { url: "mailto:someone@example.com", visitors: 1 },
+          { url: null, visitors: 1 },
+          { url: "https://?q", visitors: 1 },
+        ],
+      });
+
+      const result = await getLinks("https://www.volksverpetzer.de/article");
+
+      expect(result).toEqual([
+        { url: "https://example.com/a", visitors: 3 },
+        { url: "https://another.com", visitors: 2 },
+      ]);
+    });
+
+    it("returns an empty array when the response has no links", async () => {
+      parseSpy.mockReturnValue({ path: "/article" });
+      getSpy.mockResolvedValue({});
+
+      const result = await getLinks("https://www.volksverpetzer.de/article");
+
+      expect(result).toEqual([]);
+    });
+
     it("should return empty array if the request fails", async () => {
       parseSpy.mockReturnValue({ path: "/article" });
       const error = new Error("Network error");

@@ -1,7 +1,5 @@
-import * as Linking from "expo-linking";
 import { useRouter } from "expo-router";
-import { decode } from "html-entities";
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import type {
   Animated,
@@ -12,8 +10,10 @@ import type {
 import { SafetyIcon } from "#/components/Icons";
 import FaktenBot from "#/components/animations/FaktenBot";
 import BackToTopButton from "#/components/buttons/BackToTopButton";
-import Typography from "#/components/ui/Typography";
+import GenericPost from "#/components/posts/GenericPost";
 import UiEmptyState from "#/components/ui/UiEmptyState";
+import UiPillToggle from "#/components/ui/UiPillToggle";
+import type { PillToggleOption } from "#/components/ui/UiPillToggle";
 import UiPressable from "#/components/ui/UiPressable";
 import UiSpinner from "#/components/ui/UiSpinner";
 import UiText from "#/components/ui/UiText";
@@ -22,23 +22,36 @@ import Colors from "#/constants/Colors";
 import { globalStyles } from "#/constants/GlobalStyles";
 import { layers } from "#/constants/Layers";
 import { spacing } from "#/constants/Spacing";
-import { onLinkPress } from "#/helpers/Linking";
-import { useAISearch } from "#/hooks/useAISearch";
+import { sortAISearchResults, useAISearch } from "#/hooks/useAISearch";
+import type { AISearchOrder } from "#/hooks/useAISearch";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 import { useBackToTop } from "#/hooks/useBackToTop";
-import SearchResultItem from "#/screens/Search/components/SearchResultItem";
+import FetcherUtilities from "#/screens/Home/fetchers/FetcherUtilities";
+import AISearchResultPost from "#/screens/Search/components/AISearchResultPost";
 import type { AISearchResponse } from "#/types";
 
 interface AISearchProperties {
   search: string;
+  /**
+   * Bumped on every submit. Resets the order even when the same text is sent
+   * again; the request itself is not repeated, as the AI search has a daily
+   * limit (an error offers its own reload).
+   */
+  searchNonce?: number;
   setResultsLength: (results: number) => void;
   setIsLoading: (loading: boolean) => void;
   showFaktenBot?: boolean; /** Receives the list's scroll offset so the search header can collapse. */
   scrollOffsetY?: Animated.Value;
 }
 
+const ORDER_OPTIONS: readonly PillToggleOption<AISearchOrder>[] = [
+  { key: "relevance", label: "Relevanz" },
+  { key: "newest", label: "Neueste" },
+];
+
 const AISearch = ({
   search,
+  searchNonce,
   setResultsLength,
   setIsLoading,
   showFaktenBot = false,
@@ -48,9 +61,26 @@ const AISearch = ({
     useAISearch({ search, setResultsLength, setIsLoading });
   const router = useRouter();
   const colorScheme = useAppColorScheme();
-  const corporate = Colors[colorScheme].primary;
+  const { primary: corporate, surfaceInput, textMuted } = Colors[colorScheme];
   const listReference = useRef<FlatList>(null);
   const backToTop = useBackToTop();
+  const [order, setOrder] = useState<AISearchOrder>("relevance");
+  const sortedResults = useMemo(
+    () => sortAISearchResults(results, order),
+    [results, order],
+  );
+  // Sorting by date only makes sense when the backend sends dates.
+  const canSortByDate = results.some((item) => item.date);
+
+  // A new search starts in the backend's order again.
+  useEffect(() => {
+    setOrder("relevance");
+  }, [search, searchNonce]);
+
+  const changeOrder = useCallback((next: AISearchOrder) => {
+    setOrder(next);
+    listReference.current?.scrollToOffset({ offset: 0, animated: false });
+  }, []);
 
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -60,20 +90,17 @@ const AISearch = ({
     [backToTop, scrollOffsetY],
   );
 
+  // Same card as an article in the home feed, share bar included.
   const renderItem = useCallback(
-    ({ item }: { item: AISearchResponse }) => {
-      const hostname = Linking.parse(item.url).hostname;
-      return (
-        <SearchResultItem
-          title={decode(item.title)}
-          onPress={() => onLinkPress(item.url, router)}
-          text={item.text}
-          collapsible
-          subtitle={<Typography type="meta">{hostname ?? item.url}</Typography>}
-        />
-      );
-    },
-    [router],
+    ({ item }: { item: AISearchResponse }) => (
+      <GenericPost
+        component={AISearchResultPost}
+        data={{ item }}
+        shareable={FetcherUtilities.shareLink(item.url, "Artikel teilen")}
+        inView
+      />
+    ),
+    [],
   );
 
   if (results.length === 0 && !error && !noResults) {
@@ -178,8 +205,24 @@ const AISearch = ({
       )}
       <FlatList
         ref={listReference}
-        data={results}
-        keyExtractor={(_, index) => index.toString()}
+        data={sortedResults}
+        keyExtractor={(item, index) => `${item.url}-${index}`}
+        ListHeaderComponent={
+          canSortByDate ? (
+            <UiPillToggle<AISearchOrder>
+              options={ORDER_OPTIONS}
+              value={order}
+              onChange={changeOrder}
+              style={styles.orderToggle}
+              colors={{
+                activeBackground: corporate,
+                activeText: "white",
+                inactiveBackground: surfaceInput,
+                inactiveText: textMuted,
+              }}
+            />
+          ) : null
+        }
         contentContainerStyle={{
           paddingBottom: 100,
           gap: spacing.xl,
@@ -201,6 +244,9 @@ const AISearch = ({
 const styles = StyleSheet.create({
   counterText: {
     textAlign: "center",
+  },
+  orderToggle: {
+    justifyContent: "center",
   },
   reportButton: {
     borderRadius: radii.md,

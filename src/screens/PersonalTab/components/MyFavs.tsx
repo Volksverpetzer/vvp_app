@@ -1,10 +1,13 @@
 import { useIsFocused } from "expo-router/react-navigation";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 
 import { StarIcon } from "#/components/Icons";
 import GenericPost from "#/components/posts/GenericPost";
-import InstaPostCard from "#/components/posts/insta/InstaPostCard";
+import {
+  instaCardFor,
+  isDisplayableInstaPost,
+} from "#/components/posts/insta/instaCard";
 import UiEmptyState from "#/components/ui/UiEmptyState";
 import UiSpace from "#/components/ui/UiSpace";
 import UiSpinner from "#/components/ui/UiSpinner";
@@ -20,6 +23,7 @@ import {
   fetchInstaPostFromAnyAccount,
   hasStaleMediaUrls,
 } from "#/helpers/utils/instaPost";
+import type { ScrollViewVisibility } from "#/hooks/useScrollViewVisibility";
 import { useTabBarClearance } from "#/hooks/useTabBarClearance";
 import { mapPodcastEpisode } from "#/screens/Home/fetchers/PodcastFetcher";
 import { WordPressFetcher } from "#/screens/Home/fetchers/WordPressFetcher";
@@ -97,17 +101,14 @@ const loadFavoriteInstaPost = async (
         console.warn(`Could not refresh Instagram favorite ${id}:`, error);
       }
     }
-    if (
-      !post ||
-      (post.media_type !== "IMAGE" && post.media_type !== "CAROUSEL_ALBUM")
-    ) {
+    if (!isDisplayableInstaPost(post)) {
       return undefined;
     }
 
     return new Post<InstaPostProperties>(
       post.timestamp,
       post.id,
-      InstaPostCard,
+      instaCardFor(post),
       post,
       [{ url: post.permalink, title: "Instagram Post teilen" }],
       1,
@@ -151,7 +152,36 @@ const loadFavoritePodcast = async (
   }
 };
 
-const MyFavs = () => {
+/** Reports where a favorite sits, so a Reel in it pauses when scrolled away. */
+const VisibilityItem = ({
+  id,
+  visibility,
+  children,
+}: {
+  id: string;
+  visibility?: ScrollViewVisibility;
+  children: ReactNode;
+}) => {
+  useEffect(() => () => visibility?.onItemLayout(id, null), [id, visibility]);
+  return (
+    <View
+      testID={`fav-${id}`}
+      onLayout={(event) => {
+        const { y, height } = event.nativeEvent.layout;
+        visibility?.onItemLayout(id, { y, height });
+      }}
+    >
+      {children}
+    </View>
+  );
+};
+
+type MyFavsProps = {
+  /** From the ScrollView around the list. */
+  visibility?: ScrollViewVisibility;
+};
+
+const MyFavs = ({ visibility }: MyFavsProps) => {
   const [posts, setPosts] = useState<FavoritePost[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const focused = useIsFocused();
@@ -225,6 +255,10 @@ const MyFavs = () => {
 
   return (
     <View
+      testID="favs-list"
+      onLayout={(event) =>
+        visibility?.onContainerLayout(event.nativeEvent.layout.y)
+      }
       style={{
         flex: 1,
         gap: spacing.xl,
@@ -235,15 +269,16 @@ const MyFavs = () => {
         <UiSpinner text="Lade Favoriten..." />
       ) : (
         posts.map((post) => (
-          <GenericPost
-            key={post.id}
-            component={post.component}
-            data={post.data}
-            contentFavIdentifier={post.contentFavIdentifier}
-            contentType={post.contentType}
-            shareable={post.shareable}
-            inView={true}
-          />
+          <VisibilityItem key={post.id} id={post.id} visibility={visibility}>
+            <GenericPost
+              component={post.component}
+              data={post.data}
+              contentFavIdentifier={post.contentFavIdentifier}
+              contentType={post.contentType}
+              shareable={post.shareable}
+              inView={true}
+            />
+          </VisibilityItem>
         ))
       )}
       <UiSpace size={spacing.huge} />

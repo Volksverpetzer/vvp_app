@@ -1,5 +1,12 @@
 import { useRouter, useScrollToTop } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type {
   ListRenderItem,
   ListViewToken,
@@ -22,6 +29,10 @@ import Colors from "#/constants/Colors";
 import { globalStyles } from "#/constants/GlobalStyles";
 import { iconSizes } from "#/constants/IconSizes";
 import { spacing } from "#/constants/Spacing";
+import {
+  clearVisiblePosts,
+  publishVisiblePosts,
+} from "#/helpers/feedVisibility";
 import { useAnnouncements } from "#/hooks/useAnnouncements";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 import FetcherUtilities from "#/screens/Home/fetchers/FetcherUtilities";
@@ -296,8 +307,19 @@ const Feed = (properties: FeedProperties) => {
     }
   }, [loadmore, page, getPosts, posts]);
 
+  // Which posts are on screen right now, for Reels to pause when scrolled
+  // away (inViewRef below only ever grows).
+  const visibilityKey = useId();
+  useEffect(() => () => clearVisiblePosts(visibilityKey), [visibilityKey]);
+
   const onViewableItemsChanged = useCallback(
     ({ viewableItems }: { viewableItems: ListViewToken[] }) => {
+      publishVisiblePosts(
+        visibilityKey,
+        viewableItems
+          .filter((item) => item.isViewable)
+          .map((item) => item.item.id),
+      );
       let changed = false;
       for (const item of viewableItems) {
         if (item.isViewable && !inViewRef.current.has(item.item.id)) {
@@ -307,7 +329,7 @@ const Feed = (properties: FeedProperties) => {
       }
       if (changed) setRerender((n) => n + 1);
     },
-    [],
+    [visibilityKey],
   );
 
   const viewabilityConfigCallbackPairs = useRef([

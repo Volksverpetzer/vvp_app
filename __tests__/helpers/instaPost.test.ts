@@ -122,3 +122,16 @@ describe("fetchInstaPostFromAnyAccount", () => {
     expect(getInstaPost).toHaveBeenCalledWith("1", undefined);
   });
 });
+
+describe("hasStaleMediaUrls for Reels", () => {
+  it("refreshes a Reel snapshot that has no Bunny video yet", () => {
+    const reel = { ...post(proxy("&post_id=1")), media_type: "VIDEO" };
+    expect(hasStaleMediaUrls(reel)).toBe(true);
+    expect(
+      hasStaleMediaUrls({
+        ...reel,
+        video_url: "https://vvp-video.b-cdn.net/reels/a/1.mp4",
+      }),
+    ).toBe(false);
+  });
+});

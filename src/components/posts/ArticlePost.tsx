@@ -1,40 +1,19 @@
-import { Image } from "expo-image";
 import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import type { DimensionValue, TextStyle } from "react-native";
-import { View } from "react-native";
+import type { DimensionValue } from "react-native";
 
 import ViewCounter from "#/components/counter/ViewCounter";
-import ReadingProgressBar from "#/components/progress/ReadingProgressBar";
-import Typography from "#/components/ui/Typography";
-import UiBadge from "#/components/ui/UiBadge";
-import UiPressable from "#/components/ui/UiPressable";
-import UiSpace from "#/components/ui/UiSpace";
-import UiSpinner from "#/components/ui/UiSpinner";
-import UiText from "#/components/ui/UiText";
-import { radii } from "#/constants/BorderRadius";
-import Colors from "#/constants/Colors";
 import Config from "#/constants/Config";
-import { elevation } from "#/constants/Elevation";
-import {
-  CARD_CONTENT_GAP,
-  DEFAULT_IMAGE_ASPECT_RATIO,
-  POST_PADDING_HORIZONTAL,
-  globalStyles,
-} from "#/constants/GlobalStyles";
+import { globalStyles } from "#/constants/GlobalStyles";
 import { iconSizes } from "#/constants/IconSizes";
-import { spacing } from "#/constants/Spacing";
-import { AppImages } from "#/helpers/AppImages";
 import { onLinkPress } from "#/helpers/Linking";
 import { onShare } from "#/helpers/Sharing";
 import ContentStore from "#/helpers/Stores/ContentStore";
 import PersonalStore from "#/helpers/Stores/PersonalStore";
 import WordPressAPI from "#/helpers/network/WordPressAPI";
-import { useAppColorScheme } from "#/hooks/useAppColorScheme";
-import { useFeedDimensions } from "#/hooks/useFeedDimensions";
 import type { ArticleProperties, ImageCredit } from "#/types";
 
-import ImageCreditBadge from "./ImageCreditBadge";
+import ArticleCard from "./ArticleCard";
 
 // Define the component props type.
 interface ArticlePostScreenProperties {
@@ -62,12 +41,7 @@ const ArticlePost = (properties: ArticlePostScreenProperties) => {
   const [viewCount, setViewCount] = useState<number | null>(null);
 
   // Hooks and derived values.
-  const colorScheme = useAppColorScheme();
-  // Matches --vvp-accent, the progress-bar color used on the crowdfunding site.
-  const progressColor = Colors[colorScheme].accent;
-  const { width } = useFeedDimensions();
   const router = useRouter();
-  const height = useMemo(() => DEFAULT_IMAGE_ASPECT_RATIO * width, [width]);
 
   // Memoize importantCats mapping (optional, here we rely on the static outside mapping).
   const importantCats = useMemo(() => Config.importantCats, []);
@@ -176,134 +150,40 @@ const ArticlePost = (properties: ArticlePostScreenProperties) => {
     onShare(article.link, { location: "longPressPost" });
   }, [article.link]);
 
-  // Memoized style objects.
-  const containerStyle = useMemo(
-    () => ({
-      paddingBottom: excerpt ? spacing.xl : spacing.md,
-      backgroundColor: Colors[colorScheme].background,
-      ...(elevated && {
-        borderRadius: radii.lg,
-        overflow: "hidden" as const,
-        borderWidth: 1,
-        borderColor: Colors[colorScheme].surface,
-      }),
-    }),
-    [colorScheme, elevated, excerpt],
-  );
+  const badgeLabel = article.sourceName || categoryText;
 
-  const elevatedWrapperStyle = useMemo(() => {
-    if (!elevated) return;
-    const isDark = colorScheme === "dark";
-    const shadowRgb = isDark ? "255, 255, 255" : "0, 0, 0";
-    const shadowOpacity = isDark ? 0.12 : elevation.xs.opacity;
-    return {
-      borderRadius: radii.lg,
-      boxShadow: `0px ${elevation.xs.offsetY}px ${elevation.xs.blur}px rgba(${shadowRgb}, ${shadowOpacity})`,
-      elevation: elevation.xs.android,
-    };
-  }, [elevated, colorScheme]);
-  const imageStyle = useMemo(
-    () => ({
-      left: 0,
-      top: 0,
-      width: "100%" as const,
-      height,
-    }),
-    [height],
-  );
-  const categoryTextStyle: TextStyle[] = [
-    globalStyles.pillLabel,
-    globalStyles.whiteText,
-    { textAlign: "right" },
-  ];
-
-  const content = (
-    <UiPressable
-      accessibilityRole="button"
-      style={{ padding: 0, flex: 1 }}
+  return (
+    <ArticleCard
+      title={article.title}
+      meta={authorDateText}
+      excerpt={excerpt}
+      imageUrl={imageUrl}
+      imageCredit={imageCredit}
+      progress={scrollProgress}
+      badge={
+        badgeLabel
+          ? {
+              label: badgeLabel,
+              color:
+                article.sourceName === "Prüfpunkt" ? "pruefpunkt" : "primary",
+            }
+          : undefined
+      }
+      topRight={
+        inView && Config.enableEngagement && viewCount !== 0 ? (
+          <ViewCounter
+            url={article.link}
+            size={iconSizes.xs}
+            onLoad={setViewCount}
+            style={globalStyles.pillLabel}
+          />
+        ) : undefined
+      }
       onPress={handlePress}
       onLongPress={handleLongPress}
-    >
-      <View style={containerStyle}>
-        {/* Relative wrapper so the credit badge anchors to the thumbnail
-            rather than the bottom of the whole card. */}
-        <View style={{ position: "relative" }}>
-          <Image
-            style={imageStyle}
-            source={{ uri: imageUrl }}
-            placeholder={AppImages.loadingAnimation}
-            contentFit="cover"
-          />
-          {!imageUrl && !AppImages.loadingAnimation && (
-            <UiSpinner
-              containerStyle={{
-                position: "absolute",
-                height,
-                top: 0,
-                left: 0,
-              }}
-            />
-          )}
-          <ImageCreditBadge credit={imageCredit} position="bottomRight" />
-        </View>
-        <ReadingProgressBar
-          testID="article-progress-bar"
-          progress={scrollProgress}
-          height={4}
-          color={progressColor}
-        />
-        <UiSpace size={spacing.md} />
-        <View
-          style={{
-            gap: CARD_CONTENT_GAP,
-            paddingHorizontal: POST_PADDING_HORIZONTAL,
-          }}
-        >
-          <Typography type="cardTitle">{article.title}</Typography>
-          <Typography type="meta">{authorDateText}</Typography>
-        </View>
-        <UiSpace size={spacing.md} />
-        {(article.sourceName || categoryText) && (
-          <UiBadge
-            position="topLeft"
-            color={
-              article.sourceName === "Prüfpunkt" ? "pruefpunkt" : "primary"
-            }
-          >
-            <UiText style={categoryTextStyle}>
-              {article.sourceName || categoryText}
-            </UiText>
-          </UiBadge>
-        )}
-        {inView && Config.enableEngagement && viewCount !== 0 && (
-          <UiBadge position="topRight" color="accent">
-            <ViewCounter
-              url={article.link}
-              size={iconSizes.xs}
-              onLoad={setViewCount}
-              style={globalStyles.pillLabel}
-            />
-          </UiBadge>
-        )}
-        {excerpt && (
-          <UiText
-            size="base"
-            style={{
-              paddingHorizontal: POST_PADDING_HORIZONTAL,
-            }}
-          >
-            {excerpt}
-          </UiText>
-        )}
-      </View>
-    </UiPressable>
+      elevated={elevated}
+    />
   );
-
-  if (elevated) {
-    return <View style={elevatedWrapperStyle}>{content}</View>;
-  }
-
-  return content;
 };
 
 export default React.memo(ArticlePost);

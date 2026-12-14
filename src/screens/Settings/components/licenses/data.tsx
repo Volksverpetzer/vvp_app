@@ -1,11 +1,11 @@
 export default {
-  "@algolia/client-search@5.65.1": {
+  "@algolia/client-search@5.67.0": {
     licenses: "MIT",
     repository: "https://github.com/algolia/algoliasearch-client-javascript",
     licenseUrl:
       "https://github.com/algolia/algoliasearch-client-javascript/raw/HEAD/LICENSE",
   },
-  "@atproto/api@0.32.11": {
+  "@atproto/api@0.34.0": {
     licenses: "MIT",
     repository: "https://github.com/bluesky-social/atproto",
     licenseUrl:
@@ -31,7 +31,7 @@ export default {
     repository: "https://github.com/expo/expo",
     licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
   },
-  "@expo/metro-runtime@58.0.18": {
+  "@expo/metro-runtime@58.0.19": {
     licenses: "MIT",
     repository: "https://github.com/expo/expo",
     licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
@@ -41,13 +41,7 @@ export default {
     repository: "https://github.com/expo/expo",
     licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
   },
-  "@likashefqet/react-native-image-zoom@4.3.0": {
-    licenses: "MIT",
-    repository: "https://github.com/likashefqet/react-native-image-zoom",
-    licenseUrl:
-      "https://github.com/likashefqet/react-native-image-zoom/raw/HEAD/LICENSE",
-  },
-  "@native-html/iframe-plugin@3.0.0-alpha.0": {
+  "@native-html/iframe-plugin@3.0.0-alpha.1": {
     licenses: "MIT",
     repository: "https://github.com/native-html/plugins",
     licenseUrl: "https://github.com/native-html/plugins/raw/HEAD/LICENSE",
@@ -81,7 +75,7 @@ export default {
     licenseUrl:
       "https://github.com/stripe/stripe-react-native/raw/HEAD/LICENSE",
   },
-  "@volksverpetzer/design-tokens@1.1.0": {
+  "@volksverpetzer/design-tokens@1.2.0": {
     licenses: "MIT",
     repository: "https://github.com/Volksverpetzer/vvp_design_system",
     licenseUrl:
@@ -97,7 +91,7 @@ export default {
     repository: "https://github.com/fb55/domhandler",
     licenseUrl: "https://github.com/fb55/domhandler/raw/HEAD/LICENSE",
   },
-  "domutils@4.0.2": {
+  "domutils@4.1.2": {
     licenses: "BSD-2-Clause",
     repository: "https://github.com/fb55/domutils",
     licenseUrl: "https://github.com/fb55/domutils/raw/HEAD/LICENSE",
@@ -142,7 +136,7 @@ export default {
     licenseUrl:
       "https://github.com/malaa-tech/expo-custom-assets/raw/HEAD/LICENSE",
   },
-  "expo-dev-client@58.0.22": {
+  "expo-dev-client@58.0.23": {
     licenses: "MIT",
     repository: "https://github.com/expo/expo",
     licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
@@ -157,7 +151,7 @@ export default {
     repository: "https://github.com/expo/expo",
     licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
   },
-  "expo-file-system@58.0.16": {
+  "expo-file-system@58.0.18": {
     licenses: "MIT",
     repository: "https://github.com/expo/expo",
     licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
@@ -202,7 +196,7 @@ export default {
     repository: "https://github.com/expo/expo",
     licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
   },
-  "expo-router@58.0.34": {
+  "expo-router@58.1.0": {
     licenses: "MIT",
     repository: "https://github.com/expo/expo",
   },
@@ -216,7 +210,7 @@ export default {
     repository: "https://github.com/expo/expo",
     licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
   },
-  "expo-status-bar@58.0.5": {
+  "expo-status-bar@58.0.6": {
     licenses: "MIT",
     repository: "https://github.com/expo/expo",
     licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
@@ -230,12 +224,17 @@ export default {
     licenses: "MIT",
     repository: "https://github.com/expo/expo",
   },
+  "expo-video@58.0.14": {
+    licenses: "MIT",
+    repository: "https://github.com/expo/expo",
+    licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
+  },
   "expo-web-browser@58.1.0": {
     licenses: "MIT",
     repository: "https://github.com/expo/expo",
     licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
   },
-  "expo@58.1.1": {
+  "expo@58.1.3": {
     licenses: "MIT",
     repository: "https://github.com/expo/expo",
     licenseUrl: "https://github.com/expo/expo/raw/HEAD/LICENSE",
@@ -291,7 +290,7 @@ export default {
     licenseUrl:
       "https://github.com/appandflow/react-native-safe-area-context/raw/HEAD/LICENSE",
   },
-  "react-native-screens@4.30.1": {
+  "react-native-screens@4.31.0": {
     licenses: "MIT",
     repository: "https://github.com/software-mansion/react-native-screens",
     licenseUrl:
@@ -332,7 +331,13 @@ export default {
     licenseUrl:
       "https://github.com/software-mansion/react-native-reanimated/raw/HEAD/LICENSE",
   },
-  "react-native@0.88.1": {
+  "react-native-zoom-toolkit@5.1.1": {
+    licenses: "MIT",
+    repository: "https://github.com/Glazzes/react-native-zoom-toolkit",
+    licenseUrl:
+      "https://github.com/Glazzes/react-native-zoom-toolkit/raw/HEAD/LICENSE",
+  },
+  "react-native@0.88.2": {
     licenses: "MIT",
     repository: "https://github.com/react/react-native",
     licenseUrl: "https://github.com/react/react-native/raw/HEAD/LICENSE",

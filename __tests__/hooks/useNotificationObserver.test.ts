@@ -12,7 +12,7 @@ import { router } from "expo-router";
 
 import { registerEvent } from "#/helpers/network/Analytics";
 import {
-  resetReportedNotificationOpens,
+  resetHandledNotifications,
   useNotificationObserver,
 } from "#/hooks/useNotificationObserver";
 
@@ -54,7 +54,7 @@ jest.mock("expo-router", () => ({
 describe("useNotificationObserver", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    resetReportedNotificationOpens();
+    resetHandledNotifications();
   });
 
   describe("non-FOSS mode", () => {
@@ -148,6 +148,31 @@ describe("useNotificationObserver", () => {
       listener(makeResponse("launch", { url }));
 
       expect(registerEvent).toHaveBeenCalledTimes(1);
+    });
+
+    it("opens the launching notification only once", async () => {
+      const url = "https://www.volksverpetzer.de/analyse/slug/";
+      await openNotification(url);
+      const listener = (
+        Notifications.addNotificationResponseReceivedListener as jest.Mock
+      ).mock.calls.at(-1)[0] as (response: unknown) => void;
+      // The same tap delivered again through the listener.
+      listener(makeResponse("launch", { url }));
+      jest.advanceTimersByTime(2000);
+
+      expect(router.push).toHaveBeenCalledTimes(1);
+    });
+
+    it("cancels a pending redirect on unmount", async () => {
+      const { unmount } = await renderHook(() => useNotificationObserver());
+      const listener = (
+        Notifications.addNotificationResponseReceivedListener as jest.Mock
+      ).mock.calls.at(-1)[0] as (response: unknown) => void;
+      listener(makeResponse("a", { url: "https://www.volksverpetzer.de/a/" }));
+      await unmount();
+      jest.advanceTimersByTime(2000);
+
+      expect(router.push).not.toHaveBeenCalled();
     });
 
     it("clears the handled response so a JS reload doesn't replay it", async () => {

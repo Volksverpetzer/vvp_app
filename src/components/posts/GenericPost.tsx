@@ -26,7 +26,7 @@ const favPayloadFor = (
   return undefined;
 };
 
-interface ComponentProperty<T> {
+interface ComponentProperty<T extends object> {
   component: FC<{ inView: boolean } & T>;
   data: T;
   style?: StyleProp<ViewStyle>;
@@ -39,7 +39,7 @@ interface ComponentProperty<T> {
 /**
  * Renders Round Edged around any Post Component.
  */
-const GenericPost = (properties: ComponentProperty<object>) => {
+const GenericPost = <T extends object>(properties: ComponentProperty<T>) => {
   const {
     component: Component,
     contentFavIdentifier,
@@ -80,4 +80,6 @@ const GenericPost = (properties: ComponentProperty<object>) => {
   );
 };
 
-export default React.memo(GenericPost);
+// React.memo drops the type parameter; the cast keeps `data` checked
+// against the component's props.
+export default React.memo(GenericPost) as typeof GenericPost;

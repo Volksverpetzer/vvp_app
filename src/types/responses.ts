@@ -27,4 +27,8 @@ export interface AISearchResponse {
   url: HttpsUrl;
   text: string;
   title?: string;
+  /** Publish date (ISO 8601), if the backend knows it. */
+  date?: string;
+  /** Lead image URL, if the backend has one. */
+  image?: HttpsUrl;
 }

@@ -75,6 +75,8 @@ export interface InstaPostProperties {
   };
   media_url: string;
   thumbnail_url?: string;
+  /** Reels only: the video on our Bunny video zone (vvp_app_server). */
+  video_url?: HttpsUrl;
   caption: string;
   displayText?: DisplayText;
   disableLink?: boolean;

@@ -1,5 +1,3 @@
-import { useRouter } from "expo-router";
-import { decode } from "html-entities";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import type {
@@ -10,17 +8,16 @@ import type {
 
 import { SearchIcon } from "#/components/Icons";
 import BackToTopButton from "#/components/buttons/BackToTopButton";
+import GenericPost from "#/components/posts/GenericPost";
 import UiButton from "#/components/ui/UiButton";
 import UiEmptyState from "#/components/ui/UiEmptyState";
 import UiErrorCard from "#/components/ui/UiErrorCard";
 import UiSpinner from "#/components/ui/UiSpinner";
-import UiText from "#/components/ui/UiText";
 import { globalStyles } from "#/constants/GlobalStyles";
 import { spacing } from "#/constants/Spacing";
-import { onLinkPress } from "#/helpers/Linking";
 import WordPressAPI from "#/helpers/network/WordPressAPI";
 import { useBackToTop } from "#/hooks/useBackToTop";
-import SearchResultItem from "#/screens/Search/components/SearchResultItem";
+import { WordPressFetcher } from "#/screens/Home/fetchers/WordPressFetcher";
 import type { LoadArticlePostProperties } from "#/types";
 
 interface WpSearchProperties {
@@ -32,42 +29,6 @@ interface WpSearchProperties {
   ) => void; /** Receives the list's scroll offset so the search header can collapse. */
   scrollOffsetY?: Animated.Value;
 }
-
-const EXCERPT_LINES = 5;
-// Same budget VVP's Algolia results use; keeps the text within EXCERPT_LINES
-// on typical phone widths so the trailing "..." isn't clipped by the clamp.
-const EXCERPT_MAX_CHARS = 200;
-
-const stripHtml = (html: string) =>
-  decode(html.replaceAll(/<[^>]*>/g, " "))
-    .replaceAll(/\s+/g, " ")
-    .trim();
-
-// WordPress' own excerpt is always present; Yoast's description is only a
-// fallback for posts whose excerpt is empty. Always ends in "..." (WordPress
-// excerpts are already truncated), replacing WordPress' own "[…]" marker.
-const getExcerptHtml = (item: LoadArticlePostProperties) => {
-  const plain = stripHtml(
-    item.excerpt?.rendered || item.yoast_head_json?.description || "",
-  ).replace(/\s*(\[…\]|\[&hellip;\]|…|\.{3})$/, "");
-  if (!plain) return "<p></p>";
-  const truncated = plain.length > EXCERPT_MAX_CHARS;
-  const cut = truncated
-    ? plain.slice(0, EXCERPT_MAX_CHARS).replace(/\s+\S*$/, "")
-    : plain;
-  return `<p>${escapeHtml(cut)}...</p>`;
-};
-
-const escapeHtml = (text: string) =>
-  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-
-// `date` is the site's local time without an offset, so parsing it as device-local
-// time keeps the calendar date the site shows (`date_gmt` has no "Z" either and
-// would shift by the UTC offset near midnight).
-const formatDate = (iso: string) => {
-  const date = new Date(iso);
-  return `${date.getDate()}.${date.getMonth() + 1}.${date.getFullYear()}`;
-};
 
 /**
  * Article search against the WordPress REST API of the app's own site
@@ -83,7 +44,6 @@ const WpSearchResults = ({
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
-  const router = useRouter();
   const listReference = useRef<FlatList>(null);
   const backToTop = useBackToTop();
 
@@ -134,21 +94,23 @@ const WpSearchResults = ({
     // searchNonce and retryCount re-run an unchanged query after a failure
   }, [searchString, onResultsLength, searchNonce, retryCount]);
 
+  // The feed's own article card: image, reading progress, view counter,
+  // share and favorite.
   const renderItem = useCallback(
-    ({ item }: { item: LoadArticlePostProperties }) => (
-      <SearchResultItem
-        title={decode(item.title?.rendered ?? "")}
-        text={getExcerptHtml(item)}
-        maxLines={EXCERPT_LINES}
-        subtitle={
-          <UiText style={{ textAlign: "right" }}>
-            {formatDate(item.date)}
-          </UiText>
-        }
-        onPress={() => onLinkPress(item.link, router)}
-      />
-    ),
-    [router],
+    ({ item, index }: { item: LoadArticlePostProperties; index: number }) => {
+      const post = WordPressFetcher.mapArticleToPost(item, index);
+      return (
+        <GenericPost
+          component={post.component}
+          data={post.data}
+          shareable={post.shareable}
+          contentFavIdentifier={post.contentFavIdentifier}
+          contentType={post.contentType}
+          inView
+        />
+      );
+    },
+    [],
   );
 
   if (isLoading) {

@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
 import Loader from "#/components/loader/Loader";
-import InstaPostCard from "#/components/posts/insta/InstaPostCard";
+import { instaCardFor } from "#/components/posts/insta/instaCard";
 import ContentStore from "#/helpers/Stores/ContentStore";
 import { fetchInstaPostFromAnyAccount } from "#/helpers/utils/instaPost";
 import type { InstaPostProperties } from "#/types";
@@ -32,7 +32,10 @@ const LoadInstaPost = (properties: LoadProperties) => {
   );
 
   const renderPost = useCallback(
-    (post: InstaPostProperties) => <InstaPostCard inView={inView} {...post} />,
+    (post: InstaPostProperties) => {
+      const Card = instaCardFor(post);
+      return <Card inView={inView} {...post} />;
+    },
     [inView],
   );
 

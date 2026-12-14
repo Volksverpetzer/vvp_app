@@ -242,7 +242,8 @@ const ArticleScreen = (properties: ArticleScreenProperties) => {
     );
     if (secondaryFeed?.sourceName) {
       registerEvent(Config.wpUrl, "Pruefpunkt View", {
-        source: secondaryFeed.sourceName,
+        // Not `source`: that base prop says which project sent the event.
+        feed_name: secondaryFeed.sourceName,
         url: article_link,
       });
     }
