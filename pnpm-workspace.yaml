@@ -13,4 +13,4 @@ allowBuilds:
 nodeLinker: hoisted # see https://pnpm.io/settings#nodelinker
 packages:
   - .
-minimumReleaseAgeExclude:
+minimumReleaseAgeExclude: []
