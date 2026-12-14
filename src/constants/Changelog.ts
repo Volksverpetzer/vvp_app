@@ -2,13 +2,13 @@
 import { isMimikama } from "#/helpers/utils/variant";
 
 const volksverpetzerNotes =
-  "- Neu: Instagram-Reels direkt im Feed – die Videos kommen von unseren eigenen Servern, nicht von Instagram\n- Mit „Erweitertes Reporting“ scrollen Artikel wieder flüssig\n- Manche Podcastfolgen lassen sich wieder öffnen\n- Ein Tipp auf eine Benachrichtigung öffnet den Artikel nur noch einmal\n- Apple Pay zeigt eine Meldung, wenn eine Spende nicht klappt\n- Der Backup-Import scheitert nicht mehr an einzelnen älteren Quellen\n- Technische Aktualisierungen und kleine Fehlerbehebungen";
+  "- Neu: Instagram-Reels direkt im Feed – die Videos kommen von unseren eigenen Servern, nicht von Instagram\n- KI-Suche zeigt Bild und Datum und sortiert auf Wunsch nach den neuesten Artikeln\n- Technische Aktualisierungen und kleine Fehlerbehebungen";
 const mimikamaNotes =
-  "- Manche Podcastfolgen lassen sich wieder öffnen\n- Ein Tipp auf eine Benachrichtigung öffnet den Artikel nur noch einmal\n- Der Backup-Import scheitert nicht mehr an einzelnen älteren Quellen\n- Technische Aktualisierungen und kleine Fehlerbehebungen";
+  "- Technische Aktualisierungen und kleine Fehlerbehebungen";
 
 const Changelog = {
   version: "2.6.0",
-  versionCode: 2612091,
+  versionCode: 2612141,
   notes: isMimikama ? mimikamaNotes : volksverpetzerNotes,
   showDialog: true,
 };
