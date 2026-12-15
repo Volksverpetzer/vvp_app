@@ -21,6 +21,7 @@ import { Achievements } from "#/helpers/Achievements";
 import { onLinkPress } from "#/helpers/Linking";
 import { onShare } from "#/helpers/Sharing";
 import Statistics from "#/helpers/Statistics";
+import StoreRating from "#/helpers/StoreRating";
 import PersonalStore from "#/helpers/Stores/PersonalStore";
 import { registerEvent } from "#/helpers/network/Analytics";
 import { registerViews } from "#/helpers/network/Engagement";
@@ -218,6 +219,9 @@ const ArticleScreen = (properties: ArticleScreenProperties) => {
     return () => {
       mounted.current = false;
       clearTimeout(anchorAlignTimeout.current);
+      // Leaving an article read to the end is a good moment to ask for a
+      // store rating; StoreRating decides whether the reader qualifies.
+      if (fullRead.current) void StoreRating.maybeRequest();
     };
   }, []);
 
