@@ -68,6 +68,9 @@ export type AnalyticsEvent =
   | "Announcement Shown"
   | "Announcement Action"
   | "Announcement Dismissed"
+  // The native store review sheet was requested (StoreRating). The store
+  // decides whether it actually shows, so this counts requests, not ratings.
+  | "Rating Requested"
   // Playback of an article's audio version started (AudioPlayer in the
   // article header). Same name as the web article player in
   // vvp_wp_audio_converter, which plays the same MP3s. Podcast plays go

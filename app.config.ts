@@ -186,7 +186,11 @@ const config = ({ config }: ConfigContext): ExpoConfig => {
     ...(buildFossOnly && {
       autolinking: {
         android: {
-          exclude: ["expo-notifications", "@stripe/stripe-react-native"],
+          exclude: [
+            "expo-notifications",
+            "@stripe/stripe-react-native",
+            "expo-store-review",
+          ],
         },
       },
     }),
