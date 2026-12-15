@@ -216,6 +216,9 @@ const ArticleScreen = (properties: ArticleScreenProperties) => {
 
   useEffect(() => {
     mounted.current = true;
+    // A rating request from the article left just before must not open
+    // over this one
+    StoreRating.cancelPending();
     return () => {
       mounted.current = false;
       clearTimeout(anchorAlignTimeout.current);

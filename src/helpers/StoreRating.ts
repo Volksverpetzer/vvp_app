@@ -32,8 +32,12 @@ export const REQUEST_DELAY_MS = 1000;
 const LAST_REQUEST_KEY = "storeReviewLastRequested";
 
 let cachedStoreReview: typeof ExpoStoreReview | null | undefined;
-// One check at a time, so leaving two articles quickly can't ask twice
-let pending = false;
+/**
+ * The check in progress, if any. One check at a time, so leaving two articles
+ * quickly can't ask twice; cancelPending clears it, which makes the running
+ * check give up at its next step.
+ */
+let currentRun: object | null = null;
 
 const getStoreReview = (): typeof ExpoStoreReview | null => {
   // F-Droid builds exclude the module: Play In-App Review is proprietary
@@ -68,14 +72,17 @@ const StoreRating = {
    */
   async maybeRequest(): Promise<void> {
     const StoreReview = getStoreReview();
-    if (!StoreReview || pending) return;
-    pending = true;
+    if (!StoreReview || currentRun) return;
+    const run = {};
+    currentRun = run;
     try {
       const now = Date.now();
       if (!(await isEligible(now))) return;
       if (!(await StoreReview.hasAction())) return;
 
       await new Promise((resolve) => setTimeout(resolve, REQUEST_DELAY_MS));
+      // The reader opened another article meanwhile: don't cover it
+      if (currentRun !== run) return;
       // Stored before asking, so a failed request isn't retried right away
       await BaseStore.setItem(LAST_REQUEST_KEY, String(now));
       await StoreReview.requestReview();
@@ -83,15 +90,23 @@ const StoreRating = {
     } catch (error) {
       console.error("Store rating request failed:", error);
     } finally {
-      pending = false;
+      if (currentRun === run) currentRun = null;
     }
+  },
+
+  /**
+   * Cancels a request that is still waiting, so the sheet never opens over
+   * the next article. Call it when an article opens.
+   */
+  cancelPending(): void {
+    currentRun = null;
   },
 };
 
 /** Test-only: forget the cached module and any pending check. */
 export const resetStoreRatingForTests = (): void => {
   cachedStoreReview = undefined;
-  pending = false;
+  currentRun = null;
 };
 
 export default StoreRating;

@@ -130,6 +130,20 @@ describe("StoreRating.maybeRequest", () => {
     expect(mockedStoreReview.requestReview).toHaveBeenCalledTimes(1);
   });
 
+  it("cancels a waiting request when another article opens", async () => {
+    const promise = StoreRating.maybeRequest();
+    await jest.advanceTimersByTimeAsync(REQUEST_DELAY_MS / 2);
+    StoreRating.cancelPending();
+    await jest.advanceTimersByTimeAsync(REQUEST_DELAY_MS);
+    await promise;
+    expect(mockedStoreReview.requestReview).not.toHaveBeenCalled();
+    expect(mockedStorage.setItem).not.toHaveBeenCalled();
+
+    // The next article left can still ask
+    await run();
+    expect(mockedStoreReview.requestReview).toHaveBeenCalledTimes(1);
+  });
+
   it("swallows errors from the store", async () => {
     const consoleError = jest
       .spyOn(console, "error")
