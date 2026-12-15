@@ -32,12 +32,15 @@ export const REQUEST_DELAY_MS = 1000;
 const LAST_REQUEST_KEY = "storeReviewLastRequested";
 
 let cachedStoreReview: typeof ExpoStoreReview | null | undefined;
+// One check at a time, so leaving two articles quickly can't ask twice
+let pending = false;
 /**
- * The check in progress, if any. One check at a time, so leaving two articles
- * quickly can't ask twice; cancelPending clears it, which makes the running
- * check give up at its next step.
+ * How many article screens are focused right now (0 or 1 in practice).
+ * Article screens report focus and blur, so a request that comes due while
+ * an article is in front — a new one, or one resumed from the back stack —
+ * is dropped instead of covering it.
  */
-let currentRun: object | null = null;
+let focusedArticles = 0;
 
 const getStoreReview = (): typeof ExpoStoreReview | null => {
   // F-Droid builds exclude the module: Play In-App Review is proprietary
@@ -72,41 +75,45 @@ const StoreRating = {
    */
   async maybeRequest(): Promise<void> {
     const StoreReview = getStoreReview();
-    if (!StoreReview || currentRun) return;
-    const run = {};
-    currentRun = run;
+    if (!StoreReview || pending) return;
+    pending = true;
     try {
       const now = Date.now();
       if (!(await isEligible(now))) return;
       if (!(await StoreReview.hasAction())) return;
 
       await new Promise((resolve) => setTimeout(resolve, REQUEST_DELAY_MS));
-      // The reader opened another article meanwhile: don't cover it
-      if (currentRun !== run) return;
-      // Stored before asking, so a failed request isn't retried right away
-      await BaseStore.setItem(LAST_REQUEST_KEY, String(now));
+      // An article is in front by now: don't cover it, and keep the cooldown
+      // unused so a later article can still ask
+      if (focusedArticles > 0) return;
+      // Nothing is awaited between the check and the request, so the reader
+      // can't open an article in between. The cooldown is stored even if the
+      // request fails, so a failing store isn't asked again right away.
+      const stored = BaseStore.setItem(LAST_REQUEST_KEY, String(now));
       await StoreReview.requestReview();
+      await stored;
       void registerEvent(Config.wpUrl, "Rating Requested");
     } catch (error) {
       console.error("Store rating request failed:", error);
     } finally {
-      if (currentRun === run) currentRun = null;
+      pending = false;
     }
   },
 
   /**
-   * Cancels a request that is still waiting, so the sheet never opens over
-   * the next article. Call it when an article opens.
+   * Reports that an article screen gained (true) or lost (false) focus. Call
+   * it from the article screen's focus effect.
    */
-  cancelPending(): void {
-    currentRun = null;
+  setArticleFocused(focused: boolean): void {
+    focusedArticles = Math.max(0, focusedArticles + (focused ? 1 : -1));
   },
 };
 
-/** Test-only: forget the cached module and any pending check. */
+/** Test-only: forget the cached module, any pending check and focus. */
 export const resetStoreRatingForTests = (): void => {
   cachedStoreReview = undefined;
-  currentRun = null;
+  pending = false;
+  focusedArticles = 0;
 };
 
 export default StoreRating;

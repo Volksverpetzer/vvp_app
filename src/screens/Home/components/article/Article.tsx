@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import type { RefObject } from "react";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import type {
@@ -216,9 +216,6 @@ const ArticleScreen = (properties: ArticleScreenProperties) => {
 
   useEffect(() => {
     mounted.current = true;
-    // A rating request from the article left just before must not open
-    // over this one
-    StoreRating.cancelPending();
     return () => {
       mounted.current = false;
       clearTimeout(anchorAlignTimeout.current);
@@ -227,6 +224,16 @@ const ArticleScreen = (properties: ArticleScreenProperties) => {
       if (fullRead.current) void StoreRating.maybeRequest();
     };
   }, []);
+
+  // A rating request from an article left just before must not open over
+  // this one — also when this article is resumed from the back stack, where
+  // it doesn't mount again.
+  useFocusEffect(
+    useCallback(() => {
+      StoreRating.setArticleFocused(true);
+      return () => StoreRating.setArticleFocused(false);
+    }, []),
+  );
 
   useEffect(() => {
     // A deep link to the already-open article updates the params on the

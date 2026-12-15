@@ -130,18 +130,51 @@ describe("StoreRating.maybeRequest", () => {
     expect(mockedStoreReview.requestReview).toHaveBeenCalledTimes(1);
   });
 
-  it("cancels a waiting request when another article opens", async () => {
+  it("drops a request when another article opens during the delay", async () => {
     const promise = StoreRating.maybeRequest();
     await jest.advanceTimersByTimeAsync(REQUEST_DELAY_MS / 2);
-    StoreRating.cancelPending();
+    StoreRating.setArticleFocused(true);
     await jest.advanceTimersByTimeAsync(REQUEST_DELAY_MS);
     await promise;
     expect(mockedStoreReview.requestReview).not.toHaveBeenCalled();
+    // The cooldown stays unused, so the next article left can still ask
     expect(mockedStorage.setItem).not.toHaveBeenCalled();
 
-    // The next article left can still ask
+    StoreRating.setArticleFocused(false);
     await run();
     expect(mockedStoreReview.requestReview).toHaveBeenCalledTimes(1);
+  });
+
+  it("drops a request when going back to an article on the back stack", async () => {
+    // Article A is open and pushes article B, which is read to the end
+    StoreRating.setArticleFocused(true); // A
+    StoreRating.setArticleFocused(false); // A loses focus to B
+    StoreRating.setArticleFocused(true); // B
+    // Back to A: B blurs and unmounts, A is focused again without remounting
+    StoreRating.setArticleFocused(false);
+    StoreRating.setArticleFocused(true);
+    await run();
+    expect(mockedStoreReview.requestReview).not.toHaveBeenCalled();
+
+    // Back from A to the feed
+    StoreRating.setArticleFocused(false);
+    await run();
+    expect(mockedStoreReview.requestReview).toHaveBeenCalledTimes(1);
+  });
+
+  it("requests without waiting for the cooldown to be stored", async () => {
+    let finishWrite: () => void = () => undefined;
+    mockedStorage.setItem.mockReturnValue(
+      new Promise<void>((resolve) => {
+        finishWrite = resolve;
+      }),
+    );
+    const promise = StoreRating.maybeRequest();
+    await jest.advanceTimersByTimeAsync(REQUEST_DELAY_MS);
+    expect(mockedStoreReview.requestReview).toHaveBeenCalledTimes(1);
+    finishWrite();
+    await promise;
+    expect(registerEvent).toHaveBeenCalledTimes(1);
   });
 
   it("swallows errors from the store", async () => {
