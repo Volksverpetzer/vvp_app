@@ -61,44 +61,47 @@ const Slide = ({
   descriptionStyle,
 }: SlideProps) => {
   const corporate = useCorporateColor();
+  // Logo and heading scroll with the rest: at large system font sizes the
+  // heading alone can fill the screen, and the step's controls below it
+  // must stay reachable
   return (
     <View style={{ flex: 1 }}>
-      {isVolksverpetzer && (
-        <View
-          style={{
-            height: 100,
-            marginTop: height / 20,
-            alignItems: "center",
-            width,
-          }}
-        >
-          <Logo color={corporate} />
-        </View>
-      )}
-      {title && (
-        <UiText
-          size="xxl"
-          style={{
-            textAlign: "center",
-            width,
-            marginTop: isVolksverpetzer ? 0 : height / 20,
-            ...headingStyle,
-            paddingVertical: spacing.md,
-            color: corporate,
-          }}
-        >
-          {title}
-        </UiText>
-      )}
       <ScrollView
         style={{ flex: 1, width }}
         contentContainerStyle={{
           flexGrow: 1,
           alignItems: "center",
-          paddingBottom: 100,
+          paddingBottom: spacing.xl,
         }}
         showsVerticalScrollIndicator={false}
       >
+        {isVolksverpetzer && (
+          <View
+            style={{
+              height: 100,
+              marginTop: height / 20,
+              alignItems: "center",
+              width,
+            }}
+          >
+            <Logo color={corporate} />
+          </View>
+        )}
+        {title && (
+          <UiText
+            size="xxl"
+            style={{
+              textAlign: "center",
+              width,
+              marginTop: isVolksverpetzer ? 0 : height / 20,
+              ...headingStyle,
+              paddingVertical: spacing.md,
+              color: corporate,
+            }}
+          >
+            {title}
+          </UiText>
+        )}
         <View style={globalStyles.centered}>
           {icon && (
             <Image
@@ -151,6 +154,9 @@ const FlatBoard = (properties: FlatBoardProperties) => {
   const targetStepRef = useRef(0);
   const { height, width } = useWindowDimensions();
   const [containerHeight, setContainerHeight] = useState(height);
+  // The carousel needs an explicit height: the space left above the stepper,
+  // which grows with the system font size
+  const [slidesHeight, setSlidesHeight] = useState(height);
   const {
     data,
     onFinish,
@@ -200,17 +206,25 @@ const FlatBoard = (properties: FlatBoardProperties) => {
     setContainerHeight(e.nativeEvent.layout.height);
   };
 
+  const onSlidesLayout = (e: LayoutChangeEvent) => {
+    setSlidesHeight(e.nativeEvent.layout.height);
+  };
+
   // On web the first render happens before the window is measured, and the
   // carousel throws on width 0; the dimensions update triggers a re-render
   if (!width) return null;
 
   return (
     <View style={{ flex: 1 }} onLayout={onLayout} testID="flatboard-container">
-      {Platform.OS === "web" ? (
-        // The reanimated carousel doesn't paint its items reliably on web;
-        // the stepper drives navigation via the step state anyway, so web
-        // only loses the swipe gesture
-        <View style={{ flex: 1 }}>
+      <View
+        style={{ flex: 1 }}
+        onLayout={onSlidesLayout}
+        testID="flatboard-slides"
+      >
+        {Platform.OS === "web" ? (
+          // The reanimated carousel doesn't paint its items reliably on web;
+          // the stepper drives navigation via the step state anyway, so web
+          // only loses the swipe gesture
           <MemoSlide
             {...data[step]}
             width={width}
@@ -218,25 +232,25 @@ const FlatBoard = (properties: FlatBoardProperties) => {
             headingStyle={headingStyle}
             descriptionStyle={descriptionStyle}
           />
-        </View>
-      ) : (
-        <Carousel
-          ref={carouselRef}
-          style={{ width, height: containerHeight }}
-          data={data}
-          loop={false}
-          onSnapToItem={onSnapToItem}
-          renderItem={({ item }) => (
-            <MemoSlide
-              {...item}
-              width={width}
-              height={containerHeight}
-              headingStyle={headingStyle}
-              descriptionStyle={descriptionStyle}
-            />
-          )}
-        />
-      )}
+        ) : (
+          <Carousel
+            ref={carouselRef}
+            style={{ width, height: slidesHeight }}
+            data={data}
+            loop={false}
+            onSnapToItem={onSnapToItem}
+            renderItem={({ item }) => (
+              <MemoSlide
+                {...item}
+                width={width}
+                height={containerHeight}
+                headingStyle={headingStyle}
+                descriptionStyle={descriptionStyle}
+              />
+            )}
+          />
+        )}
+      </View>
       <Stepper
         step={step}
         data={data}

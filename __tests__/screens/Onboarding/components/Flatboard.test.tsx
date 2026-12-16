@@ -214,11 +214,14 @@ describe("FlatBoard", () => {
     expect(onStepChange).toHaveBeenCalledWith(defaultProps.data[2], 2);
   });
 
-  it("adopts the measured container height once the outer view lays out", async () => {
+  it("sizes the carousel to the space left above the stepper", async () => {
     const { getByTestId } = await render(<FlatBoard {...defaultProps} />);
 
     await act(async () => {
       fireEvent(getByTestId("flatboard-container"), "layout", {
+        nativeEvent: { layout: { height: 800, width: 400, x: 0, y: 0 } },
+      });
+      fireEvent(getByTestId("flatboard-slides"), "layout", {
         nativeEvent: { layout: { height: 700, width: 400, x: 0, y: 0 } },
       });
       await Promise.resolve();
