@@ -295,7 +295,7 @@ const Onboarding = () => {
               paddingVertical: spacing.huge,
             }}
           >
-            Datenschutz&shy;erklärung
+            Daten&shy;schutz&shy;erklärung
           </UiText>
         </UiPressable>
       ),
