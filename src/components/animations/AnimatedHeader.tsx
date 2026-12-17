@@ -45,6 +45,7 @@ const gradientContainerStyle: ViewStyle = {
 };
 
 const TITLE_EXPANDED_HEIGHT = 66;
+const TITLE_MAX_FONT_SCALE = 1.2;
 
 /**
  * AnimatedHeader renders a collapsible header bar that shrinks and fades
@@ -166,6 +167,12 @@ const AnimatedHeader = (properties: AnimatedHeaderProperties) => {
               }
             >
               <Animated.Text
+                // The header has a fixed height and the content below is
+                // padded by it, so the 45pt title can't grow with the system
+                // font size: it grows a little, then shrinks to the width
+                maxFontSizeMultiplier={TITLE_MAX_FONT_SCALE}
+                numberOfLines={1}
+                adjustsFontSizeToFit
                 style={[
                   titleTextStyle,
                   children ? { opacity: titleOpacity } : null,
