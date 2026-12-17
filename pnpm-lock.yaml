@@ -463,6 +463,9 @@ importers:
       expo-atlas:
         specifier: 0.5.0
         version: 0.5.0(expo@59.0.3)(supports-color@8.1.1)
+      expo-build-properties:
+        specifier: 59.0.2
+        version: 59.0.2(expo@59.0.3)
       husky:
         specifier: 9.1.7
         version: 9.1.7
@@ -3789,6 +3792,11 @@ packages:
       expo: '*'
       react: '*'
       react-native: '*'
+
+  expo-build-properties@59.0.2:
+    resolution: {integrity: sha512-GK8L5pefetCY0fB+RN2C+uX6Skc2jLAvkf3hWEZoF/yd8g7V2YhgLCFLN9foJDHh5d5k3UJH+yCxS3ntVnGY/A==}
+    peerDependencies:
+      expo: '*'
 
   expo-clipboard@59.0.0:
     resolution: {integrity: sha512-iOPVWsdl1bMnnvPL+WE3UknqNW0PV/LaNmTMwQPiu1SVERyx4n7c0oBUjm7BLohihq9kzNs0fs/fZQXZ6WAg4A==}
@@ -10933,6 +10941,13 @@ snapshots:
       expo: 59.0.3(100789b75c399aa8d493fe2cee248325)
       react: 19.3.0
       react-native: 0.89.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1)
+
+  expo-build-properties@59.0.2(expo@59.0.3):
+    dependencies:
+      '@expo/schema-utils': 59.0.0
+      expo: 59.0.3(100789b75c399aa8d493fe2cee248325)
+      resolve-from: 5.0.0
+      semver: 7.8.6
 
   expo-clipboard@59.0.0(expo@59.0.3)(react-native@0.89.1(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0):
     dependencies:

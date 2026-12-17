@@ -124,6 +124,18 @@ const config = ({ config }: ConfigContext): ExpoConfig => {
       // Dev builds only: skip the dev menu's first-launch intro, which blocks
       // the app on every fresh simulator/device install.
       ["expo-dev-client", { skipOnboarding: true }],
+      [
+        "expo-build-properties",
+        {
+          ios: {
+            // SDK 59 beta: with precompiled Expo modules, `pod install` fails
+            // with "Unable to find a specification named `expo-dev-menu/Main`".
+            // Build them from source until that is fixed upstream, then drop
+            // this (precompiled modules make iOS builds much faster).
+            usePrecompiledModules: false,
+          },
+        },
+      ],
       "expo-font",
       "expo-image",
       "expo-mail-composer",

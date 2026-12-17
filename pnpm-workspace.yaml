@@ -14,34 +14,33 @@ nodeLinker: hoisted # see https://pnpm.io/settings#nodelinker
 packages:
   - .
 minimumReleaseAgeExclude:
-  [
-    "@expo/config-plugins@59.0.2",
-    "@expo/config-types@59.0.2",
-    "@expo/log-box@59.0.3",
-    "@expo/metro-runtime@59.0.3",
-    expo-asset@59.0.1,
-    expo-audio@59.0.2,
-    expo-dev-client@59.0.2,
-    expo-dev-launcher@59.0.2,
-    expo-dev-menu-interface@59.0.1,
-    expo-dev-menu@59.0.1,
-    expo-file-system@59.0.2,
-    expo-font@59.0.1,
-    expo-image@59.0.2,
-    expo-router@59.0.3,
-    expo-sharing@59.0.2,
-    expo-splash-screen@59.0.2,
-    expo-video@59.0.1,
-    "@expo/cli@59.0.3",
-    "@expo/config@59.0.2",
-    "@expo/inline-modules@0.3.2",
-    "@expo/local-build-cache-provider@59.0.2",
-    "@expo/metro-config@59.0.3",
-    "@expo/prebuild-config@59.0.2",
-    "@expo/router-server@59.0.3",
-    babel-preset-expo@59.0.3,
-    expo-modules-autolinking@59.0.3,
-    expo-modules-core@59.0.3,
-    expo-modules-jsi@59.0.3,
-    expo@59.0.3,
-  ]
+  - "@expo/config-plugins@59.0.2"
+  - "@expo/config-types@59.0.2"
+  - "@expo/log-box@59.0.3"
+  - "@expo/metro-runtime@59.0.3"
+  - expo-asset@59.0.1
+  - expo-audio@59.0.2
+  - expo-dev-client@59.0.2
+  - expo-dev-launcher@59.0.2
+  - expo-dev-menu-interface@59.0.1
+  - expo-dev-menu@59.0.1
+  - expo-file-system@59.0.2
+  - expo-font@59.0.1
+  - expo-image@59.0.2
+  - expo-router@59.0.3
+  - expo-sharing@59.0.2
+  - expo-splash-screen@59.0.2
+  - expo-video@59.0.1
+  - "@expo/cli@59.0.3"
+  - "@expo/config@59.0.2"
+  - "@expo/inline-modules@0.3.2"
+  - "@expo/local-build-cache-provider@59.0.2"
+  - "@expo/metro-config@59.0.3"
+  - "@expo/prebuild-config@59.0.2"
+  - "@expo/router-server@59.0.3"
+  - babel-preset-expo@59.0.3
+  - expo-modules-autolinking@59.0.3
+  - expo-modules-core@59.0.3
+  - expo-modules-jsi@59.0.3
+  - expo@59.0.3
+  - expo-build-properties@59.0.2
