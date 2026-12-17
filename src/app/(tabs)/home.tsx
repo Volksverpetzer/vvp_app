@@ -26,6 +26,8 @@ import Fetcher from "#/screens/Home/fetchers/FeedFetcher";
 
 import mimikamaLogo from "#assets/images/mimikama/logo_header.png";
 
+const SEARCH_MAX_FONT_SCALE = 1.5;
+
 /**
  * HomeScreen is the main feed view. It fetches multiple social feeds
  * and displays content with an animated header and search shortcut.
@@ -110,10 +112,18 @@ const HomeScreen = () => {
             { height: 50, backgroundColor: corporate },
           ]}
         >
+          {/* The field sits in the fixed-height header, so its label grows
+              only so far with the system font size instead of being cut */}
           <UiText
+            maxFontSizeMultiplier={SEARCH_MAX_FONT_SCALE}
+            numberOfLines={1}
             style={[
               globalStyles.whiteText,
-              { fontFamily: fontFamily.regular, fontSize: INPUT_FONT_SIZE },
+              {
+                flexShrink: 1,
+                fontFamily: fontFamily.regular,
+                fontSize: INPUT_FONT_SIZE,
+              },
             ]}
           >
             Suche ...

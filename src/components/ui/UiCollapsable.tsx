@@ -71,7 +71,9 @@ const UiCollapsable = ({
       >
         <View style={styles.title}>
           {icon}
-          <Typography type="heading">{title}</Typography>
+          <Typography type="heading" style={styles.titleText}>
+            {title}
+          </Typography>
         </View>
         <ChevronIcon
           direction={open ? "up" : "down"}
@@ -89,13 +91,20 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: spacing.md,
     paddingTop: spacing.xl,
     paddingBottom: spacing.lg,
   },
+  // The title takes the row's free space and wraps there, so at large
+  // system font sizes it can't push the chevron off the screen
   title: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
+  },
+  titleText: {
+    flexShrink: 1,
   },
   content: {
     paddingTop: spacing.xs,

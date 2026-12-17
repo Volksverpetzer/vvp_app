@@ -15,6 +15,7 @@ import { onLinkPress } from "#/helpers/Linking";
 import { registerAnnouncementEvent } from "#/helpers/network/Analytics";
 import { parseInlineMarkdown } from "#/helpers/utils/inlineMarkdown";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
+import { useLargeFontScale } from "#/hooks/useLargeFontScale";
 import type { AnnouncementEntry, HttpsUrl } from "#/types";
 
 // Designer spec: the mascot sits centered behind the card, with roughly its
@@ -42,6 +43,7 @@ const AnnouncementCard = ({
 }: AnnouncementCardProperties) => {
   const router = useRouter();
   const colorScheme = useAppColorScheme();
+  const largeFontScale = useLargeFontScale();
   const linkColor = Colors[colorScheme].linkText;
 
   useEffect(() => {
@@ -145,17 +147,25 @@ const AnnouncementCard = ({
             }
           })}
         </UiText>
-        <View style={{ flexDirection: "row", gap: spacing.md }}>
+        {/* Side by side the two labels get half the card each, which at
+            large system font sizes breaks them letter by letter */}
+        <View
+          testID="announcement-actions"
+          style={{
+            flexDirection: largeFontScale ? "column" : "row",
+            gap: spacing.md,
+          }}
+        >
           <UiButton
             label="Alles klar!"
             variant="tonal"
             onPress={handleDismiss}
-            style={{ flex: 1 }}
+            style={largeFontScale ? undefined : { flex: 1 }}
           />
           <UiButton
             label={announcement.actionLabel}
             onPress={handleAction}
-            style={{ flex: 1 }}
+            style={largeFontScale ? undefined : { flex: 1 }}
           />
         </View>
       </UiCard>

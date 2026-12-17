@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { ColorValue, GestureResponderEvent } from "react-native";
-import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import UiPressable from "#/components/ui/UiPressable";
 import UiText from "#/components/ui/UiText";
@@ -8,6 +8,7 @@ import { radii } from "#/constants/BorderRadius";
 import { globalStyles } from "#/constants/GlobalStyles";
 import { spacing } from "#/constants/Spacing";
 import { useCorporateColor } from "#/hooks/useAppColorScheme";
+import { useLargeFontScale } from "#/hooks/useLargeFontScale";
 
 import type { OnBoardingData } from "./Flatboard";
 
@@ -33,10 +34,9 @@ const StandardStepper = (properties: StandardStepperProperties) => {
     buttonTitle,
   } = properties;
   const corporate = useCorporateColor();
-  const { fontScale } = useWindowDimensions();
   // At large system font sizes "Zurück", the dots and "Weiter" no longer fit
   // in one row: the dots move to their own row and the finish button may wrap
-  const stacked = fontScale > STACKED_FONT_SCALE;
+  const stacked = useLargeFontScale();
   return useMemo(() => {
     const backButton =
       step === 0 ? (
@@ -118,9 +118,6 @@ const StandardStepper = (properties: StandardStepperProperties) => {
     step,
   ]);
 };
-
-/** iOS "XXXL", the largest non-accessibility size, is about 1.35 */
-const STACKED_FONT_SCALE = 1.3;
 
 const stepperStyles = StyleSheet.create({
   nextButton: {
