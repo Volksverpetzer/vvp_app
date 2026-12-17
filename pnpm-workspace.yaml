@@ -1,5 +1,5 @@
 overrides:
-  "expo-atlas>expo-server": 58.1.2 # expo-atlas 0.5.0 still asks for ^57; keep it on the SDK 58 copy (same adapter/http API), bump together with expo
+  "expo-atlas>expo-server": 59.0.1 # expo-atlas 0.5.0 still asks for ^57; keep it on the current SDK copy (same adapter/http API), bump together with expo
   "zod@^4": 4.6.7 # GHSA memory exhaustion < 4.6.6; dev-only via eslint-plugin-react-hooks, drop once it ships a fixed zod
   react-test-renderer: 19.3.0 # must match react version; @testing-library/react-native enforces exact match at runtime
   "minimatch@>=7.0.0 <11.0.10": ^11.0.10 # GHSA-g3hv-75wg-m249 (globparts DoS), GHSA-3924-r96c-gp9w (11.0.6-11.0.9); dev/build tooling only (glob, @expo/fingerprint, prettier sort-imports)
@@ -15,16 +15,34 @@ packages:
   - .
 minimumReleaseAgeExclude:
   [
-    "@expo/cli@58.1.26",
-    "@expo/metro-config@58.0.28",
-    "@expo/router-server@58.0.28",
-    babel-preset-expo@58.0.31,
-    expo-modules-core@58.2.3,
-    expo-server@58.1.2,
-    expo@58.1.4,
-    expo-blur@58.0.7,
-    expo-notifications@58.1.12,
-    expo-router@58.1.1,
-    expo-updates@58.0.24,
-    jest-expo@58.0.17,
+    "@expo/config-plugins@59.0.2",
+    "@expo/config-types@59.0.2",
+    "@expo/log-box@59.0.3",
+    "@expo/metro-runtime@59.0.3",
+    expo-asset@59.0.1,
+    expo-audio@59.0.2,
+    expo-dev-client@59.0.2,
+    expo-dev-launcher@59.0.2,
+    expo-dev-menu-interface@59.0.1,
+    expo-dev-menu@59.0.1,
+    expo-file-system@59.0.2,
+    expo-font@59.0.1,
+    expo-image@59.0.2,
+    expo-router@59.0.3,
+    expo-sharing@59.0.2,
+    expo-splash-screen@59.0.2,
+    expo-video@59.0.1,
+    expo-build-properties@59.0.2,
+    "@expo/cli@59.0.3",
+    "@expo/config@59.0.2",
+    "@expo/inline-modules@0.3.2",
+    "@expo/local-build-cache-provider@59.0.2",
+    "@expo/metro-config@59.0.3",
+    "@expo/prebuild-config@59.0.2",
+    "@expo/router-server@59.0.3",
+    babel-preset-expo@59.0.3,
+    expo-modules-autolinking@59.0.3,
+    expo-modules-core@59.0.3,
+    expo-modules-jsi@59.0.3,
+    expo@59.0.3,
   ]
