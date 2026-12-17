@@ -96,6 +96,15 @@ describe("FlatBoard", () => {
     expect(capturedCarouselProps.data).toEqual(defaultProps.data);
   });
 
+  it("limits the carousel pan to horizontal swipes so slides can scroll", async () => {
+    await render(<FlatBoard {...defaultProps} />);
+
+    const gesture = { activeOffsetX: jest.fn() };
+    capturedCarouselProps.onConfigurePanGesture(gesture);
+
+    expect(gesture.activeOffsetX).toHaveBeenCalledWith([-10, 10]);
+  });
+
   it("falls back to a plain view without the carousel on web", async () => {
     Object.defineProperty(Platform, "OS", { value: "web", configurable: true });
     const { queryByTestId, getByText } = await render(
@@ -214,11 +223,14 @@ describe("FlatBoard", () => {
     expect(onStepChange).toHaveBeenCalledWith(defaultProps.data[2], 2);
   });
 
-  it("adopts the measured container height once the outer view lays out", async () => {
+  it("sizes the carousel to the space left above the stepper", async () => {
     const { getByTestId } = await render(<FlatBoard {...defaultProps} />);
 
     await act(async () => {
       fireEvent(getByTestId("flatboard-container"), "layout", {
+        nativeEvent: { layout: { height: 800, width: 400, x: 0, y: 0 } },
+      });
+      fireEvent(getByTestId("flatboard-slides"), "layout", {
         nativeEvent: { layout: { height: 700, width: 400, x: 0, y: 0 } },
       });
       await Promise.resolve();

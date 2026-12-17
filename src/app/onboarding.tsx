@@ -193,6 +193,11 @@ const Onboarding = () => {
     }
   };
 
+  // Titles carry soft hyphens (­) at syllable breaks: at the largest
+  // system font sizes a long German word doesn't fit on one line, and iOS
+  // would otherwise split it at an arbitrary letter. They stay invisible
+  // when the word fits.
+  // cspell:ignore richti
   const data = [
     {
       id: 1,
@@ -201,7 +206,7 @@ const Onboarding = () => {
       ...(isVolksverpetzer
         ? { icon: colorScheme === "dark" ? WelcomeVVPDark : WelcomeVVP }
         : {
-            title: "Willkommen",
+            title: "Will\u00ADkommen",
             description: `Willkommen bei der ${appName}-App!`,
           }),
     },
@@ -234,7 +239,7 @@ const Onboarding = () => {
       ? [
           {
             id: NOTIFICATION_STEP_ID,
-            title: "Push-Benachrichtigungen",
+            title: "Push-Benach\u00ADrichti\u00ADgungen",
             description: `Benachrichtigungen halten dich auf dem Laufenden, können dich aber auch ablenken. Wähle die aus, die dich wirklich interessieren.`,
             Component: () => (
               <View>
@@ -272,7 +277,7 @@ const Onboarding = () => {
       : []),
     {
       id: 8,
-      title: "Prio: Datenschutz",
+      title: "Prio: Daten\u00ADschutz",
       description: `Unser Versprechen: Wir geben uns alle Mühe, den Datenkraken so wenig zu überliefern wie möglich. Du brauchst keine Accounts, wir tracken dich nicht persönlich. Mit der Nutzung stimmst du unserer Datenschutzerklärung zu.`,
       TopComponent: () => <SafetyIcon color={corporate} size={iconSizes.xl} />,
       Component: () => (
@@ -282,15 +287,20 @@ const Onboarding = () => {
             openBrowserAsync(Constants.expoConfig.extra.dataProtectionUrl);
           }}
         >
+          {/* Narrow side padding and the soft hyphen keep the single long
+              word from being clipped or split mid-syllable at large system
+              font sizes */}
           <UiText
             size="xl"
+            android_hyphenationFrequency="normal"
             style={{
               color: corporate,
               textAlign: "center",
-              padding: spacing.huge,
+              paddingHorizontal: spacing.lg,
+              paddingVertical: spacing.huge,
             }}
           >
-            Datenschutzerklärung
+            Daten&shy;schutz&shy;erklärung
           </UiText>
         </UiPressable>
       ),
