@@ -86,11 +86,6 @@ const config = ({ config }: ConfigContext): ExpoConfig => {
                 merchantIdentifier:
                   variableConfig.extraConfig.donations.merchantIdentifier,
                 enableGooglePay: false,
-                // Resolve the Stripe iOS SDK through CocoaPods: its Swift
-                // Package Manager path needs dynamic frameworks, but Expo's
-                // precompiled modules force React-Core dependents (Stripe
-                // included) to static linkage
-                disableSPM: true,
               },
             ] as [string, any],
             [
@@ -133,6 +128,9 @@ const config = ({ config }: ConfigContext): ExpoConfig => {
             // Build them from source until that is fixed upstream, then drop
             // this (precompiled modules make iOS builds much faster).
             usePrecompiledModules: false,
+            // Stripe 0.84+ resolves its iOS SDK through Swift Package Manager
+            // only, which needs dynamic frameworks
+            useFrameworks: "dynamic",
           },
         },
       ],
