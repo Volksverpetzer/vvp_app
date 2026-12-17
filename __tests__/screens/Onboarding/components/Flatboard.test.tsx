@@ -96,6 +96,15 @@ describe("FlatBoard", () => {
     expect(capturedCarouselProps.data).toEqual(defaultProps.data);
   });
 
+  it("limits the carousel pan to horizontal swipes so slides can scroll", async () => {
+    await render(<FlatBoard {...defaultProps} />);
+
+    const gesture = { activeOffsetX: jest.fn() };
+    capturedCarouselProps.onConfigurePanGesture(gesture);
+
+    expect(gesture.activeOffsetX).toHaveBeenCalledWith([-10, 10]);
+  });
+
   it("falls back to a plain view without the carousel on web", async () => {
     Object.defineProperty(Platform, "OS", { value: "web", configurable: true });
     const { queryByTestId, getByText } = await render(
