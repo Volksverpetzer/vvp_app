@@ -197,7 +197,7 @@ describe("Onboarding", () => {
     it("shows the welcome text without an image for Mimikama", async () => {
       await render(<Onboarding />);
 
-      expect(welcomeStep().title).toBe("Willkommen");
+      expect(welcomeStep().title).toBe("Will\u00ADkommen");
       expect(welcomeStep().description).toContain("Willkommen bei der");
       expect(welcomeStep().icon).toBeUndefined();
     });
