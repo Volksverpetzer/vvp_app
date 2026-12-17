@@ -17,6 +17,18 @@ interface UiTabIconLabelProps {
   animatedLabelOpacity?: Animated.AnimatedInterpolation<number>;
 }
 
+/**
+ * The tabs share a narrow, fixed-width switcher in a fixed-height header, so
+ * their labels grow only this much with the system font size. A wrapper that
+ * animates the label's height has to allow for it (see personal.tsx).
+ */
+export const TAB_LABEL_MAX_FONT_SCALE = 1.3;
+
+const labelTextProps = {
+  maxFontSizeMultiplier: TAB_LABEL_MAX_FONT_SCALE,
+  numberOfLines: 1,
+} as const;
+
 const labelBaseStyle: TextStyle = {
   ...StyleSheet.flatten(globalStyles.pillLabel),
   alignSelf: "center",
@@ -62,6 +74,7 @@ const UiTabIconLabel = ({
           style={{ height: animatedLabelHeight, overflow: "hidden" }}
         >
           <Animated.Text
+            {...labelTextProps}
             style={[
               labelBaseStyle,
               { color: contentColor, opacity: animatedLabelOpacity },
@@ -71,7 +84,10 @@ const UiTabIconLabel = ({
           </Animated.Text>
         </Animated.View>
       ) : (
-        <Animated.Text style={[labelBaseStyle, { color: contentColor }]}>
+        <Animated.Text
+          {...labelTextProps}
+          style={[labelBaseStyle, { color: contentColor }]}
+        >
           {label}
         </Animated.Text>
       )}

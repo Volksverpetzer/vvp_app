@@ -6,12 +6,15 @@ import {
   type NativeSyntheticEvent,
   StyleSheet,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 
 import { LinkIcon, StarIcon } from "#/components/Icons";
 import AnimatedHeader from "#/components/animations/AnimatedHeader";
-import UiTabIconLabel from "#/components/ui/UiTabIconLabel";
+import UiTabIconLabel, {
+  TAB_LABEL_MAX_FONT_SCALE,
+} from "#/components/ui/UiTabIconLabel";
 import UiTabView from "#/components/ui/UiTabView";
 import TabScreenView from "#/components/views/TabScreenView";
 import Colors from "#/constants/Colors";
@@ -50,19 +53,22 @@ const PersonalTab = () => {
     [scrollOffsetY],
   );
 
+  const { fontScale } = useWindowDimensions();
   const labelHeight = useMemo(
     () =>
       scrollOffsetY.interpolate({
         inputRange: [0, (HEADER_HEIGHT - HEADER_MIN_HEIGHT) * 0.5],
         // The expanded height must match the label's line height, or the
-        // overflow-hidden wrapper clips the text
+        // overflow-hidden wrapper clips the text. The line height grows with
+        // the system font size, as far as the label is allowed to grow.
         outputRange: [
-          StyleSheet.flatten(globalStyles.pillLabel).lineHeight ?? 19,
+          (StyleSheet.flatten(globalStyles.pillLabel).lineHeight ?? 19) *
+            Math.min(fontScale, TAB_LABEL_MAX_FONT_SCALE),
           0,
         ],
         extrapolate: "clamp",
       }),
-    [scrollOffsetY],
+    [scrollOffsetY, fontScale],
   );
 
   return (

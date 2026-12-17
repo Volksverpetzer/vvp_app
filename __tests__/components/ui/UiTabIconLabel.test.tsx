@@ -2,7 +2,9 @@ import { describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render } from "@testing-library/react-native";
 import { Animated, StyleSheet } from "react-native";
 
-import UiTabIconLabel from "#/components/ui/UiTabIconLabel";
+import UiTabIconLabel, {
+  TAB_LABEL_MAX_FONT_SCALE,
+} from "#/components/ui/UiTabIconLabel";
 
 // useAppColorScheme → "light", expo-constants colors mocked globally in jest-setup.ts
 // light scheme from jest-setup: onPrimary="#3893C0", textMuted="#aaa", surfaceInput="#BADDE8", primary="#1b7194"
@@ -20,6 +22,36 @@ describe("UiTabIconLabel", () => {
       />,
     );
     expect(getByText("Favoriten")).toBeTruthy();
+  });
+
+  it("caps the label's growth with the system font size and keeps it on one line", async () => {
+    const animatedHeight = new Animated.Value(19);
+    const { getByText } = await render(
+      <>
+        <UiTabIconLabel
+          icon={makeIcon()}
+          label="Favoriten"
+          isActive={false}
+          onPress={jest.fn()}
+        />
+        <UiTabIconLabel
+          icon={makeIcon()}
+          label="Quellen"
+          isActive={false}
+          onPress={jest.fn()}
+          animatedLabelHeight={animatedHeight.interpolate({
+            inputRange: [0, 1],
+            outputRange: [0, 1],
+          })}
+        />
+      </>,
+    );
+    for (const label of ["Favoriten", "Quellen"]) {
+      expect(getByText(label).props).toMatchObject({
+        maxFontSizeMultiplier: TAB_LABEL_MAX_FONT_SCALE,
+        numberOfLines: 1,
+      });
+    }
   });
 
   it("calls onPress when the tab is pressed", async () => {
