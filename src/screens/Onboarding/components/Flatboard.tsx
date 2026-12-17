@@ -90,6 +90,9 @@ const Slide = ({
         {title && (
           <UiText
             size="xxl"
+            // Long German compounds ("Push-Benachrichtigungen") otherwise
+            // break mid-word without a hyphen at large font sizes on Android
+            android_hyphenationFrequency="normal"
             style={{
               textAlign: "center",
               width,
@@ -239,6 +242,12 @@ const FlatBoard = (properties: FlatBoardProperties) => {
             data={data}
             loop={false}
             onSnapToItem={onSnapToItem}
+            // Only claim horizontal swipes: on Android the pan otherwise
+            // swallows vertical drags, and a slide that overflows at large
+            // system font sizes can't be scrolled to its controls
+            onConfigurePanGesture={(gesture) => {
+              gesture.activeOffsetX([-10, 10]);
+            }}
             renderItem={({ item }) => (
               <MemoSlide
                 {...item}

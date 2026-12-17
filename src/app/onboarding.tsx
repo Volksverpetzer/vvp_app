@@ -282,15 +282,20 @@ const Onboarding = () => {
             openBrowserAsync(Constants.expoConfig.extra.dataProtectionUrl);
           }}
         >
+          {/* Narrow side padding and the soft hyphen keep the single long
+              word from being clipped or split mid-syllable at large system
+              font sizes */}
           <UiText
             size="xl"
+            android_hyphenationFrequency="normal"
             style={{
               color: corporate,
               textAlign: "center",
-              padding: spacing.huge,
+              paddingHorizontal: spacing.lg,
+              paddingVertical: spacing.huge,
             }}
           >
-            Datenschutzerklärung
+            Datenschutz&shy;erklärung
           </UiText>
         </UiPressable>
       ),
