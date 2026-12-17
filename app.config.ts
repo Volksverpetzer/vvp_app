@@ -116,6 +116,9 @@ const config = ({ config }: ConfigContext): ExpoConfig => {
             variableConfig.extraConfig.splashBackgroundColor ??
             variableConfig.extraConfig.themeColor,
           imageWidth: variableConfig.extraConfig.splashImageWidth,
+          // Android 12+: use the system splash exit animation instead of
+          // expo-splash-screen's custom fade (SDK 59)
+          android: { exitAnimation: "system" },
         },
       ],
       // Dev builds only: skip the dev menu's first-launch intro, which blocks
