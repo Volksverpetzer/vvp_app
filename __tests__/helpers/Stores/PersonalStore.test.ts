@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 
 import BaseStore from "#/helpers/Storage";
 import PersonalStore from "#/helpers/Stores/PersonalStore";
+import type { AnnouncementEntry } from "#/types";
 
 // Mock the BaseStore
 jest.mock("#/helpers/Storage", () => ({
@@ -434,7 +435,7 @@ describe("PersonalStore", () => {
 
   describe("setCachedAnnouncements", () => {
     it("stores the list as JSON", async () => {
-      const list = [
+      const list: AnnouncementEntry[] = [
         { id: "a", message: "m", actionLabel: "l", route: "/settings" },
       ];
 
