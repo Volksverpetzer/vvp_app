@@ -123,11 +123,6 @@ const config = ({ config }: ConfigContext): ExpoConfig => {
         "expo-build-properties",
         {
           ios: {
-            // SDK 59 beta: with precompiled Expo modules, `pod install` fails
-            // with "Unable to find a specification named `expo-dev-menu/Main`".
-            // Build them from source until that is fixed upstream, then drop
-            // this (precompiled modules make iOS builds much faster).
-            usePrecompiledModules: false,
             // Stripe 0.84+ resolves its iOS SDK through Swift Package Manager
             // only, which needs dynamic frameworks
             useFrameworks: "dynamic",
