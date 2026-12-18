@@ -134,12 +134,49 @@ describe("WpSearchResults", () => {
       "betrug",
       1,
       expect.any(AbortSignal),
+      "relevance",
     );
     expect(onResultsLength).toHaveBeenCalledWith(2);
     // The feed's article card, entities decoded, saveable by slug
     expect([getAllByTestId("result")[0].props.children].flat().join("")).toBe(
       "Titel & Mehr|mein-artikel|article",
     );
+  });
+
+  it("loads the newest matches from WordPress on 'Neueste'", async () => {
+    searchPosts.mockResolvedValue([post()]);
+    const { getByText, getAllByTestId } = await renderSearch("betrug");
+    await flushDebounce();
+    await waitFor(() => expect(getAllByTestId("result")).toHaveLength(1));
+
+    await fireEvent.press(getByText("Neueste"));
+    // The switch stays visible while the other order loads
+    expect(getByText("Neueste")).toBeTruthy();
+    await flushDebounce();
+    await waitFor(() => expect(getAllByTestId("result")).toHaveLength(1));
+    expect(searchPosts).toHaveBeenLastCalledWith(
+      "betrug",
+      1,
+      expect.any(AbortSignal),
+      "newest",
+    );
+  });
+
+  it("goes back to 'Relevanz' when a search is sent again", async () => {
+    searchPosts.mockResolvedValue([post()]);
+    const { getByText, getAllByTestId, rerender } = await render(
+      <WpSearchResults searchString="betrug" searchNonce={1} />,
+    );
+    await flushDebounce();
+    await waitFor(() => expect(getAllByTestId("result")).toHaveLength(1));
+    await fireEvent.press(getByText("Neueste"));
+    await flushDebounce();
+    await waitFor(() => expect(searchPosts).toHaveBeenCalledTimes(2));
+
+    await rerender(<WpSearchResults searchString="betrug" searchNonce={2} />);
+    await flushDebounce();
+    await waitFor(() => expect(searchPosts).toHaveBeenCalledTimes(3));
+    expect(searchPosts.mock.calls[2][3]).toBe("relevance");
   });
 
   it("shows the empty state when nothing matches", async () => {

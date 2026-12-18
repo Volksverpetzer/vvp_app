@@ -22,7 +22,9 @@ import { useBackToTop } from "#/hooks/useBackToTop";
 import FetcherUtilities from "#/screens/Home/fetchers/FetcherUtilities";
 import AlgoliaSearchResultPost from "#/screens/Search/components/AlgoliaSearchResultPost";
 import type { AlgoliaHit } from "#/screens/Search/components/AlgoliaSearchResultPost";
+import SearchOrderToggle from "#/screens/Search/components/SearchOrderToggle";
 import { FAV_TYPE_ARTICLE } from "#/types";
+import type { SearchOrder } from "#/types";
 
 // The WordPress slug is the permalink's last path segment.
 const slugFromPermalink = (permalink?: string) =>
@@ -60,6 +62,7 @@ const AlgoliaSearchResults = ({
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  const [order, setOrder] = useState<SearchOrder>("relevance");
   const listReference = useRef<FlatList>(null);
   const backToTop = useBackToTop();
 
@@ -70,6 +73,11 @@ const AlgoliaSearchResults = ({
     },
     [backToTop, scrollOffsetY],
   );
+
+  // A new search starts in relevance order again.
+  useEffect(() => {
+    setOrder("relevance");
+  }, [searchString, searchNonce]);
 
   useEffect(() => {
     if (!searchString || searchString.length < 2) {
@@ -86,7 +94,9 @@ const AlgoliaSearchResults = ({
     const timer = setTimeout(async () => {
       try {
         const { hits } = await getAlgoliaClient().searchSingleIndex({
-          indexName: Config.algolia.indexName,
+          indexName:
+            (order === "newest" && Config.algolia.newestIndexName) ||
+            Config.algolia.indexName,
           searchParams: {
             query: searchString,
             hitsPerPage: maxResults,
@@ -115,7 +125,14 @@ const AlgoliaSearchResults = ({
       clearTimeout(timer);
     };
     // searchNonce and retryCount re-run an unchanged query after a failure
-  }, [searchString, maxResults, onResultsLength, searchNonce, retryCount]);
+  }, [
+    searchString,
+    maxResults,
+    onResultsLength,
+    searchNonce,
+    retryCount,
+    order,
+  ]);
 
   // Same card as an article in the home feed, share and favorite included.
   const renderItem = useCallback(
@@ -135,8 +152,19 @@ const AlgoliaSearchResults = ({
     [],
   );
 
+  // "Neueste" needs a replica of the index sorted by date. Shown while loading
+  // too, so the switch stays in place when the other order loads.
+  const orderToggle = Config.algolia.newestIndexName ? (
+    <SearchOrderToggle value={order} onChange={setOrder} />
+  ) : null;
+
   if (isLoading) {
-    return <UiSpinner text="Artikel werden gesucht …" />;
+    return (
+      <View style={globalStyles.container}>
+        {orderToggle}
+        <UiSpinner text="Artikel werden gesucht …" />
+      </View>
+    );
   }
 
   if (hasError) {
@@ -172,6 +200,7 @@ const AlgoliaSearchResults = ({
         }}
         keyExtractor={(item) => item.objectID}
         renderItem={renderItem}
+        ListHeaderComponent={orderToggle}
         initialNumToRender={5}
         maxToRenderPerBatch={10}
         windowSize={5}

@@ -18,6 +18,7 @@ const extraConfig: ExtraConfigType = {
     appId: "W8YO8C6SIN",
     searchKey: "f8211e7620b2d30da0d73f451fe36634",
     indexName: "wp_searchable_posts",
+    newestIndexName: "wp_searchable_posts_post_date_desc",
   },
   wpUrl: "https://volksverpetzer.de",
   aboutUrl: "https://volksverpetzer.de/ueber-uns/",
