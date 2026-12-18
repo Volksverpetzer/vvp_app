@@ -157,4 +157,98 @@ describe("CampaignProvider", () => {
     });
     expect(result.current.campaign).toBeUndefined();
   });
+
+  it("publishes a campaign only once its progress has settled", async () => {
+    let resolveSummary!: (value: {
+      goal: number;
+      totalRaised: number;
+      live: boolean;
+    }) => void;
+    mockFetchCampaign.mockResolvedValue(campaign);
+    mockFetchSummary.mockReturnValue(
+      new Promise((resolve) => (resolveSummary = resolve)),
+    );
+    const { result } = await renderHook(() => useCampaign(), { wrapper });
+    await waitFor(() => expect(mockFetchSummary).toHaveBeenCalled());
+    // Not shown without its bar, which would make the banner grow later.
+    expect(result.current.campaign).toBeUndefined();
+
+    await act(() => {
+      resolveSummary({ goal: 35000, totalRaised: 24208, live: true });
+    });
+    expect(result.current.campaign).toEqual(campaign);
+    expect(result.current.summary).toEqual({
+      goal: 35000,
+      totalRaised: 24208,
+      live: true,
+    });
+  });
+
+  it("keeps the last progress when a refresh of the same campaign fails", async () => {
+    jest.spyOn(console, "warn").mockImplementation(() => {});
+    mockFetchCampaign.mockResolvedValue(campaign);
+    mockFetchSummary.mockResolvedValueOnce({
+      goal: 35000,
+      totalRaised: 24208,
+      live: true,
+    });
+    const { result } = await renderHook(() => useCampaign(), { wrapper });
+    await waitFor(() => expect(result.current.summary).toBeDefined());
+    mockFetchSummary.mockRejectedValueOnce(new Error("offline"));
+    await act(() => {
+      result.current.refresh();
+    });
+    await waitFor(() => expect(mockFetchSummary).toHaveBeenCalledTimes(2));
+    expect(result.current.summary?.totalRaised).toBe(24208);
+  });
+
+  it("ends the campaign at endsAt while the app stays open", async () => {
+    jest.useFakeTimers({ now: new Date("2026-12-31T23:59:00+01:00") });
+    mockFetchCampaign.mockResolvedValue({
+      ...campaign,
+      summaryUrl: undefined,
+      endsAt: "2026-12-31T23:59:59+01:00",
+    });
+    const { result } = await renderHook(() => useCampaign(), { wrapper });
+    await waitFor(() => expect(result.current.campaign).toBeDefined());
+    await act(() => {
+      jest.advanceTimersByTime(60_000);
+    });
+    expect(result.current.campaign).toBeUndefined();
+  });
+
+  it("starts the campaign at startsAt while the app stays open", async () => {
+    jest.useFakeTimers({ now: new Date("2026-12-24T09:59:00+01:00") });
+    mockFetchCampaign.mockResolvedValue({
+      ...campaign,
+      summaryUrl: undefined,
+      startsAt: "2026-12-24T10:00:00+01:00",
+    });
+    const { result } = await renderHook(() => useCampaign(), { wrapper });
+    await waitFor(() => expect(mockFetchCampaign).toHaveBeenCalled());
+    await act(async () => {});
+    expect(result.current.campaign).toBeUndefined();
+    await act(() => {
+      jest.advanceTimersByTime(61_000);
+    });
+    expect(result.current.campaign).toBeDefined();
+  });
+
+  it("re-checks the time window on refresh even when nothing changed", async () => {
+    jest.useFakeTimers({ now: new Date("2026-12-31T23:00:00+01:00") });
+    const ending = {
+      ...campaign,
+      summaryUrl: undefined,
+      endsAt: "2026-12-31T23:59:59+01:00",
+    };
+    mockFetchCampaign.mockResolvedValue(ending);
+    const { result } = await renderHook(() => useCampaign(), { wrapper });
+    await waitFor(() => expect(result.current.campaign).toBeDefined());
+    // Clock jumps without timers firing (e.g. device asleep).
+    jest.setSystemTime(new Date("2027-01-01T08:00:00+01:00"));
+    await act(() => {
+      result.current.refresh();
+    });
+    await waitFor(() => expect(result.current.campaign).toBeUndefined());
+  });
 });
