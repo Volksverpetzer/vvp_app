@@ -1,0 +1,2 @@
+- Große Systemschrift: Einführung, Startseite und Einstellungen bleiben gut lesbar und bedienbar
+- Technische Aktualisierungen und kleine Fehlerbehebungen
