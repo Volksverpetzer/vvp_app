@@ -1,5 +1,6 @@
 import * as Application from "expo-application";
 import Constants from "expo-constants";
+import type { Href } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 
@@ -8,7 +9,10 @@ import {
   fetchAnnouncements,
   parseAnnouncements,
 } from "#/helpers/network/AnnouncementsAPI";
-import { isAnnouncementActive } from "#/helpers/utils/announcements";
+import {
+  isAnnouncementActive,
+  isSameRoute,
+} from "#/helpers/utils/announcements";
 import { isAbortError } from "#/helpers/utils/networking";
 import type { AnnouncementEntry } from "#/types";
 
@@ -27,6 +31,11 @@ interface UseAnnouncementsOptions {
    * shown card is always allowed.
    */
   canInsert?: boolean;
+  /**
+   * Skip cards that link here, e.g. the running donation campaign's page,
+   * which the campaign banner already shows. The next card takes its place.
+   */
+  hiddenRoute?: Href;
 }
 
 /**
@@ -43,7 +52,7 @@ interface UseAnnouncementsOptions {
  */
 export const useAnnouncements = (
   enabled: boolean,
-  { canInsert = true }: UseAnnouncementsOptions = {},
+  { canInsert = true, hiddenRoute }: UseAnnouncementsOptions = {},
 ) => {
   const [announcements, setAnnouncements] = useState<AnnouncementEntry[]>([]);
   const [dismissed, setDismissed] = useState<string[]>([]);
@@ -116,6 +125,7 @@ export const useAnnouncements = (
       ? announcements.find(
           (announcement) =>
             !dismissed.includes(announcement.id) &&
+            !isSameRoute(announcement.route, hiddenRoute) &&
             isAnnouncementActive(announcement, new Date(), appVersion),
         )
       : undefined;

@@ -118,11 +118,14 @@ const Feed = (properties: FeedProperties) => {
     atTopRef.current = value;
     setAtTop(value);
   }, []);
+  const { campaign, refresh: refreshCampaign } = useCampaign();
   const {
     activeAnnouncement,
     dismissAnnouncement,
     refresh: refreshAnnouncements,
   } = useAnnouncements(!!properties.showAnnouncements, {
+    // A card for the running campaign would repeat the banner above it.
+    hiddenRoute: campaign?.route,
     // A card inserted above the posts pushes them down, so it may only appear
     // while nobody is reading further down: before the posts are on screen
     // (spinner), during pull-to-refresh, or while the list is at the top,
@@ -132,7 +135,6 @@ const Feed = (properties: FeedProperties) => {
   // The campaign banner sits above the announcement card and follows the
   // same rule: it may appear only where it can't push posts someone is
   // reading; once shown it stays until the campaign ends.
-  const { campaign, refresh: refreshCampaign } = useCampaign();
   const campaignShownRef = useRef(false);
   const showCampaign =
     !!properties.showAnnouncements &&

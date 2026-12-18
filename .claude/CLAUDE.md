@@ -159,6 +159,7 @@ The same file can carry one optional top-level `campaign` (app 2.6.1+, older bui
 - `amountPrefix` goes in front of the amounts ("Monatlich: 24.208 € von 35.000 €"). Set it when the goal counts monthly pledges, as for xmas2026.
 - `summaryUrl` points at the crowdfunding summary (`{ goal, totalRaised, live }`). Without it, or if it can't be loaded, the banner shows without a progress bar. Once it reports `live: false`, the campaign disappears.
 - To end a campaign early, remove `campaign` from the file (and purge the cache). A malformed `campaign` also switches it off, so check the banner after every upload.
+- While a campaign is shown, app versions with the banner hide announcement cards whose `route` is the campaign's `route` (a trailing slash doesn't matter), so the banner and a card for the same page don't stack. Older versions still show such a card, so it can stay in the file for them.
 - The campaign is not cached: offline, no banner is shown.
 - Taps are recorded in Plausible as "Campaign Tap" with `campaign_id` and `placement` (`feed` or `support`).
 

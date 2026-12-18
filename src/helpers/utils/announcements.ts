@@ -1,3 +1,5 @@
+import type { Href } from "expo-router";
+
 import type { AnnouncementEntry } from "#/types";
 
 const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -91,4 +93,22 @@ export const isAnnouncementActive = (
     return false;
   }
   return true;
+};
+
+/**
+ * Whether two announcement/campaign routes lead to the same place: equal
+ * strings (a trailing slash ignored) or equal `{ pathname, params }` objects.
+ */
+export const isSameRoute = (
+  a: Href | undefined,
+  b: Href | undefined,
+): boolean => {
+  if (a === undefined || b === undefined) return false;
+  if (typeof a === "string" && typeof b === "string") {
+    const trim = (route: string) =>
+      route.length > 1 ? route.replace(/\/$/, "") : route;
+    return trim(a) === trim(b);
+  }
+  if (typeof a === "string" || typeof b === "string") return false;
+  return JSON.stringify(a) === JSON.stringify(b);
 };

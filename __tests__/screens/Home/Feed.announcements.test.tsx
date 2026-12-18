@@ -326,6 +326,36 @@ describe("Feed announcements", () => {
       expect(getByTestId("campaign-banner")).toBeTruthy();
     });
 
+    it("hides an announcement card that links to the campaign page", async () => {
+      mockCampaignValue = { campaign };
+      mockFetchAnnouncements.mockResolvedValue([
+        { ...announcement, route: "/support" },
+      ]);
+      const { getByTestId, queryByTestId } = await render(
+        <Feed
+          showAnnouncements
+          fetchers={[{ fetcher: jest.fn().mockResolvedValue(posts) }]}
+        />,
+      );
+      await waitFor(() => expect(getByTestId("post-item")).toBeTruthy());
+      expect(getByTestId("campaign-banner")).toBeTruthy();
+      expect(queryByTestId("announcement-card")).toBeNull();
+    });
+
+    it("keeps announcement cards about other things", async () => {
+      mockCampaignValue = { campaign };
+      const { getByTestId } = await render(
+        <Feed
+          showAnnouncements
+          fetchers={[{ fetcher: jest.fn().mockResolvedValue(posts) }]}
+        />,
+      );
+      await waitFor(() =>
+        expect(getByTestId("announcement-card")).toBeTruthy(),
+      );
+      expect(getByTestId("campaign-banner")).toBeTruthy();
+    });
+
     it("does not show the banner without showAnnouncements", async () => {
       mockCampaignValue = { campaign };
       const { getByTestId, queryByTestId } = await render(

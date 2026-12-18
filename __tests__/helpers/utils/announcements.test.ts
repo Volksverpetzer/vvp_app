@@ -4,6 +4,7 @@ import {
   compareVersions,
   isAnnouncementActive,
   isAnnouncementDate,
+  isSameRoute,
   parseAnnouncementDate,
 } from "#/helpers/utils/announcements";
 import type { AnnouncementEntry } from "#/types";
@@ -114,5 +115,39 @@ describe("announcement dates", () => {
     expect(
       isAnnouncementActive({ ...base, startsAt: "morgen" }, now, null),
     ).toBe(false);
+  });
+});
+
+describe("isSameRoute", () => {
+  it("matches equal URLs and paths, ignoring a trailing slash", () => {
+    expect(
+      isSameRoute(
+        "https://volksverpetzer.de/weihnachten/",
+        "https://volksverpetzer.de/weihnachten",
+      ),
+    ).toBe(true);
+    expect(isSameRoute("/support", "/support")).toBe(true);
+    expect(isSameRoute("/support", "/settings")).toBe(false);
+    expect(isSameRoute("/", "/")).toBe(true);
+  });
+
+  it("matches route objects by pathname and params", () => {
+    expect(
+      isSameRoute(
+        { pathname: "/(tabs)/contact", params: { category: "x" } },
+        { pathname: "/(tabs)/contact", params: { category: "x" } },
+      ),
+    ).toBe(true);
+    expect(
+      isSameRoute(
+        { pathname: "/(tabs)/contact", params: { category: "x" } },
+        { pathname: "/(tabs)/contact", params: { category: "y" } },
+      ),
+    ).toBe(false);
+    expect(isSameRoute("/support", { pathname: "/support" })).toBe(false);
+  });
+
+  it("never matches without a route", () => {
+    expect(isSameRoute(undefined, "/support")).toBe(false);
   });
 });
