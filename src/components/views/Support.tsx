@@ -95,9 +95,8 @@ const Support = ({ article_link }: SupportProperties) => {
         overflow: "hidden",
       }}
     >
-      <View style={{ alignSelf: "stretch" }}>
-        <CampaignBanner placement="support" />
-      </View>
+      {/* Renders nothing without a campaign, so the gap above stays as before */}
+      <CampaignBanner placement="support" />
       <UiText
         size="xxxl"
         style={{

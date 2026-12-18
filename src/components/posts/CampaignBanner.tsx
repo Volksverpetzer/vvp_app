@@ -68,7 +68,8 @@ const CampaignCard = ({
   };
 
   return (
-    <UiCard style={{ gap: spacing.md }}>
+    // Full width also inside centered layouts like the support view
+    <UiCard style={{ gap: spacing.md, alignSelf: "stretch" }}>
       <UiText size="lg" bold>
         {campaign.title}
       </UiText>
