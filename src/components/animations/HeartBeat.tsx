@@ -3,12 +3,16 @@ import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing } from "react-native";
 
 // A calm resting heartbeat, about 45 per minute: "ba-dum" (a beat, then a
-// softer one) and a short rest, over and over. Small enough to keep running
-// next to what someone reads, steady enough to be noticed at a glance.
-const BEAT_SCALE = 1.1;
-const ECHO_SCALE = 1.05;
+// softer one) and a short rest. Small enough to keep running next to what
+// someone reads. Each beat varies a little in strength and in the rest that
+// follows, so it feels alive rather than mechanical.
+const BEAT_SCALE = { min: 1.07, max: 1.1 };
+const ECHO_SCALE = { min: 1.03, max: 1.05 };
 const BEAT_MS = 120;
-const PAUSE_MS = 760;
+const PAUSE_MS = { min: 560, max: 1000 };
+
+const between = ({ min, max }: { min: number; max: number }) =>
+  min + Math.random() * (max - min);
 
 interface HeartBeatProperties extends PropsWithChildren {
   /** Beat only while true. */
@@ -47,18 +51,25 @@ const HeartBeat = ({ active, children }: HeartBeatProperties) => {
         easing: Easing.out(Easing.quad),
         useNativeDriver: true,
       });
-    const animation = Animated.loop(
-      Animated.sequence([
-        to(BEAT_SCALE),
+    let stopped = false;
+    let current: Animated.CompositeAnimation | undefined;
+    const beat = () => {
+      if (stopped) return;
+      current = Animated.sequence([
+        to(between(BEAT_SCALE)),
         to(1),
-        to(ECHO_SCALE),
+        to(between(ECHO_SCALE)),
         to(1, BEAT_MS * 2),
-        Animated.delay(PAUSE_MS),
-      ]),
-    );
-    animation.start();
+        Animated.delay(between(PAUSE_MS)),
+      ]);
+      current.start(({ finished }) => {
+        if (finished) beat();
+      });
+    };
+    beat();
     return () => {
-      animation.stop();
+      stopped = true;
+      current?.stop();
       scale.setValue(1);
     };
   }, [active, reduceMotion, scale]);

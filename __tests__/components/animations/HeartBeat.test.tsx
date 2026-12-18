@@ -12,16 +12,17 @@ import { AccessibilityInfo, Animated, Text } from "react-native";
 import HeartBeat from "#/components/animations/HeartBeat";
 
 describe("HeartBeat", () => {
-  let loopSpy: jest.SpiedFunction<typeof Animated.loop>;
-  const start = jest.fn();
+  let sequenceSpy: jest.SpiedFunction<typeof Animated.sequence>;
+  const start =
+    jest.fn<(callback?: (result: { finished: boolean }) => void) => void>();
   const stop = jest.fn();
   let reduceMotionListener: ((enabled: boolean) => void) | undefined;
 
   beforeEach(() => {
     start.mockClear();
     stop.mockClear();
-    loopSpy = jest
-      .spyOn(Animated, "loop")
+    sequenceSpy = jest
+      .spyOn(Animated, "sequence")
       .mockReturnValue({ start, stop, reset: jest.fn() } as any);
     jest
       .spyOn(AccessibilityInfo, "isReduceMotionEnabled")
@@ -54,7 +55,7 @@ describe("HeartBeat", () => {
       </HeartBeat>,
     );
     await act(async () => {});
-    expect(loopSpy).toHaveBeenCalled();
+    expect(sequenceSpy).toHaveBeenCalled();
     expect(start).toHaveBeenCalled();
   });
 
@@ -93,24 +94,59 @@ describe("HeartBeat", () => {
     expect(stop).toHaveBeenCalled();
   });
 
-  it("beats gently and steadily, without long pauses", async () => {
-    const timingSpy = jest.spyOn(Animated, "timing");
-    const delaySpy = jest.spyOn(Animated, "delay");
-    await render(
+  it("beats again after each beat until it is stopped", async () => {
+    const { unmount } = await render(
       <HeartBeat active>
         <Text>♥</Text>
       </HeartBeat>,
     );
     await act(async () => {});
+    expect(start).toHaveBeenCalledTimes(1);
 
-    const steps = timingSpy.mock.calls.map(([, config]) => config);
-    const peak = Math.max(...steps.map((config) => Number(config.toValue)));
-    const cycle =
-      steps.reduce((total, config) => total + (config.duration ?? 0), 0) +
-      delaySpy.mock.calls.reduce((total, [ms]) => total + ms, 0);
+    start.mock.calls[0][0]?.({ finished: true });
+    expect(start).toHaveBeenCalledTimes(2);
 
-    expect(peak).toBeLessThanOrEqual(1.1);
-    expect(cycle).toBeGreaterThanOrEqual(1200);
-    expect(cycle).toBeLessThanOrEqual(1500);
+    await unmount();
+    expect(stop).toHaveBeenCalled();
+    start.mock.calls[1][0]?.({ finished: false });
+    expect(start).toHaveBeenCalledTimes(2);
+  });
+
+  it("beats gently, at a slightly irregular calm pace", async () => {
+    sequenceSpy.mockRestore();
+    const timingSpy = jest.spyOn(Animated, "timing");
+    const delaySpy = jest.spyOn(Animated, "delay");
+    const randomSpy = jest.spyOn(Math, "random");
+
+    const beat = async (random: number) => {
+      timingSpy.mockClear();
+      delaySpy.mockClear();
+      randomSpy.mockReturnValue(random);
+      const { unmount } = await render(
+        <HeartBeat active>
+          <Text>♥</Text>
+        </HeartBeat>,
+      );
+      await act(async () => {});
+      await unmount();
+      const steps = timingSpy.mock.calls.map(([, config]) => config);
+      return {
+        peak: Math.max(...steps.map((config) => Number(config.toValue))),
+        cycle:
+          steps.reduce((total, config) => total + (config.duration ?? 0), 0) +
+          delaySpy.mock.calls.reduce((total, [ms]) => total + ms, 0),
+      };
+    };
+
+    const fast = await beat(0);
+    const slow = await beat(0.999);
+    for (const { peak, cycle } of [fast, slow]) {
+      expect(peak).toBeGreaterThan(1);
+      expect(peak).toBeLessThanOrEqual(1.1);
+      expect(cycle).toBeGreaterThanOrEqual(1100);
+      expect(cycle).toBeLessThanOrEqual(1700);
+    }
+    expect(slow.cycle - fast.cycle).toBeGreaterThanOrEqual(300);
+    expect(slow.peak).not.toBe(fast.peak);
   });
 });
