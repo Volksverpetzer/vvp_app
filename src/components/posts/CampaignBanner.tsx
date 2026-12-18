@@ -28,16 +28,55 @@ interface CampaignBannerProperties {
   placement: "feed" | "support";
 }
 
+/** Label of the plain button that stands in for the banner on the support view. */
+const SUPPORT_BUTTON_LABEL = "Spende für unsere Kampagne";
+
 /**
- * The running donation campaign (see CampaignProvider): title, progress bar
- * and a button to the campaign page. Not dismissible: it disappears when the
- * campaign ends. Renders nothing while no campaign is active.
+ * The running donation campaign (see CampaignProvider). On the home feed: a
+ * card with title, progress bar and a button to the campaign page. On the
+ * support view, which lists the ways to donate right below, just a button to
+ * the campaign page. Not dismissible: it disappears when the campaign ends.
+ * Renders nothing while no campaign is active.
  */
 const CampaignBanner = ({ placement }: CampaignBannerProperties) => {
   const { campaign, summary } = useCampaign();
   if (!campaign) return null;
+  if (placement === "support") return <CampaignButton campaign={campaign} />;
   return (
     <CampaignCard campaign={campaign} summary={summary} placement={placement} />
+  );
+};
+
+/** Opens the campaign page and records the tap with its placement. */
+const useOpenCampaign = (
+  campaign: CampaignEntry,
+  placement: CampaignBannerProperties["placement"],
+) => {
+  const router = useRouter();
+  return () => {
+    void registerCampaignTap(campaign, placement);
+    const { route } = campaign;
+    if (typeof route === "string" && route.startsWith("https://")) {
+      onLinkPress(route as HttpsUrl, router);
+    } else {
+      router.push(route);
+    }
+  };
+};
+
+const CampaignButton = ({ campaign }: { campaign: CampaignEntry }) => {
+  const openCampaign = useOpenCampaign(campaign, "support");
+  // A fragment, so the parent's gap also spaces the "oder" from the donation
+  // options that follow it.
+  return (
+    <>
+      <UiButton
+        label={SUPPORT_BUTTON_LABEL}
+        color="accent"
+        onPress={openCampaign}
+      />
+      <UiText size="lg">oder</UiText>
+    </>
   );
 };
 
@@ -49,7 +88,7 @@ const CampaignCard = ({
   campaign: CampaignEntry;
   summary?: CampaignSummary;
 }) => {
-  const router = useRouter();
+  const openCampaign = useOpenCampaign(campaign, placement);
   const colorScheme = useAppColorScheme();
   const colors = Colors[colorScheme];
 
@@ -57,18 +96,8 @@ const CampaignCard = ({
     ? Math.min(100, Math.round((summary.totalRaised / summary.goal) * 100))
     : undefined;
 
-  const handlePress = () => {
-    void registerCampaignTap(campaign, placement);
-    const { route } = campaign;
-    if (typeof route === "string" && route.startsWith("https://")) {
-      onLinkPress(route as HttpsUrl, router);
-    } else {
-      router.push(route);
-    }
-  };
-
   return (
-    // Full width also inside centered layouts like the support view
+    // Full width also inside centered layouts
     <UiCard style={{ gap: spacing.md, alignSelf: "stretch" }}>
       <UiText size="lg" bold>
         {campaign.title}
@@ -111,7 +140,7 @@ const CampaignCard = ({
       <UiButton
         label={campaign.actionLabel}
         color="accent"
-        onPress={handlePress}
+        onPress={openCampaign}
       />
     </UiCard>
   );

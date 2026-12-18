@@ -95,8 +95,6 @@ const Support = ({ article_link }: SupportProperties) => {
         overflow: "hidden",
       }}
     >
-      {/* Renders nothing without a campaign, so the gap above stays as before */}
-      <CampaignBanner placement="support" />
       <UiText
         size="xxxl"
         style={{
@@ -106,6 +104,8 @@ const Support = ({ article_link }: SupportProperties) => {
       >
         So kannst du uns unterstützen:
       </UiText>
+      {/* Renders nothing without a campaign, so no empty slot is left */}
+      <CampaignBanner placement="support" />
       <Donate
         paypalAlways={true}
         background={backgroundColor}

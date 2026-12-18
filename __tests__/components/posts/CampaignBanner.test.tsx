@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import CampaignBanner, { formatEuro } from "#/components/posts/CampaignBanner";
 import Colors from "#/constants/Colors";
@@ -111,6 +111,41 @@ describe("CampaignBanner", () => {
     expect(screen.getByText("250 € von 100 €")).toBeTruthy();
   });
 
+  it("shows only a campaign button on the support view", async () => {
+    mockCampaign = {
+      campaign,
+      summary: { goal: 35000, totalRaised: 24208, live: true },
+    };
+    await render(<CampaignBanner placement="support" />);
+    const button = screen.getByRole("button", {
+      name: "Spende für unsere Kampagne",
+    });
+    expect(StyleSheet.flatten(button.props.style).backgroundColor).toBe(
+      Colors.light.accent,
+    );
+    // Button, then "oder", as direct siblings so the support view's gap
+    // spaces them
+    await render(
+      <View>
+        <CampaignBanner placement="support" />
+      </View>,
+    );
+    const [first, second] = (
+      screen.toJSON() as {
+        children: {
+          props: { accessibilityRole?: string };
+          children: unknown[];
+        }[];
+      }
+    ).children;
+    expect(first.props.accessibilityRole).toBe("button");
+    expect(second.children).toContain("oder");
+    expect(screen.queryByText("Hilf uns durch 2027")).toBeNull();
+    expect(screen.queryByText("Jetzt unterstützen")).toBeNull();
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(screen.queryByText("24.208 € von 35.000 €")).toBeNull();
+  });
+
   it("shows the campaign without a bar when progress is unknown", async () => {
     mockCampaign = { campaign };
     await render(<CampaignBanner placement="feed" />);
@@ -121,7 +156,7 @@ describe("CampaignBanner", () => {
   it("opens an external campaign page and records the tap", async () => {
     mockCampaign = { campaign };
     await render(<CampaignBanner placement="support" />);
-    fireEvent.press(screen.getByText("Jetzt unterstützen"));
+    fireEvent.press(screen.getByText("Spende für unsere Kampagne"));
     expect(mockRegisterCampaignTap).toHaveBeenCalledWith(campaign, "support");
     expect(mockOnLinkPress.mock.calls[0][0]).toBe(
       "https://volksverpetzer.de/weihnachten/",

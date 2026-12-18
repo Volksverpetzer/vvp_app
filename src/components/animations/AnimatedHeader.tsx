@@ -19,7 +19,6 @@ import {
 import { iconSizes } from "#/constants/IconSizes";
 import { layers } from "#/constants/Layers";
 import { spacing } from "#/constants/Spacing";
-import { useCampaign } from "#/helpers/provider/CampaignProvider";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 
 /**
@@ -67,8 +66,6 @@ const AnimatedHeader = (properties: AnimatedHeaderProperties) => {
   const colorScheme = useAppColorScheme();
   const corporate = Colors[colorScheme].primary;
   const router = useRouter();
-  // The heart beats while a donation campaign runs, to draw the eye to it.
-  const { campaign } = useCampaign();
 
   // Calculate scroll distance only when props change
   const H_SCROLL_DISTANCE = useMemo(
@@ -156,7 +153,7 @@ const AnimatedHeader = (properties: AnimatedHeaderProperties) => {
             }}
             style={{ position: "absolute", top: 20, right: "10%" }}
           >
-            <HeartBeat active={!!campaign}>
+            <HeartBeat active>
               <HeartIcon color={corporate} size={iconSizes.lg} />
             </HeartBeat>
           </UiPressable>

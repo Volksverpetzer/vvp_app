@@ -138,7 +138,7 @@ Copies of both files are kept in `announcements/` in this repo. To add or remove
 
 ### Donation campaign banner
 
-The same file can carry one optional top-level `campaign` (app versions after 2.6.1; older builds ignore it). While it is active, the home feed and the "Unterstützen" view (also the footer under every article) show a banner that can't be dismissed: title, progress bar and button. The header heart also beats.
+The same file can carry one optional top-level `campaign` (app versions after 2.6.1; older builds ignore it). While it is active, the home feed shows a banner that can't be dismissed: title, progress bar and button. The "Unterstützen" view (also the footer under every article) shows only a magenta "Spende für unsere Kampagne" button to the campaign page. The header heart beats with or without a campaign. It stays still with the system's "Reduce motion" setting, pauses while its screen is not in view, and isn't shown on screens that set `hideSupportHeart`.
 
 ```json
 {
@@ -161,7 +161,7 @@ The same file can carry one optional top-level `campaign` (app versions after 2.
 - To end a campaign early, remove `campaign` from the file (and purge the cache). A malformed `campaign` also switches it off, so check the banner after every upload.
 - While a campaign is shown, app versions with the banner hide announcement cards whose `route` is the campaign's `route` (a trailing slash doesn't matter), so the banner and a card for the same page don't stack. Older versions still show such a card, so it can stay in the file for them.
 - The campaign is not cached: offline, no banner is shown.
-- Taps are recorded in Plausible as "Campaign Tap" with `campaign_id` and `placement` (`feed` or `support`).
+- Taps are recorded in Plausible as "Campaign Tap" with `campaign_id` and `placement` (`feed` or `support`). `support` covers both the "Unterstützen" screen and the box under every article.
 
 ## Creating a New Release
 
