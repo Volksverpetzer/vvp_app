@@ -84,6 +84,21 @@ describe("CampaignBanner", () => {
     expect(screen.getByText("Monatlich: 24.208 € von 35.000 €")).toBeTruthy();
   });
 
+  it("draws the progress bar in magenta", async () => {
+    mockCampaign = {
+      campaign,
+      summary: { goal: 35000, totalRaised: 24208, live: true },
+    };
+    await render(<CampaignBanner placement="feed" />);
+    const bar = screen.getByRole("progressbar");
+    expect(StyleSheet.flatten(bar.props.style).backgroundColor).toBe(
+      Colors.light.surfaceAccent,
+    );
+    expect(
+      StyleSheet.flatten(bar.props.children.props.style).backgroundColor,
+    ).toBe(Colors.light.accent);
+  });
+
   it("caps the bar at 100 percent", async () => {
     mockCampaign = {
       campaign,

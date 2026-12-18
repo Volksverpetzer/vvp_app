@@ -83,7 +83,7 @@ const CampaignCard = ({
             style={{
               height: BAR_HEIGHT,
               borderRadius: radii.full,
-              backgroundColor: colors.surfaceInput,
+              backgroundColor: colors.surfaceAccent,
               overflow: "hidden",
             }}
           >
@@ -92,7 +92,7 @@ const CampaignCard = ({
                 width: `${percent}%`,
                 height: "100%",
                 borderRadius: radii.full,
-                backgroundColor: colors.primary,
+                backgroundColor: colors.accent,
               }}
             />
           </View>
