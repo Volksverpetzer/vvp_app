@@ -17,9 +17,9 @@ jest.mock("#/helpers/provider/CampaignProvider", () => ({
 }));
 jest.mock("#/components/animations/HeartBeat", () => {
   const { View } = require("react-native");
-  return ({ active, children }: any) => (
+  return jest.fn(({ active, children }: any) => (
     <View testID={active ? "heart-beating" : "heart-still"}>{children}</View>
-  );
+  ));
 });
 
 const flatten = (style: unknown): Record<string, unknown> => {

@@ -122,7 +122,9 @@ describe("CampaignProvider", () => {
     const { result } = await renderHook(() => useCampaign(), { wrapper });
     await waitFor(() => expect(result.current.campaign).toBeDefined());
     mockFetchCampaign.mockResolvedValueOnce(null);
-    await act(async () => result.current.refresh());
+    await act(() => {
+      result.current.refresh();
+    });
     await waitFor(() => expect(result.current.campaign).toBeUndefined());
   });
 
@@ -134,7 +136,9 @@ describe("CampaignProvider", () => {
     const { result } = await renderHook(() => useCampaign(), { wrapper });
     await waitFor(() => expect(result.current.campaign).toBeDefined());
     mockFetchCampaign.mockResolvedValueOnce(undefined);
-    await act(async () => result.current.refresh());
+    await act(() => {
+      result.current.refresh();
+    });
     expect(result.current.campaign).toBeDefined();
   });
 
@@ -148,7 +152,9 @@ describe("CampaignProvider", () => {
     const { result } = await renderHook(() => useCampaign(), { wrapper });
     await waitFor(() => expect(result.current.campaign).toBeDefined());
     jest.setSystemTime(new Date("2027-01-01T08:00:00+01:00"));
-    await act(async () => appStateListener?.("active"));
+    await act(() => {
+      appStateListener?.("active");
+    });
     expect(result.current.campaign).toBeUndefined();
   });
 });

@@ -82,10 +82,14 @@ describe("HeartBeat", () => {
     await act(async () => {});
     expect(start).not.toHaveBeenCalled();
 
-    await act(async () => reduceMotionListener?.(false));
+    await act(() => {
+      reduceMotionListener?.(false);
+    });
     expect(start).toHaveBeenCalled();
 
-    await act(async () => reduceMotionListener?.(true));
+    await act(() => {
+      reduceMotionListener?.(true);
+    });
     expect(stop).toHaveBeenCalled();
   });
 });
