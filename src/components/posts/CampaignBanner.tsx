@@ -97,7 +97,12 @@ const CampaignCard = ({
             />
           </View>
           <UiText size="sm" style={{ color: colors.textMuted }}>
-            {`${formatEuro(summary.totalRaised)} von ${formatEuro(summary.goal)}`}
+            {[
+              campaign.amountPrefix,
+              `${formatEuro(summary.totalRaised)} von ${formatEuro(summary.goal)}`,
+            ]
+              .filter(Boolean)
+              .join(" ")}
           </UiText>
         </View>
       )}

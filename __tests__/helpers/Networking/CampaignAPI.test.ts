@@ -43,6 +43,15 @@ describe("parseCampaign", () => {
     expect(parseCampaign(entry)).toEqual(entry);
   });
 
+  it("keeps an amount prefix and rejects an empty or non-string one", () => {
+    expect(parseCampaign({ ...valid, amountPrefix: "Monatlich:" })).toEqual({
+      ...valid,
+      amountPrefix: "Monatlich:",
+    });
+    expect(parseCampaign({ ...valid, amountPrefix: " " })).toBeUndefined();
+    expect(parseCampaign({ ...valid, amountPrefix: 1 })).toBeUndefined();
+  });
+
   it("accepts in-app routes", () => {
     expect(parseCampaign({ ...valid, route: "/support" })).toEqual({
       ...valid,

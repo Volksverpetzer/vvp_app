@@ -147,6 +147,7 @@ The same file can carry one optional top-level `campaign` (app 2.6.1+, older bui
     "title": "Hilf uns, 2027 weiterzumachen",
     "actionLabel": "Jetzt unterstützen",
     "route": "https://volksverpetzer.de/weihnachten/",
+    "amountPrefix": "Monatlich:",
     "summaryUrl": "https://crowdfunding.volksverpetzer.de/api/campaign-summary?campaign=xmas2026",
     "endsAt": "2026-12-31T23:59:59+01:00"
   },
@@ -154,7 +155,8 @@ The same file can carry one optional top-level `campaign` (app 2.6.1+, older bui
 }
 ```
 
-- `id`, `title`, `actionLabel` and `route` are required. `route` follows the card rules. `summaryUrl` (https), `startsAt` and `endsAt` (same formats as cards) are optional.
+- `id`, `title`, `actionLabel` and `route` are required. `route` follows the card rules. `amountPrefix`, `summaryUrl` (https), `startsAt` and `endsAt` (same formats as cards) are optional.
+- `amountPrefix` goes in front of the amounts ("Monatlich: 24.208 € von 35.000 €"). Set it when the goal counts monthly pledges, as for xmas2026.
 - `summaryUrl` points at the crowdfunding summary (`{ goal, totalRaised, live }`). Without it, or if it can't be loaded, the banner shows without a progress bar. Once it reports `live: false`, the campaign disappears.
 - To end a campaign early, remove `campaign` from the file (and purge the cache). A malformed `campaign` also switches it off, so check the banner after every upload.
 - The campaign is not cached: offline, no banner is shown.

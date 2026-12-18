@@ -73,6 +73,15 @@ describe("CampaignBanner", () => {
     });
   });
 
+  it("puts the amount prefix in front of the amounts", async () => {
+    mockCampaign = {
+      campaign: { ...campaign, amountPrefix: "Monatlich:" },
+      summary: { goal: 35000, totalRaised: 24208, live: true },
+    };
+    await render(<CampaignBanner placement="feed" />);
+    expect(screen.getByText("Monatlich: 24.208 € von 35.000 €")).toBeTruthy();
+  });
+
   it("caps the bar at 100 percent", async () => {
     mockCampaign = {
       campaign,

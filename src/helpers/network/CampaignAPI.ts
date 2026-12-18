@@ -17,7 +17,8 @@ const CAMPAIGN_TIMEOUT_MS = 10_000;
 /** Validates the `campaign` object; returns undefined for anything malformed. */
 export const parseCampaign = (value: unknown): CampaignEntry | undefined => {
   if (!isPlainObject(value)) return undefined;
-  const { id, title, actionLabel, summaryUrl, startsAt, endsAt } = value;
+  const { id, title, actionLabel, amountPrefix, summaryUrl, startsAt, endsAt } =
+    value;
   if (
     !isNonEmptyString(id) ||
     !isNonEmptyString(title) ||
@@ -28,6 +29,10 @@ export const parseCampaign = (value: unknown): CampaignEntry | undefined => {
   const route = parseRoute(value.route);
   if (!route) return undefined;
   const entry: CampaignEntry = { id, title, actionLabel, route };
+  if (amountPrefix !== undefined) {
+    if (!isNonEmptyString(amountPrefix)) return undefined;
+    entry.amountPrefix = amountPrefix;
+  }
   if (summaryUrl !== undefined) {
     if (typeof summaryUrl !== "string" || !isHttpsUrlWithHost(summaryUrl)) {
       return undefined;

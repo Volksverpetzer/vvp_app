@@ -15,6 +15,8 @@ export interface CampaignEntry {
   actionLabel: string;
   /** In-app route, or an external `https://` URL (opened via onLinkPress). */
   route: Href;
+  /** Shown in front of the amounts, e.g. "Monatlich:" for monthly pledges. */
+  amountPrefix?: string;
   /** Crowdfunding summary (`{ goal, totalRaised, live }`) for the progress bar. */
   summaryUrl?: HttpsUrl;
   /** ISO 8601 date/time from which the campaign is shown. */

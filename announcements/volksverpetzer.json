@@ -4,6 +4,7 @@
     "title": "Hilf uns, 2027 weiterzumachen",
     "actionLabel": "Jetzt unterstützen",
     "route": "https://volksverpetzer.de/weihnachten/",
+    "amountPrefix": "Monatlich:",
     "summaryUrl": "https://crowdfunding.volksverpetzer.de/api/campaign-summary?campaign=xmas2026",
     "endsAt": "2026-12-31T23:59:59+01:00"
   },
