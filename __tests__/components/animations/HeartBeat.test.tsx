@@ -92,4 +92,25 @@ describe("HeartBeat", () => {
     });
     expect(stop).toHaveBeenCalled();
   });
+
+  it("beats gently and steadily, without long pauses", async () => {
+    const timingSpy = jest.spyOn(Animated, "timing");
+    const delaySpy = jest.spyOn(Animated, "delay");
+    await render(
+      <HeartBeat active>
+        <Text>♥</Text>
+      </HeartBeat>,
+    );
+    await act(async () => {});
+
+    const steps = timingSpy.mock.calls.map(([, config]) => config);
+    const peak = Math.max(...steps.map((config) => Number(config.toValue)));
+    const cycle =
+      steps.reduce((total, config) => total + (config.duration ?? 0), 0) +
+      delaySpy.mock.calls.reduce((total, [ms]) => total + ms, 0);
+
+    expect(peak).toBeLessThanOrEqual(1.1);
+    expect(cycle).toBeGreaterThanOrEqual(1200);
+    expect(cycle).toBeLessThanOrEqual(1500);
+  });
 });

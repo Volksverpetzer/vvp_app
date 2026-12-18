@@ -2,12 +2,13 @@ import type { PropsWithChildren } from "react";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing } from "react-native";
 
-// One "ba-dum" (a strong beat, then a softer one), then a pause, so the heart
-// catches the eye without pulsing nonstop next to what someone reads.
-const BEAT_SCALE = 1.25;
-const ECHO_SCALE = 1.15;
-const BEAT_MS = 110;
-const PAUSE_MS = 2600;
+// A calm resting heartbeat, about 45 per minute: "ba-dum" (a beat, then a
+// softer one) and a short rest, over and over. Small enough to keep running
+// next to what someone reads, steady enough to be noticed at a glance.
+const BEAT_SCALE = 1.1;
+const ECHO_SCALE = 1.05;
+const BEAT_MS = 120;
+const PAUSE_MS = 760;
 
 interface HeartBeatProperties extends PropsWithChildren {
   /** Beat only while true (e.g. while a donation campaign runs). */
