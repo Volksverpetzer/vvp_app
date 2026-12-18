@@ -106,7 +106,12 @@ const CampaignCard = ({
           </UiText>
         </View>
       )}
-      <UiButton label={campaign.actionLabel} onPress={handlePress} />
+      {/* Magenta like the campaign pages, to set it apart from the blue UI */}
+      <UiButton
+        label={campaign.actionLabel}
+        color="accent"
+        onPress={handlePress}
+      />
     </UiCard>
   );
 };

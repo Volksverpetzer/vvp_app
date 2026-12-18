@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import CampaignBanner, { formatEuro } from "#/components/posts/CampaignBanner";
+import Colors from "#/constants/Colors";
 import type { CampaignEntry, CampaignSummary } from "#/types";
 
 const mockPush = jest.fn();
@@ -110,6 +112,15 @@ describe("CampaignBanner", () => {
       "https://volksverpetzer.de/weihnachten/",
     );
     expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it("draws the button in the accent color (magenta)", async () => {
+    mockCampaign = { campaign };
+    await render(<CampaignBanner placement="feed" />);
+    const button = screen.getByRole("button", { name: "Jetzt unterstützen" });
+    expect(StyleSheet.flatten(button.props.style).backgroundColor).toBe(
+      Colors.light.accent,
+    );
   });
 
   it("pushes in-app routes", async () => {
