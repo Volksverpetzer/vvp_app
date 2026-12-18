@@ -125,3 +125,18 @@ describe("Support bank transfer dialog", () => {
     expect(queryByText("Banküberweisung")).toBeNull();
   });
 });
+
+describe("Support layout", () => {
+  it("starts with the heading when no campaign runs, without an empty slot", async () => {
+    const screen = await render(
+      <Support article_link={"https://www.volksverpetzer.de/" as never} />,
+    );
+    const root = screen.toJSON() as { children: { type: string }[] };
+    const first = root.children[0] as {
+      type: string;
+      children?: unknown[];
+    };
+    expect(first.type).toBe("Text");
+    expect(first.children).toContain("So kannst du uns unterstützen:");
+  });
+});

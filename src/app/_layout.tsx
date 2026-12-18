@@ -25,6 +25,7 @@ import NotificationManager from "#/helpers/Notifications";
 import PersonalStore from "#/helpers/Stores/PersonalStore";
 import { AudioProvider } from "#/helpers/provider/AudioProvider";
 import { BadgeProvider } from "#/helpers/provider/BadgeProvider";
+import { CampaignProvider } from "#/helpers/provider/CampaignProvider";
 import { SettingsProvider } from "#/helpers/provider/SettingsProvider";
 import { useNotificationObserver } from "#/hooks/useNotificationObserver";
 import { useScreenViewTracking } from "#/hooks/useScreenViewTracking";
@@ -96,51 +97,53 @@ const RootLayout = () => {
         <SettingsProvider>
           <BadgeProvider>
             <AudioProvider>
-              <AppFrame>
-                <Stack
-                  // SDK 58 types `id` as required once strictNullChecks is off
-                  // (string | undefined collapses to string); undefined keeps
-                  // the navigator unnamed as before.
-                  id={undefined}
-                  screenOptions={{
-                    headerShown: false,
-                    gestureEnabled: true,
-                  }}
-                >
-                  <Stack.Screen name="(tabs)" options={{ title: "Home" }} />
-                  <Stack.Screen
-                    name="[category]/[slug]"
-                    options={{ title: "Artikel" }}
+              <CampaignProvider>
+                <AppFrame>
+                  <Stack
+                    // SDK 58 types `id` as required once strictNullChecks is off
+                    // (string | undefined collapses to string); undefined keeps
+                    // the navigator unnamed as before.
+                    id={undefined}
+                    screenOptions={{
+                      headerShown: false,
+                      gestureEnabled: true,
+                    }}
+                  >
+                    <Stack.Screen name="(tabs)" options={{ title: "Home" }} />
+                    <Stack.Screen
+                      name="[category]/[slug]"
+                      options={{ title: "Artikel" }}
+                    />
+                    <Stack.Screen
+                      name="insta/[post_id]"
+                      options={{ title: "Artikel" }}
+                    />
+                    <Stack.Screen
+                      name="podcast/[id]"
+                      options={{ title: "Podcast" }}
+                    />
+                    <Stack.Screen name="search" options={{ title: "Suche" }} />
+                    <Stack.Screen
+                      name="+not-found"
+                      options={{ title: "Nicht gefunden" }}
+                    />
+                    <Stack.Screen
+                      name="support"
+                      options={{ title: "Unterstutzen" }}
+                    />
+                    <Stack.Screen
+                      name="licenses"
+                      options={{ title: "Lizenzen" }}
+                    />
+                  </Stack>
+                  <ToastHost />
+                  <PopupHost />
+                  <ChangelogModal
+                    isVisible={showChangelog}
+                    onClose={dismissChangelog}
                   />
-                  <Stack.Screen
-                    name="insta/[post_id]"
-                    options={{ title: "Artikel" }}
-                  />
-                  <Stack.Screen
-                    name="podcast/[id]"
-                    options={{ title: "Podcast" }}
-                  />
-                  <Stack.Screen name="search" options={{ title: "Suche" }} />
-                  <Stack.Screen
-                    name="+not-found"
-                    options={{ title: "Nicht gefunden" }}
-                  />
-                  <Stack.Screen
-                    name="support"
-                    options={{ title: "Unterstutzen" }}
-                  />
-                  <Stack.Screen
-                    name="licenses"
-                    options={{ title: "Lizenzen" }}
-                  />
-                </Stack>
-                <ToastHost />
-                <PopupHost />
-                <ChangelogModal
-                  isVisible={showChangelog}
-                  onClose={dismissChangelog}
-                />
-              </AppFrame>
+                </AppFrame>
+              </CampaignProvider>
             </AudioProvider>
           </BadgeProvider>
         </SettingsProvider>

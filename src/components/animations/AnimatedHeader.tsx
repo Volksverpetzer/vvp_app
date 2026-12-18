@@ -5,6 +5,7 @@ import { Animated, View } from "react-native";
 import type { ViewStyle } from "react-native";
 
 import { HeartIcon } from "#/components/Icons";
+import HeartBeat from "#/components/animations/HeartBeat";
 import UiHeaderGradient, {
   HEADER_FADE_HEIGHT,
 } from "#/components/ui/UiHeaderGradient";
@@ -18,6 +19,7 @@ import {
 import { iconSizes } from "#/constants/IconSizes";
 import { layers } from "#/constants/Layers";
 import { spacing } from "#/constants/Spacing";
+import { useCampaign } from "#/helpers/provider/CampaignProvider";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 
 /**
@@ -65,6 +67,8 @@ const AnimatedHeader = (properties: AnimatedHeaderProperties) => {
   const colorScheme = useAppColorScheme();
   const corporate = Colors[colorScheme].primary;
   const router = useRouter();
+  // The heart beats while a donation campaign runs, to draw the eye to it.
+  const { campaign } = useCampaign();
 
   // Calculate scroll distance only when props change
   const H_SCROLL_DISTANCE = useMemo(
@@ -145,12 +149,16 @@ const AnimatedHeader = (properties: AnimatedHeaderProperties) => {
         {!hideSupportHeart && (
           <UiPressable
             accessibilityRole="button"
+            accessibilityLabel="Spenden"
+            accessibilityHint="Öffnet die Seite, auf der du uns unterstützen kannst"
             onPress={() => {
               router.push("/support");
             }}
             style={{ position: "absolute", top: 20, right: "10%" }}
           >
-            <HeartIcon color={corporate} size={iconSizes.lg} />
+            <HeartBeat active={!!campaign}>
+              <HeartIcon color={corporate} size={iconSizes.lg} />
+            </HeartBeat>
           </UiPressable>
         )}
         {title &&

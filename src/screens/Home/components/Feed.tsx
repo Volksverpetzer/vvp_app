@@ -19,6 +19,7 @@ import { FlatList, RefreshControl, View } from "react-native";
 
 import { SearchIcon, SettingsIcon, WorldIcon } from "#/components/Icons";
 import AnnouncementCard from "#/components/posts/AnnouncementCard";
+import CampaignBanner from "#/components/posts/CampaignBanner";
 import GenericPost from "#/components/posts/GenericPost";
 import UiEmptyState from "#/components/ui/UiEmptyState";
 import UiPressable from "#/components/ui/UiPressable";
@@ -33,6 +34,7 @@ import {
   clearVisiblePosts,
   publishVisiblePosts,
 } from "#/helpers/feedVisibility";
+import { useCampaign } from "#/helpers/provider/CampaignProvider";
 import { useAnnouncements } from "#/hooks/useAnnouncements";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 import FetcherUtilities from "#/screens/Home/fetchers/FetcherUtilities";
@@ -116,16 +118,30 @@ const Feed = (properties: FeedProperties) => {
     atTopRef.current = value;
     setAtTop(value);
   }, []);
+  const { campaign, refresh: refreshCampaign } = useCampaign();
   const {
     activeAnnouncement,
     dismissAnnouncement,
     refresh: refreshAnnouncements,
   } = useAnnouncements(!!properties.showAnnouncements, {
+    // A card for the running campaign would repeat the banner above it.
+    hiddenRoute: campaign?.route,
     // A card inserted above the posts pushes them down, so it may only appear
     // while nobody is reading further down: before the posts are on screen
     // (spinner), during pull-to-refresh, or while the list is at the top,
     // where the card simply appears above the first post.
     canInsert: !initialLoad || refreshing || atTop,
+  });
+  // The campaign banner sits above the announcement card and follows the
+  // same rule: it may appear only where it can't push posts someone is
+  // reading; once shown it stays until the campaign ends.
+  const campaignShownRef = useRef(false);
+  const showCampaign =
+    !!properties.showAnnouncements &&
+    !!campaign &&
+    (campaignShownRef.current || !initialLoad || refreshing || atTop);
+  useEffect(() => {
+    campaignShownRef.current = showCampaign;
   });
 
   const { onScroll: onScrollProperty } = properties;
@@ -264,8 +280,15 @@ const Feed = (properties: FeedProperties) => {
   const onRefresh = useCallback(() => {
     if (refreshing) return;
     refreshAnnouncements();
+    if (properties.showAnnouncements) refreshCampaign();
     reload();
-  }, [refreshing, reload, refreshAnnouncements]);
+  }, [
+    refreshing,
+    reload,
+    refreshAnnouncements,
+    refreshCampaign,
+    properties.showAnnouncements,
+  ]);
 
   // Load-more handler: wrapped in useCallback.
   const onLoadMore = useCallback(async () => {
@@ -426,11 +449,16 @@ const Feed = (properties: FeedProperties) => {
         // Rendered as header (not a data item) so ListEmptyComponent still
         // appears when the feed itself is empty.
         ListHeaderComponent={
-          activeAnnouncement && (
-            <AnnouncementCard
-              announcement={activeAnnouncement}
-              onDismiss={dismissAnnouncement}
-            />
+          (showCampaign || activeAnnouncement) && (
+            <View style={{ gap: spacing.xl }}>
+              {showCampaign && <CampaignBanner placement="feed" />}
+              {activeAnnouncement && (
+                <AnnouncementCard
+                  announcement={activeAnnouncement}
+                  onDismiss={dismissAnnouncement}
+                />
+              )}
+            </View>
           )
         }
         ListFooterComponent={
