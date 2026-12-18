@@ -66,12 +66,17 @@ const useOpenCampaign = (
 
 const CampaignButton = ({ campaign }: { campaign: CampaignEntry }) => {
   const openCampaign = useOpenCampaign(campaign, "support");
+  // A fragment, so the parent's gap also spaces the "oder" from the donation
+  // options that follow it.
   return (
-    <UiButton
-      label={SUPPORT_BUTTON_LABEL}
-      color="accent"
-      onPress={openCampaign}
-    />
+    <>
+      <UiButton
+        label={SUPPORT_BUTTON_LABEL}
+        color="accent"
+        onPress={openCampaign}
+      />
+      <UiText size="lg">oder</UiText>
+    </>
   );
 };
 

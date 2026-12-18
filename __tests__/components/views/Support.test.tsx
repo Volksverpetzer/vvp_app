@@ -9,8 +9,8 @@ import {
 import { act, fireEvent, render } from "@testing-library/react-native";
 import * as Clipboard from "expo-clipboard";
 import React from "react";
-import { AccessibilityInfo } from "react-native";
 import type * as ReactNative from "react-native";
+import { AccessibilityInfo } from "react-native";
 
 import Support from "#/components/views/Support";
 
@@ -18,6 +18,16 @@ jest.mock("expo-clipboard", () => ({
   setStringAsync: jest.fn(() => Promise.resolve(true)),
 }));
 jest.mock("#/components/views/Donate", () => () => null);
+let mockShowCampaign = false;
+jest.mock("#/components/posts/CampaignBanner", () => {
+  const { Text: MockText } =
+    jest.requireActual<typeof ReactNative>("react-native");
+  return {
+    __esModule: true,
+    default: () =>
+      mockShowCampaign ? <MockText>Kampagnen-Button</MockText> : null,
+  };
+});
 jest.mock("#/components/Icons", () => ({
   CheckboxIcon: () => {
     const { Text } = jest.requireActual<typeof ReactNative>("react-native");
@@ -138,5 +148,17 @@ describe("Support layout", () => {
     };
     expect(first.type).toBe("Text");
     expect(first.children).toContain("So kannst du uns unterstützen:");
+  });
+  it("puts the campaign button right below the heading", async () => {
+    mockShowCampaign = true;
+    const screen = await render(
+      <Support article_link={"https://www.volksverpetzer.de/" as never} />,
+    );
+    mockShowCampaign = false;
+    const root = screen.toJSON() as { children: { children?: unknown[] }[] };
+    expect(root.children[0].children).toContain(
+      "So kannst du uns unterstützen:",
+    );
+    expect(root.children[1].children).toContain("Kampagnen-Button");
   });
 });

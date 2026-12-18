@@ -123,6 +123,7 @@ describe("CampaignBanner", () => {
     expect(StyleSheet.flatten(button.props.style).backgroundColor).toBe(
       Colors.light.accent,
     );
+    expect(screen.getByText("oder")).toBeTruthy();
     expect(screen.queryByText("Hilf uns durch 2027")).toBeNull();
     expect(screen.queryByText("Jetzt unterstützen")).toBeNull();
     expect(screen.queryByRole("progressbar")).toBeNull();
