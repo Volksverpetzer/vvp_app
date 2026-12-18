@@ -12,8 +12,6 @@ import FaktenBot from "#/components/animations/FaktenBot";
 import BackToTopButton from "#/components/buttons/BackToTopButton";
 import GenericPost from "#/components/posts/GenericPost";
 import UiEmptyState from "#/components/ui/UiEmptyState";
-import UiPillToggle from "#/components/ui/UiPillToggle";
-import type { PillToggleOption } from "#/components/ui/UiPillToggle";
 import UiPressable from "#/components/ui/UiPressable";
 import UiSpinner from "#/components/ui/UiSpinner";
 import UiText from "#/components/ui/UiText";
@@ -23,12 +21,12 @@ import { globalStyles } from "#/constants/GlobalStyles";
 import { layers } from "#/constants/Layers";
 import { spacing } from "#/constants/Spacing";
 import { sortAISearchResults, useAISearch } from "#/hooks/useAISearch";
-import type { AISearchOrder } from "#/hooks/useAISearch";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 import { useBackToTop } from "#/hooks/useBackToTop";
 import FetcherUtilities from "#/screens/Home/fetchers/FetcherUtilities";
 import AISearchResultPost from "#/screens/Search/components/AISearchResultPost";
-import type { AISearchResponse } from "#/types";
+import SearchOrderToggle from "#/screens/Search/components/SearchOrderToggle";
+import type { AISearchResponse, SearchOrder } from "#/types";
 
 interface AISearchProperties {
   search: string;
@@ -44,11 +42,6 @@ interface AISearchProperties {
   scrollOffsetY?: Animated.Value;
 }
 
-const ORDER_OPTIONS: readonly PillToggleOption<AISearchOrder>[] = [
-  { key: "relevance", label: "Relevanz" },
-  { key: "newest", label: "Neueste" },
-];
-
 const AISearch = ({
   search,
   searchNonce,
@@ -61,10 +54,10 @@ const AISearch = ({
     useAISearch({ search, setResultsLength, setIsLoading });
   const router = useRouter();
   const colorScheme = useAppColorScheme();
-  const { primary: corporate, surfaceInput, textMuted } = Colors[colorScheme];
+  const { primary: corporate } = Colors[colorScheme];
   const listReference = useRef<FlatList>(null);
   const backToTop = useBackToTop();
-  const [order, setOrder] = useState<AISearchOrder>("relevance");
+  const [order, setOrder] = useState<SearchOrder>("relevance");
   const sortedResults = useMemo(
     () => sortAISearchResults(results, order),
     [results, order],
@@ -77,7 +70,7 @@ const AISearch = ({
     setOrder("relevance");
   }, [search, searchNonce]);
 
-  const changeOrder = useCallback((next: AISearchOrder) => {
+  const changeOrder = useCallback((next: SearchOrder) => {
     setOrder(next);
     listReference.current?.scrollToOffset({ offset: 0, animated: false });
   }, []);
@@ -209,18 +202,7 @@ const AISearch = ({
         keyExtractor={(item, index) => `${item.url}-${index}`}
         ListHeaderComponent={
           canSortByDate ? (
-            <UiPillToggle<AISearchOrder>
-              options={ORDER_OPTIONS}
-              value={order}
-              onChange={changeOrder}
-              style={styles.orderToggle}
-              colors={{
-                activeBackground: corporate,
-                activeText: "white",
-                inactiveBackground: surfaceInput,
-                inactiveText: textMuted,
-              }}
-            />
+            <SearchOrderToggle value={order} onChange={changeOrder} />
           ) : null
         }
         contentContainerStyle={{
@@ -244,9 +226,6 @@ const AISearch = ({
 const styles = StyleSheet.create({
   counterText: {
     textAlign: "center",
-  },
-  orderToggle: {
-    justifyContent: "center",
   },
   reportButton: {
     borderRadius: radii.md,

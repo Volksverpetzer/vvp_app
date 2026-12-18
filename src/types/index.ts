@@ -8,6 +8,7 @@ export type * from "./game";
 export * from "./posts";
 export type * from "./regions";
 export type * from "./responses";
+export type * from "./search";
 export type * from "./settings";
 export type * from "./statistics";
 export * from "./stores";

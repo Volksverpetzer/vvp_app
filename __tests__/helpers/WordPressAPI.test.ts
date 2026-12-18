@@ -426,6 +426,24 @@ describe("WordPressAPI", () => {
       spy.mockRestore();
     });
 
+    it("searchPosts sorts by date for 'newest'", async () => {
+      const spy = jest.spyOn(Networking, "get").mockResolvedValue([] as any);
+
+      await WordPressAPI.create("https://www.pruefpunkt.org").searchPosts(
+        "foo",
+        1,
+        undefined,
+        "newest",
+      );
+      await WordPressAPI.searchPosts("foo", 1, undefined, "newest");
+
+      for (const call of spy.mock.calls) {
+        expect((call[2] as any).params.orderby).toBe("date");
+      }
+      expect(spy).toHaveBeenCalledTimes(2);
+      spy.mockRestore();
+    });
+
     it("searchPosts accepts a custom page number", async () => {
       const spy = jest.spyOn(Networking, "get").mockResolvedValue([] as any);
 

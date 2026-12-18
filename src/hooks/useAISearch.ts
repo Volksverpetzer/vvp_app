@@ -4,7 +4,7 @@ import { Platform } from "react-native";
 
 import type { FaktenBotReaction } from "#/components/animations/FaktenBot";
 import IntelligenceAPI from "#/helpers/network/IntelligenceAPI";
-import type { AISearchResponse } from "#/types";
+import type { AISearchResponse, SearchOrder } from "#/types";
 
 interface UseAISearchProperties {
   search: string;
@@ -71,16 +71,13 @@ export const urlToQueryText = (url: string): string => {
   }
 };
 
-/** Order of the AI search hits: as the backend ranked them, or newest first. */
-export type AISearchOrder = "relevance" | "newest";
-
 /**
  * Returns the hits in the given order. "newest" sorts by publish date, newest
  * first; hits without a date go last, in the backend's order.
  */
 export const sortAISearchResults = (
   results: AISearchResponse[],
-  order: AISearchOrder,
+  order: SearchOrder,
 ): AISearchResponse[] => {
   if (order === "relevance") return results;
   const time = (item: AISearchResponse) =>
