@@ -1,0 +1,2 @@
+- Large system font sizes: onboarding, home and settings stay readable and usable
+- Technical updates and small bug fixes

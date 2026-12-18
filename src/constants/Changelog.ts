@@ -2,15 +2,15 @@
 import { isMimikama } from "#/helpers/utils/variant";
 
 const volksverpetzerNotes =
-  "- Neu: Instagram-Reels direkt im Feed – die Videos kommen von unseren eigenen Servern, nicht von Instagram\n- KI-Suche zeigt Bild und Datum und sortiert auf Wunsch nach den neuesten Artikeln\n- Technische Aktualisierungen und kleine Fehlerbehebungen";
+  "- Große Systemschrift: Einführung, Startseite und Einstellungen bleiben gut lesbar und bedienbar\n- Technische Aktualisierungen und kleine Fehlerbehebungen";
 const mimikamaNotes =
-  "- Technische Aktualisierungen und kleine Fehlerbehebungen";
+  "- Große Systemschrift: Einführung, Startseite und Einstellungen bleiben gut lesbar und bedienbar\n- Technische Aktualisierungen und kleine Fehlerbehebungen";
 
 const Changelog = {
-  version: "2.6.0",
-  versionCode: 2612141,
+  version: "2.6.1",
+  versionCode: 2612181,
   notes: isMimikama ? mimikamaNotes : volksverpetzerNotes,
-  showDialog: true,
+  showDialog: false,
 };
 
 export default Changelog;
