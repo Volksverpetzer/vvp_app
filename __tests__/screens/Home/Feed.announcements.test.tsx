@@ -51,6 +51,15 @@ jest.mock("#/components/posts/AnnouncementCard", () => {
     </Pressable>
   ));
 });
+jest.mock("#/components/posts/CampaignBanner", () => {
+  const { View } = require("react-native");
+  return jest.fn(() => <View testID="campaign-banner" />);
+});
+let mockCampaignValue: { campaign?: unknown } = {};
+const mockRefreshCampaign = jest.fn();
+jest.mock("#/helpers/provider/CampaignProvider", () => ({
+  useCampaign: () => ({ ...mockCampaignValue, refresh: mockRefreshCampaign }),
+}));
 jest.mock("#/hooks/useAppColorScheme", () => ({
   useAppColorScheme: () => "light",
 }));
@@ -109,6 +118,7 @@ const posts: Post<unknown>[] = [
 describe("Feed announcements", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockCampaignValue = {};
     mockGetDismissed.mockResolvedValue([]);
     mockGetCached.mockResolvedValue(undefined);
     mockFetchAnnouncements.mockResolvedValue([announcement]);
@@ -294,5 +304,56 @@ describe("Feed announcements", () => {
     await scrollTo(getByTestId("feed-list"), 300);
 
     expect(onScroll).toHaveBeenCalledTimes(1);
+  });
+
+  describe("campaign banner", () => {
+    const campaign = {
+      id: "xmas2026",
+      title: "Hilf uns",
+      actionLabel: "Spenden",
+      route: "/support",
+    };
+
+    it("shows the banner above the posts while a campaign runs", async () => {
+      mockCampaignValue = { campaign };
+      const { getByTestId } = await render(
+        <Feed
+          showAnnouncements
+          fetchers={[{ fetcher: jest.fn().mockResolvedValue(posts) }]}
+        />,
+      );
+      await waitFor(() => expect(getByTestId("post-item")).toBeTruthy());
+      expect(getByTestId("campaign-banner")).toBeTruthy();
+    });
+
+    it("does not show the banner without showAnnouncements", async () => {
+      mockCampaignValue = { campaign };
+      const { getByTestId, queryByTestId } = await render(
+        <Feed fetchers={[{ fetcher: jest.fn().mockResolvedValue(posts) }]} />,
+      );
+      await waitFor(() => expect(getByTestId("post-item")).toBeTruthy());
+      expect(queryByTestId("campaign-banner")).toBeNull();
+    });
+
+    it("holds back a late campaign while scrolled down, until back at the top", async () => {
+      mockFetch.mockResolvedValue(posts);
+      const fetchers = [{ fetcher: jest.fn().mockResolvedValue(posts) }];
+      const { getByTestId, queryByTestId, rerender } = await render(
+        <Feed showAnnouncements fetchers={fetchers} />,
+      );
+      await waitFor(() => expect(getByTestId("post-item")).toBeTruthy());
+      await scrollTo(getByTestId("feed-list"), 600);
+
+      mockCampaignValue = { campaign };
+      await rerender(<Feed showAnnouncements fetchers={fetchers} />);
+      expect(queryByTestId("campaign-banner")).toBeNull();
+
+      await scrollTo(getByTestId("feed-list"), 0);
+      expect(getByTestId("campaign-banner")).toBeTruthy();
+
+      // Once shown it stays, even when scrolling away again.
+      await scrollTo(getByTestId("feed-list"), 600);
+      expect(getByTestId("campaign-banner")).toBeTruthy();
+    });
   });
 });

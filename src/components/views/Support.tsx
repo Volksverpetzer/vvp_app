@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, StyleSheet, View } from "react-native";
 
 import { CheckboxIcon, CopyIcon, HeartIcon } from "#/components/Icons";
+import CampaignBanner from "#/components/posts/CampaignBanner";
 import Typography from "#/components/ui/Typography";
 import UiModal from "#/components/ui/UiModal";
 import UiPressable from "#/components/ui/UiPressable";
@@ -94,6 +95,9 @@ const Support = ({ article_link }: SupportProperties) => {
         overflow: "hidden",
       }}
     >
+      <View style={{ alignSelf: "stretch" }}>
+        <CampaignBanner placement="support" />
+      </View>
       <UiText
         size="xxxl"
         style={{
