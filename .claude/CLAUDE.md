@@ -138,7 +138,7 @@ Copies of both files are kept in `announcements/` in this repo. To add or remove
 
 ### Donation campaign banner
 
-The same file can carry one optional top-level `campaign` (app versions after 2.6.1; older builds ignore it). While it is active, the home feed and the "Unterstützen" view (also the footer under every article) show a banner that can't be dismissed: title, progress bar and button. The header heart also beats.
+The same file can carry one optional top-level `campaign` (app versions after 2.6.1; older builds ignore it). While it is active, the home feed shows a banner that can't be dismissed: title, progress bar and button. The "Unterstützen" view (also the footer under every article) shows only a magenta "Spende für unsere Kampagne" button to the campaign page. The header heart beats at all times, with or without a campaign.
 
 ```json
 {

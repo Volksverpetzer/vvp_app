@@ -111,13 +111,20 @@ describe("CampaignBanner", () => {
     expect(screen.getByText("250 € von 100 €")).toBeTruthy();
   });
 
-  it("leaves out the progress on the support view", async () => {
+  it("shows only a campaign button on the support view", async () => {
     mockCampaign = {
       campaign,
       summary: { goal: 35000, totalRaised: 24208, live: true },
     };
     await render(<CampaignBanner placement="support" />);
-    expect(screen.getByText("Hilf uns durch 2027")).toBeTruthy();
+    const button = screen.getByRole("button", {
+      name: "Spende für unsere Kampagne",
+    });
+    expect(StyleSheet.flatten(button.props.style).backgroundColor).toBe(
+      Colors.light.accent,
+    );
+    expect(screen.queryByText("Hilf uns durch 2027")).toBeNull();
+    expect(screen.queryByText("Jetzt unterstützen")).toBeNull();
     expect(screen.queryByRole("progressbar")).toBeNull();
     expect(screen.queryByText("24.208 € von 35.000 €")).toBeNull();
   });
@@ -132,7 +139,7 @@ describe("CampaignBanner", () => {
   it("opens an external campaign page and records the tap", async () => {
     mockCampaign = { campaign };
     await render(<CampaignBanner placement="support" />);
-    fireEvent.press(screen.getByText("Jetzt unterstützen"));
+    fireEvent.press(screen.getByText("Spende für unsere Kampagne"));
     expect(mockRegisterCampaignTap).toHaveBeenCalledWith(campaign, "support");
     expect(mockOnLinkPress.mock.calls[0][0]).toBe(
       "https://volksverpetzer.de/weihnachten/",
