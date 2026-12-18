@@ -111,6 +111,17 @@ describe("CampaignBanner", () => {
     expect(screen.getByText("250 € von 100 €")).toBeTruthy();
   });
 
+  it("leaves out the progress on the support view", async () => {
+    mockCampaign = {
+      campaign,
+      summary: { goal: 35000, totalRaised: 24208, live: true },
+    };
+    await render(<CampaignBanner placement="support" />);
+    expect(screen.getByText("Hilf uns durch 2027")).toBeTruthy();
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(screen.queryByText("24.208 € von 35.000 €")).toBeNull();
+  });
+
   it("shows the campaign without a bar when progress is unknown", async () => {
     mockCampaign = { campaign };
     await render(<CampaignBanner placement="feed" />);

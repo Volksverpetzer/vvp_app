@@ -36,8 +36,14 @@ interface CampaignBannerProperties {
 const CampaignBanner = ({ placement }: CampaignBannerProperties) => {
   const { campaign, summary } = useCampaign();
   if (!campaign) return null;
+  // The support view already asks for money right below, so it shows only
+  // title and button there; the progress stays on the home feed.
   return (
-    <CampaignCard campaign={campaign} summary={summary} placement={placement} />
+    <CampaignCard
+      campaign={campaign}
+      summary={placement === "support" ? undefined : summary}
+      placement={placement}
+    />
   );
 };
 
