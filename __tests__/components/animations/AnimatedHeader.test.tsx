@@ -11,10 +11,6 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
-let mockCampaignValue: { campaign?: unknown } = {};
-jest.mock("#/helpers/provider/CampaignProvider", () => ({
-  useCampaign: () => ({ ...mockCampaignValue, refresh: () => {} }),
-}));
 jest.mock("#/components/animations/HeartBeat", () => {
   const { View } = require("react-native");
   return jest.fn(({ active, children }: any) => (
@@ -90,19 +86,8 @@ describe("AnimatedHeader", () => {
     expect(getByRole("button", { name: "Spenden" })).toBeTruthy();
   });
 
-  it("lets the heart beat only while a campaign runs", async () => {
-    mockCampaignValue = {};
-    const { getByTestId, rerender } = await render(
-      <AnimatedHeader
-        scrollOffsetY={scrollOffsetY()}
-        minHeight={50}
-        maxHeight={150}
-      />,
-    );
-    expect(getByTestId("heart-still")).toBeTruthy();
-
-    mockCampaignValue = { campaign: { id: "xmas2026" } };
-    await rerender(
+  it("lets the heart beat at all times", async () => {
+    const { getByTestId } = await render(
       <AnimatedHeader
         scrollOffsetY={scrollOffsetY()}
         minHeight={50}
@@ -110,7 +95,6 @@ describe("AnimatedHeader", () => {
       />,
     );
     expect(getByTestId("heart-beating")).toBeTruthy();
-    mockCampaignValue = {};
   });
 
   it("hides the heart icon when hideSupportHeart is set", async () => {

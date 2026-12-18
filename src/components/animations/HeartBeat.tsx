@@ -11,7 +11,7 @@ const BEAT_MS = 120;
 const PAUSE_MS = 760;
 
 interface HeartBeatProperties extends PropsWithChildren {
-  /** Beat only while true (e.g. while a donation campaign runs). */
+  /** Beat only while true. */
   active: boolean;
 }
 
