@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import CampaignBanner, { formatEuro } from "#/components/posts/CampaignBanner";
 import Colors from "#/constants/Colors";
@@ -123,7 +123,23 @@ describe("CampaignBanner", () => {
     expect(StyleSheet.flatten(button.props.style).backgroundColor).toBe(
       Colors.light.accent,
     );
-    expect(screen.getByText("oder")).toBeTruthy();
+    // Button, then "oder", as direct siblings so the support view's gap
+    // spaces them
+    await render(
+      <View>
+        <CampaignBanner placement="support" />
+      </View>,
+    );
+    const [first, second] = (
+      screen.toJSON() as {
+        children: {
+          props: { accessibilityRole?: string };
+          children: unknown[];
+        }[];
+      }
+    ).children;
+    expect(first.props.accessibilityRole).toBe("button");
+    expect(second.children).toContain("oder");
     expect(screen.queryByText("Hilf uns durch 2027")).toBeNull();
     expect(screen.queryByText("Jetzt unterstützen")).toBeNull();
     expect(screen.queryByRole("progressbar")).toBeNull();

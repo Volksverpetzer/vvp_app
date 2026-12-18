@@ -21,7 +21,7 @@ jest.mock("react-native-gesture-handler", () => ({
 }));
 
 describe("SupportScreen", () => {
-  it("keeps space between the heart and the campaign banner below it", async () => {
+  it("keeps space between the heart and the content below it", async () => {
     await render(<SupportScreen />);
 
     expect(screen.getByText("Support content")).toBeTruthy();
