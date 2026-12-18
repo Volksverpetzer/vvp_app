@@ -7,6 +7,7 @@ import Config from "#/constants/Config";
 import {
   announcementTitle,
   registerAnnouncementEvent,
+  registerCampaignTap,
   registerEvent,
   registerPostInteraction,
 } from "#/helpers/network/Analytics";
@@ -284,6 +285,27 @@ describe("Analytics (Plausible)", () => {
           announcement_id: "grimme-preis-voting-2026-10",
           announcement_title: "Wir sind nominiert!",
           trigger: "link",
+        }),
+      );
+    });
+
+    it("registerCampaignTap sends the campaign id and placement", async () => {
+      await registerCampaignTap(
+        {
+          id: "xmas2026",
+          title: "Hilf uns",
+          actionLabel: "Jetzt unterstützen",
+          route: "https://volksverpetzer.de/weihnachten/",
+        },
+        "support",
+      );
+
+      const [, , body] = postSpy.mock.calls[0];
+      expect(body.name).toBe("Campaign Tap");
+      expect(body.props).toEqual(
+        expect.objectContaining({
+          campaign_id: "xmas2026",
+          placement: "support",
         }),
       );
     });
