@@ -62,7 +62,7 @@
     "@expo/require-utils": "58.0.6",
     "@native-html/iframe-plugin": "3.0.0-alpha.1",
     "@native-html/render": "1.0.4",
-    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-async-storage/async-storage": "3.2.1",
     "@react-native-vector-icons/lucide": "14.0.2",
     "@rive-app/react-native": "0.4.21",
     "@stripe/stripe-react-native": "0.82.0",
