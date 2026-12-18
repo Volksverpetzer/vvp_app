@@ -15,8 +15,9 @@ import {
   parseCampaign,
   parseCampaignSummary,
 } from "#/helpers/network/CampaignAPI";
+import type { CampaignEntry } from "#/types";
 
-const valid = {
+const valid: CampaignEntry = {
   id: "xmas2026",
   title: "Hilf uns durch 2027",
   actionLabel: "Jetzt unterstützen",
