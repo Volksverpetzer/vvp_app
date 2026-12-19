@@ -8,6 +8,7 @@ import Colors from "#/constants/Colors";
 import Config from "#/constants/Config";
 import { globalStyles } from "#/constants/GlobalStyles";
 import { iconSizes } from "#/constants/IconSizes";
+import { spacing } from "#/constants/Spacing";
 import { useAppColorScheme } from "#/hooks/useAppColorScheme";
 import type { HttpsUrl } from "#/types";
 
@@ -33,6 +34,7 @@ const SupportScreen = () => {
             paddingTop: HEADER_HEIGHT,
             paddingBottom: 100,
             alignItems: "center",
+            gap: spacing.xl,
           },
         ]}
       >

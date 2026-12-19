@@ -84,6 +84,24 @@ describe("useAnnouncements", () => {
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
+  it("skips a card that links to the hidden route and shows the next one", async () => {
+    mockFetch.mockResolvedValue([
+      card("xmas", { route: "https://example.org/weihnachten/" as never }),
+      card("other"),
+    ]);
+    const { result, rerender } = await renderHook(
+      ({ hiddenRoute }: { hiddenRoute?: string }) =>
+        useAnnouncements(true, { hiddenRoute: hiddenRoute as never }),
+      { initialProps: { hiddenRoute: "https://example.org/weihnachten" } },
+    );
+    await waitFor(() =>
+      expect(result.current.activeAnnouncement?.id).toBe("other"),
+    );
+
+    await rerender({ hiddenRoute: undefined });
+    expect(result.current.activeAnnouncement?.id).toBe("xmas");
+  });
+
   it("keeps the fetched list when the cache read finishes later", async () => {
     const cacheRead = deferred<AnnouncementEntry[] | undefined>();
     mockGetCached.mockReturnValue(cacheRead.promise);

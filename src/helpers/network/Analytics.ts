@@ -5,7 +5,7 @@ import Config from "#/constants/Config";
 import { resolveAnalyticsSite } from "#/helpers/utils/analyticsSite";
 import { parseInlineMarkdown } from "#/helpers/utils/inlineMarkdown";
 import { createClient, post } from "#/helpers/utils/networking";
-import type { AnnouncementEntry } from "#/types";
+import type { AnnouncementEntry, CampaignEntry } from "#/types";
 
 const plausibleClient = createClient("https://plausible.io");
 
@@ -68,6 +68,9 @@ export type AnalyticsEvent =
   | "Announcement Shown"
   | "Announcement Action"
   | "Announcement Dismissed"
+  // The native store review sheet was requested (StoreRating). The store
+  // decides whether it actually shows, so this counts requests, not ratings.
+  | "Rating Requested"
   // Playback of an article's audio version started (AudioPlayer in the
   // article header). Same name as the web article player in
   // vvp_wp_audio_converter, which plays the same MP3s. Podcast plays go
@@ -87,7 +90,10 @@ export type AnalyticsEvent =
   // and props as "DonateConversion", so the two form a funnel. Named like
   // the web donation forms' event for the same step, so they add up in
   // Plausible. Was "Donate Started" in 2.5.9-beta.2.
-  | "Checkout Attempted";
+  | "Checkout Attempted"
+  // The donation campaign banner (CampaignBanner) tapped; `placement` says
+  // where it was shown.
+  | "Campaign Tap";
 
 /**
  * Props that registerEvent always sets on every event. Callers must not pass
@@ -241,8 +247,19 @@ const registerAnnouncementEvent = (
     ...properties,
   });
 
+/**
+ * Records a tap on the donation campaign banner. `placement` (not `source`,
+ * a reserved base prop) is where it was shown: the home feed or a support view.
+ */
+const registerCampaignTap = (
+  campaign: CampaignEntry,
+  placement: "feed" | "support",
+): Promise<void> =>
+  registerEvent("", "Campaign Tap", { campaign_id: campaign.id, placement });
+
 export {
   announcementTitle,
+  registerCampaignTap,
   registerAnnouncementEvent,
   registerEvent,
   registerPostInteraction,

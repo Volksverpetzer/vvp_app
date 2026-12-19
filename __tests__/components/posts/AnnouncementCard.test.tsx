@@ -46,6 +46,11 @@ jest.mock("#/constants/Colors", () => ({
   },
 }));
 
+let mockLargeFontScale = false;
+jest.mock("#/hooks/useLargeFontScale", () => ({
+  useLargeFontScale: () => mockLargeFontScale,
+}));
+
 let mockMascot: number | null = null;
 jest.mock("#/helpers/AppImages", () => ({
   get AppImages() {
@@ -64,6 +69,7 @@ describe("AnnouncementCard", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockMascot = null;
+    mockLargeFontScale = false;
   });
 
   it("renders no mascot when the variant has none", async () => {
@@ -125,6 +131,28 @@ describe("AnnouncementCard", () => {
     );
     expect(getByText("Alles klar!")).toBeTruthy();
     expect(getByText("Zu den Einstellungen")).toBeTruthy();
+  });
+
+  it("puts the buttons side by side at normal font sizes", async () => {
+    const { getByTestId } = await render(
+      <AnnouncementCard announcement={announcement} onDismiss={jest.fn()} />,
+    );
+    expect(getByTestId("announcement-actions")).toHaveStyle({
+      flexDirection: "row",
+    });
+  });
+
+  it("stacks the buttons at large system font sizes", async () => {
+    mockLargeFontScale = true;
+    const onDismiss = jest.fn();
+    const { getByTestId, getByText } = await render(
+      <AnnouncementCard announcement={announcement} onDismiss={onDismiss} />,
+    );
+    expect(getByTestId("announcement-actions")).toHaveStyle({
+      flexDirection: "column",
+    });
+    await fireEvent.press(getByText("Alles klar!"));
+    expect(onDismiss).toHaveBeenCalled();
   });
 
   it("dismisses without navigating when 'Alles klar!' is pressed", async () => {

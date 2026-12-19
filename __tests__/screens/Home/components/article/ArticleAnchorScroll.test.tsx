@@ -11,7 +11,10 @@ const mockSetAchievement = jest.fn();
 const mockSetScrollPosition = jest.fn();
 const mockGetScrollPosition = jest.fn(() => Promise.resolve(0));
 
-jest.mock("expo-router", () => ({ useRouter: () => ({ push: jest.fn() }) }));
+jest.mock("expo-router", () => ({
+  useRouter: () => ({ push: jest.fn() }),
+  useFocusEffect: jest.fn(),
+}));
 
 // Child components are irrelevant to the scroll-tracking logic under test.
 // Body renders long articles in chunks and reports when the last one is in.

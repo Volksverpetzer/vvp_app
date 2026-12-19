@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import type { RefObject } from "react";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import type {
@@ -21,6 +21,7 @@ import { Achievements } from "#/helpers/Achievements";
 import { onLinkPress } from "#/helpers/Linking";
 import { onShare } from "#/helpers/Sharing";
 import Statistics from "#/helpers/Statistics";
+import StoreRating from "#/helpers/StoreRating";
 import PersonalStore from "#/helpers/Stores/PersonalStore";
 import { registerEvent } from "#/helpers/network/Analytics";
 import { registerViews } from "#/helpers/network/Engagement";
@@ -218,8 +219,21 @@ const ArticleScreen = (properties: ArticleScreenProperties) => {
     return () => {
       mounted.current = false;
       clearTimeout(anchorAlignTimeout.current);
+      // Leaving an article read to the end is a good moment to ask for a
+      // store rating; StoreRating decides whether the reader qualifies.
+      if (fullRead.current) void StoreRating.maybeRequest();
     };
   }, []);
+
+  // A rating request from an article left just before must not open over
+  // this one — also when this article is resumed from the back stack, where
+  // it doesn't mount again.
+  useFocusEffect(
+    useCallback(() => {
+      StoreRating.setArticleFocused(true);
+      return () => StoreRating.setArticleFocused(false);
+    }, []),
+  );
 
   useEffect(() => {
     // A deep link to the already-open article updates the params on the
