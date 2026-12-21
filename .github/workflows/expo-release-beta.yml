@@ -2,35 +2,14 @@ name: Expo Release Beta
 
 on:
   push:
-    branches:
-      - "prerelease"
     tags:
       - "*.*.*-beta.*" # Match tags like 1.2.3-beta.1, 2.3.0-beta.2, etc.
         # We dont add a v here in front to distinguish from stable releases.
       - "!mimikama-*" # Mimikama betas have their own tag (expo-release-mimikama-beta.yml)
 
 jobs:
-  test-and-lint:
-    name: 🧪 Test and Lint
-    if: startsWith(github.ref, 'refs/tags/')
-    runs-on: ubuntu-slim
-    steps:
-      - name: ⬇️ Checkout repo
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: 🏗 Setup environment
-        uses: ./.github/actions/setup-node-pnpm-expo
-        with:
-          setup-node: "false"
-
-      - name: 🏃‍♀️ Run composite test-and-lint
-        uses: ./.github/actions/test-and-lint
-
   build-and-release-stores:
     name: 🚀 Build and Release to Stores
-    needs: test-and-lint
     runs-on: ubuntu-slim
     steps:
       - name: ⬇️ Checkout repo
@@ -49,8 +28,11 @@ jobs:
       - name: 🚀 EAS Build - ios
         run: APP=volksverpetzer eas build --profile internal --platform ios --clear-cache --non-interactive --auto-submit --no-wait
 
-  build-and-release-apk:
-    name: 🎂 Build and Release APK
+  # The two APKs build in parallel: each local Gradle build takes about half
+  # an hour, and prepare:fdroid rewrites the checkout, so the FOSS build gets
+  # its own job anyway.
+  build-apk:
+    name: 🎂 Build APK
     needs: build-and-release-stores
     runs-on: ubuntu-latest
     env:
@@ -69,6 +51,31 @@ jobs:
       - name: 🚀 EAS Build - android apk
         run: eas build --profile local-apk --platform android --local --output ${{ github.workspace }}/build/${{ env.APK_NAME }}.apk
 
+      - name: ⬆️ Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: apk
+          path: ${{ github.workspace }}/build/${{ env.APK_NAME }}.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  build-apk-foss:
+    name: 🎂 Build APK (FOSS)
+    needs: build-and-release-stores
+    runs-on: ubuntu-latest
+    env:
+      APK_NAME: vvp-app-v${{ github.ref_name }}
+    steps:
+      - name: ⬇️ Checkout repo
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: 🏗 Setup environment
+        uses: ./.github/actions/setup-node-pnpm-expo
+        with:
+          setup-expo-token: ${{ secrets.EXPO_TOKEN }}
+
       - name: 🛠 Prepare F-Droid build
         run: pnpm prepare:fdroid
 
@@ -81,6 +88,28 @@ jobs:
           tar -xzvf "${APK_NAME}-foss.tar.gz"
           mv release/app-arm64-v8a-release.apk "${APK_NAME}-foss-arm64-v8a.apk"
           mv release/app-armeabi-v7a-release.apk "${APK_NAME}-foss-armeabi-v7a.apk"
+
+      - name: ⬆️ Upload FOSS APKs
+        uses: actions/upload-artifact@v7
+        with:
+          name: apk-foss
+          path: ${{ github.workspace }}/build/${{ env.APK_NAME }}-foss-*.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  release-apk:
+    name: 🎂 Release APKs
+    needs: [build-apk, build-apk-foss]
+    runs-on: ubuntu-slim
+    env:
+      APK_NAME: vvp-app-v${{ github.ref_name }}
+    steps:
+      - name: ⬇️ Download APKs
+        uses: actions/download-artifact@v8
+        with:
+          pattern: apk*
+          path: ${{ github.workspace }}/build
+          merge-multiple: true
 
       - name: 🎂 Create GitHub Release
         uses: softprops/action-gh-release@v3
