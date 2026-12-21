@@ -48,7 +48,7 @@ jobs:
           setup-expo-token: ${{ secrets.EXPO_TOKEN }}
 
       - name: 🚀 EAS Build - mimikama
-        run: APP=mimikama eas build --profile mimikama --platform ${{ matrix.platform }} --clear-cache --non-interactive --auto-submit --no-wait
+        run: APP=mimikama eas build --profile mimikama --platform ${{ matrix.platform }} --non-interactive --auto-submit --no-wait
 
   push-play-metadata:
     name: 📝 Push Google Play Metadata

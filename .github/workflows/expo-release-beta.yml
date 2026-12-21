@@ -44,10 +44,10 @@ jobs:
           setup-expo-token: ${{ secrets.EXPO_TOKEN }}
 
       - name: 🚀 EAS Build - android
-        run: APP=volksverpetzer eas build --profile internal --platform android --clear-cache --non-interactive --auto-submit --no-wait
+        run: APP=volksverpetzer eas build --profile internal --platform android --non-interactive --auto-submit --no-wait
 
       - name: 🚀 EAS Build - ios
-        run: APP=volksverpetzer eas build --profile internal --platform ios --clear-cache --non-interactive --auto-submit --no-wait
+        run: APP=volksverpetzer eas build --profile internal --platform ios --non-interactive --auto-submit --no-wait
 
   build-and-release-apk:
     name: 🎂 Build and Release APK
