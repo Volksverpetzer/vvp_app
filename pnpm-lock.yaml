@@ -316,8 +316,8 @@ importers:
         specifier: 58.0.24
         version: 58.0.24(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
       expo-splash-screen:
-        specifier: 58.0.15
-        version: 58.0.15(expo@58.1.4)(supports-color@8.1.1)(typescript@6.0.3)
+        specifier: 59.0.3
+        version: 59.0.3(expo@58.1.4)(supports-color@8.1.1)(typescript@6.0.3)
       expo-status-bar:
         specifier: 58.0.6
         version: 58.0.6(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -1363,8 +1363,14 @@ packages:
   '@expo/config-plugins@58.0.14':
     resolution: {integrity: sha512-2R96Wy16bE3tty+LibRcYQf/0EuX1UvlmdlQfcsE1YuGiBzjAAX0pUATzys+J8+V7iSmohRITAWNOrjR/42yFQ==}
 
+  '@expo/config-plugins@59.0.3':
+    resolution: {integrity: sha512-+ujSWXKakkheZTtArb9RtwjgcDz4mQH/Wofyx/SVdr87LR/SBSVMibGcb8qa9l8aFhoA0/9DnnyPUcLRGBtOhw==}
+
   '@expo/config-types@58.0.3':
     resolution: {integrity: sha512-wyfrwkTT/hQHzwyqkXkngKxoOa8L6ovsTP4h/UukS1mTmssee5et6HOPoN5RtawdJPnm5JO28f//C/wXlpka8Q==}
+
+  '@expo/config-types@59.0.2':
+    resolution: {integrity: sha512-LqbrCmn62wblvDoWmHt4ZE06jpLBn19NjDaJ5XX9c7zDluZGL9Krh9aGGN2PmdCn7YZOHpPn0zmd6L855C3T+w==}
 
   '@expo/config@58.0.13':
     resolution: {integrity: sha512-/6TFc+/VyI27/rVdZX9BLYWMUzBtbQO/9Fs8JDVNVs9QrW7wqpftsX79xtPOnPc+z3UVhy1zGlUtuqt5rkCZqQ==}
@@ -1404,11 +1410,17 @@ packages:
   '@expo/image-utils@0.12.7':
     resolution: {integrity: sha512-fuiRQxvvkbj932BamtYh1UKuyRJ5tXBJ3XxpGm5pT4zzynPmygd3RtOQrzIhcsIZGcG6i1n+KvrszYRnk3evqQ==}
 
+  '@expo/image-utils@0.13.1':
+    resolution: {integrity: sha512-dte2t2ANiiIdI+ams23+OckCjnF4inzJYCDlikkKqfq8Oo9lFi+UxFBwMYPeii/xuvem4i5UNT8P1J4tklBDSw==}
+
   '@expo/inline-modules@0.2.11':
     resolution: {integrity: sha512-H+ajCjJfEZHGBt8PeeZyk/368DeQ2ASoBNk9v8/sDAYmoFZ+2UB+xPDHQ7uQx+PYm7oBMOXLrG42HramHX7d7Q==}
 
   '@expo/json-file@11.2.1':
     resolution: {integrity: sha512-UPhKoFCj8BcwgLB1rKQ1CuR/REITnZLiqxHEHOeH1tPsdXcHGtUDh0P5bLbr7oU0nKVdtJ5rzyKx8jniMQdESQ==}
+
+  '@expo/json-file@11.3.0':
+    resolution: {integrity: sha512-ImHEymCdKQ3ei8oOw+2Z6TtOMBQyZ38wJrOg3Kzhe8/te87jrVNDfXIF7eFG0HyB3lhJlMR/piKwyHcY7Di3TA==}
 
   '@expo/local-build-cache-provider@58.0.13':
     resolution: {integrity: sha512-bqmBvCdc51IfXt4t3jp4p7UN/ff0PulhHSPAxGbyjqs6SfXd4getX2vXao9ghAUWMa/xmScfzUMEv9s5kTgEUQ==}
@@ -1488,11 +1500,22 @@ packages:
   '@expo/plist@0.10.2':
     resolution: {integrity: sha512-kaCDdGLtezkt5s1w7iCaISNJ+RkNac/1yBYYE8XyXLSJu3czGHZKzJGQ8fFOrpEGm6GdlIHFpzVeiF01ZVyHyg==}
 
+  '@expo/plist@0.11.1':
+    resolution: {integrity: sha512-jr+EHNHEDoVaaymXHAmSxZIpBTexhiA/IvR2rZPKP+2AlKRSBMn+xq24BvgD6zm4zuVODc5zumplIKru6tBPRw==}
+
   '@expo/prebuild-config@58.0.21':
     resolution: {integrity: sha512-FFM5R2LbcIww0+eBVpT/Ba3Wh/nOEDOMgGXRJdoQZVUfkZXyPA2pWvhOzWD2Ze6mDZG1aDEEiaeyJZ92d3pRMQ==}
 
   '@expo/require-utils@58.0.6':
     resolution: {integrity: sha512-k9Ce7indjY3+nRBNT6wKw7NghN7pP6WhFnYNjuDiAypwjtVgaZHpD9fo0/g3/emDUpM6ebl8Ekz/teyUGfD9og==}
+    peerDependencies:
+      typescript: ^5.0.0 || ^5.0.0-0 || ^6.0.0 || ^7.0.0
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
+  '@expo/require-utils@59.0.0':
+    resolution: {integrity: sha512-2uY+9LSB6JVChSvu88WiccTmOX6d/runnGTNkQtHowsylWfr49A4TaSnvOwfD/OWjwXPJp8PXHjsUfQmCtU8WA==}
     peerDependencies:
       typescript: ^5.0.0 || ^5.0.0-0 || ^6.0.0 || ^7.0.0
     peerDependenciesMeta:
@@ -3976,8 +3999,8 @@ packages:
       react: '*'
       react-native: '*'
 
-  expo-splash-screen@58.0.15:
-    resolution: {integrity: sha512-yPgRWGhmhdbvF7kVPOymQXtiB6l3yuDYaGM24wQY39QYPDXk004CZul2f0DWZxJwgKcmPKC65LbBrcosqnmmxQ==}
+  expo-splash-screen@59.0.3:
+    resolution: {integrity: sha512-EnTEowQIN9hZfhim3e7qHVAgtf1JrLZJXPa3cn+Um2VpNFZoMqvZLz4HRZGaYi/f7OoplPvuJ8XmTxyYqk7WJA==}
     peerDependencies:
       expo: '*'
 
@@ -7903,7 +7926,27 @@ snapshots:
       - supports-color
       - typescript
 
+  '@expo/config-plugins@59.0.3(supports-color@8.1.1)(typescript@6.0.3)':
+    dependencies:
+      '@expo/config-types': 59.0.2
+      '@expo/json-file': 11.3.0
+      '@expo/plist': 0.11.1
+      '@expo/require-utils': 59.0.0(supports-color@8.1.1)(typescript@6.0.3)
+      '@expo/sdk-runtime-versions': 1.0.1
+      chalk: 4.1.2
+      debug: 4.4.3(supports-color@8.1.1)
+      semver: 7.8.6
+      slugify: 1.6.9
+      tinyglobby: 0.2.17
+      xcode: 4.0.0
+      xml2js: 0.6.0
+    transitivePeerDependencies:
+      - supports-color
+      - typescript
+
   '@expo/config-types@58.0.3': {}
+
+  '@expo/config-types@59.0.2': {}
 
   '@expo/config@58.0.13(supports-color@8.1.1)(typescript@6.0.3)':
     dependencies:
@@ -7973,6 +8016,18 @@ snapshots:
       - supports-color
       - typescript
 
+  '@expo/image-utils@0.13.1(supports-color@8.1.1)(typescript@6.0.3)':
+    dependencies:
+      '@expo/require-utils': 59.0.0(supports-color@8.1.1)(typescript@6.0.3)
+      '@expo/spawn-async': 1.8.0
+      chalk: 4.1.2
+      jimp-compact: 0.16.1
+      parse-png: 2.1.0
+      semver: 7.8.6
+    transitivePeerDependencies:
+      - supports-color
+      - typescript
+
   '@expo/inline-modules@0.2.11(supports-color@8.1.1)(typescript@6.0.3)':
     dependencies:
       '@expo/config-plugins': 58.0.14(supports-color@8.1.1)(typescript@6.0.3)
@@ -7981,6 +8036,11 @@ snapshots:
       - typescript
 
   '@expo/json-file@11.2.1':
+    dependencies:
+      '@babel/code-frame': 7.29.17
+      json5: 2.2.3
+
+  '@expo/json-file@11.3.0':
     dependencies:
       '@babel/code-frame': 7.29.17
       json5: 2.2.3
@@ -8120,6 +8180,11 @@ snapshots:
       '@xmldom/xmldom': 0.8.15
       xmlbuilder: 15.1.1
 
+  '@expo/plist@0.11.1':
+    dependencies:
+      '@xmldom/xmldom': 0.8.15
+      xmlbuilder: 15.1.1
+
   '@expo/prebuild-config@58.0.21(supports-color@8.1.1)(typescript@6.0.3)':
     dependencies:
       '@expo/config': 58.0.13(supports-color@8.1.1)(typescript@6.0.3)
@@ -8137,6 +8202,16 @@ snapshots:
       - typescript
 
   '@expo/require-utils@58.0.6(supports-color@8.1.1)(typescript@6.0.3)':
+    dependencies:
+      '@babel/code-frame': 7.29.17
+      '@babel/core': 7.29.16(supports-color@8.1.1)
+      '@babel/plugin-transform-modules-commonjs': 7.29.17(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1)
+    optionalDependencies:
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - supports-color
+
+  '@expo/require-utils@59.0.0(supports-color@8.1.1)(typescript@6.0.3)':
     dependencies:
       '@babel/code-frame': 7.29.17
       '@babel/core': 7.29.16(supports-color@8.1.1)
@@ -11063,10 +11138,10 @@ snapshots:
       - supports-color
       - typescript
 
-  expo-splash-screen@58.0.15(expo@58.1.4)(supports-color@8.1.1)(typescript@6.0.3):
+  expo-splash-screen@59.0.3(expo@58.1.4)(supports-color@8.1.1)(typescript@6.0.3):
     dependencies:
-      '@expo/config-plugins': 58.0.14(supports-color@8.1.1)(typescript@6.0.3)
-      '@expo/image-utils': 0.12.7(supports-color@8.1.1)(typescript@6.0.3)
+      '@expo/config-plugins': 59.0.3(supports-color@8.1.1)(typescript@6.0.3)
+      '@expo/image-utils': 0.13.1(supports-color@8.1.1)(typescript@6.0.3)
       expo: 58.1.4(fc7fd9c9e7f4feb90c093ac68c831222)
       xml2js: 0.6.0
     transitivePeerDependencies:
