@@ -4,25 +4,25 @@
     "appVersionSource": "remote"
   },
   "build": {
-    "development": {
-      "developmentClient": true,
-      "distribution": "internal",
+    "base": {
       "node": "24.14.0",
-      "channel": "development",
       "android": {
         "image": "auto"
-      },
+      }
+    },
+    "development": {
+      "extends": "base",
+      "developmentClient": true,
+      "distribution": "internal",
+      "channel": "development",
       "env": {
         "APP": "volksverpetzer"
       }
     },
     "internal": {
+      "extends": "base",
       "autoIncrement": true,
-      "node": "24.14.0",
       "channel": "preview",
-      "android": {
-        "image": "auto"
-      },
       "env": {
         "APP": "volksverpetzer",
         "BUILD_LABEL": "beta",
@@ -30,26 +30,20 @@
       }
     },
     "preview": {
+      "extends": "base",
       "distribution": "internal",
       "autoIncrement": true,
-      "node": "24.14.0",
       "channel": "preview",
-      "android": {
-        "image": "auto"
-      },
       "env": {
         "APP": "volksverpetzer",
         "EAS_USE_CACHE": "1"
       }
     },
     "production": {
+      "extends": "base",
       "autoIncrement": true,
-      "node": "24.14.0",
       "ios": {
         "resourceClass": "m-medium"
-      },
-      "android": {
-        "image": "auto"
       },
       "channel": "production",
       "env": {
@@ -59,9 +53,8 @@
       }
     },
     "local-apk": {
-      "node": "24.14.0",
+      "extends": "base",
       "android": {
-        "image": "auto",
         "buildType": "apk",
         "gradleCommand": ":app:assembleRelease"
       },
@@ -71,7 +64,7 @@
       }
     },
     "local-ios": {
-      "node": "24.14.0",
+      "extends": "base",
       "ios": {
         "simulator": true,
         "buildConfiguration": "Release"
@@ -82,13 +75,10 @@
       }
     },
     "mimikama": {
+      "extends": "base",
       "autoIncrement": true,
-      "node": "24.14.0",
       "ios": {
         "resourceClass": "m-medium"
-      },
-      "android": {
-        "image": "auto"
       },
       "channel": "production",
       "env": {
@@ -98,13 +88,10 @@
       }
     },
     "mimikama-beta": {
+      "extends": "base",
       "autoIncrement": true,
-      "node": "24.14.0",
       "ios": {
         "resourceClass": "m-medium"
-      },
-      "android": {
-        "image": "auto"
       },
       "channel": "preview",
       "env": {
@@ -114,9 +101,8 @@
       }
     },
     "fdroid": {
-      "node": "24.14.0",
+      "extends": "base",
       "android": {
-        "image": "auto",
         "buildType": "apk",
         "gradleCommand": ":app:assembleRelease"
       },
