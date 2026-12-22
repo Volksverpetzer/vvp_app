@@ -2,9 +2,9 @@
 import { isMimikama } from "#/helpers/utils/variant";
 
 const volksverpetzerNotes =
-  "- Podcast: Folgen ohne Link lassen sich wieder öffnen, statt die App abstürzen zu lassen\n- Weniger Datenverbrauch, wenn du dir Artikel vorlesen lässt\n- Technische Aktualisierungen und kleine Fehlerbehebungen";
+  "- Technische Aktualisierungen und kleine Fehlerbehebungen";
 const mimikamaNotes =
-  "- Podcast: Folgen ohne Link lassen sich wieder öffnen, statt die App abstürzen zu lassen\n- Weniger Datenverbrauch, wenn du dir Artikel vorlesen lässt\n- Technische Aktualisierungen und kleine Fehlerbehebungen";
+  "- Technische Aktualisierungen und kleine Fehlerbehebungen";
 
 const Changelog = {
   version: "2.6.2",
