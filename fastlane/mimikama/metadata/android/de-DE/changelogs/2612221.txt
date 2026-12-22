@@ -1,0 +1,3 @@
+- Podcast: Folgen ohne Link lassen sich wieder öffnen, statt die App abstürzen zu lassen
+- Weniger Datenverbrauch, wenn du dir Artikel vorlesen lässt
+- Technische Aktualisierungen und kleine Fehlerbehebungen

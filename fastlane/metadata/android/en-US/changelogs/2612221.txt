@@ -1,0 +1,3 @@
+- Podcast: episodes without a link open again instead of crashing the app
+- Less data used while listening to articles
+- Technical updates and small bug fixes
