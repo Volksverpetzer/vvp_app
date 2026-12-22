@@ -105,6 +105,8 @@ For platform-specific runs:
 | `mimikama-beta` | store (default) | Mimikama beta store submission, `preview` update channel (`expo-release-mimikama-beta.yml`) |
 | `fdroid`        | `internal`      | F-Droid / FOSS local build (no push notifications)                                          |
 
+The APKs from `local-apk` and `fdroid` are built for ARM only (`armeabi-v7a`, `arm64-v8a`), which makes them faster to build and `local-apk` smaller to download. They don't run natively on x86 emulators or Chromebooks; the store builds still include `x86` and `x86_64`.
+
 ## Development Builds (EAS)
 
 Development builds include `expo-dev-client` and support full native modules — unlike Expo Go. They are built via EAS and can be shared with the team via a URL.
