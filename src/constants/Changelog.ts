@@ -2,13 +2,13 @@
 import { isMimikama } from "#/helpers/utils/variant";
 
 const volksverpetzerNotes =
-  "- Große Systemschrift: Einführung, Startseite und Einstellungen bleiben gut lesbar und bedienbar\n- Technische Aktualisierungen und kleine Fehlerbehebungen";
+  "- Technische Aktualisierungen und kleine Fehlerbehebungen";
 const mimikamaNotes =
-  "- Große Systemschrift: Einführung, Startseite und Einstellungen bleiben gut lesbar und bedienbar\n- Technische Aktualisierungen und kleine Fehlerbehebungen";
+  "- Technische Aktualisierungen und kleine Fehlerbehebungen";
 
 const Changelog = {
-  version: "2.6.1",
-  versionCode: 2612181,
+  version: "2.6.2",
+  versionCode: 2612221,
   notes: isMimikama ? mimikamaNotes : volksverpetzerNotes,
   showDialog: false,
 };
