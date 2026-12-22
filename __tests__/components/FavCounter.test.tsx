@@ -138,6 +138,27 @@ describe("FavCounter", () => {
     expect(registerFav).toHaveBeenCalledWith("https://example.com/one");
   });
 
+  it("still saves a podcast episode that has no link to share", async () => {
+    const { getByRole, getByText } = await render(
+      <FavCounter
+        shareable={undefined}
+        style={{}}
+        contentFavIdentifier={contentFavIdentifier}
+        contentType="podcast"
+      />,
+    );
+    await waitFor(() => expect(getByText("star-outline")).toBeTruthy());
+
+    await fireEvent.press(getByRole("button"));
+
+    await waitFor(() => expect(getByText("star-filled")).toBeTruthy());
+    expect(getByText("1")).toBeTruthy();
+    expect(FavoritesStore.addFavorite).toHaveBeenCalledTimes(1);
+    // Without a URL there is no count to load and no event to report.
+    expect(getFavs).not.toHaveBeenCalled();
+    expect(registerFav).not.toHaveBeenCalled();
+  });
+
   it("does not persist a favorite when contentType is missing", async () => {
     jest.mocked(getFavs).mockResolvedValue(2);
 
