@@ -132,7 +132,7 @@
     "@types/lodash": "4.17.28",
     "@types/node": "24.19.2",
     "@types/react": "19.3.4",
-    "@typescript-eslint/eslint-plugin": "8.76.0",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
     "@typescript-eslint/parser": "8.76.0",
     "@volksverpetzer/eslint-plugin-react-native-a11y": "3.6.0",
     "babel-jest": "30.5.2",
