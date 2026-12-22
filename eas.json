@@ -25,7 +25,8 @@
       },
       "env": {
         "APP": "volksverpetzer",
-        "BUILD_LABEL": "beta"
+        "BUILD_LABEL": "beta",
+        "EAS_USE_CACHE": "1"
       }
     },
     "preview": {
@@ -37,7 +38,8 @@
         "image": "auto"
       },
       "env": {
-        "APP": "volksverpetzer"
+        "APP": "volksverpetzer",
+        "EAS_USE_CACHE": "1"
       }
     },
     "production": {
@@ -51,7 +53,9 @@
       },
       "channel": "production",
       "env": {
-        "APP": "volksverpetzer"
+        "APP": "volksverpetzer",
+        "EAS_RESTORE_CACHE": "0",
+        "EAS_SAVE_CACHE": "1"
       }
     },
     "local-apk": {
@@ -88,7 +92,9 @@
       },
       "channel": "production",
       "env": {
-        "APP": "mimikama"
+        "APP": "mimikama",
+        "EAS_RESTORE_CACHE": "0",
+        "EAS_SAVE_CACHE": "1"
       }
     },
     "mimikama-beta": {
@@ -103,7 +109,8 @@
       "channel": "preview",
       "env": {
         "APP": "mimikama",
-        "BUILD_LABEL": "beta"
+        "BUILD_LABEL": "beta",
+        "EAS_USE_CACHE": "1"
       }
     },
     "fdroid": {

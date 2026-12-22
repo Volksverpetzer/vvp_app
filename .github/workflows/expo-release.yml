@@ -42,10 +42,10 @@ jobs:
           setup-expo-token: ${{ secrets.EXPO_TOKEN }}
 
       - name: 🚀 EAS Build - android
-        run: APP=volksverpetzer eas build --platform android --clear-cache --non-interactive --auto-submit --no-wait
+        run: APP=volksverpetzer eas build --platform android --non-interactive --auto-submit --no-wait
 
       - name: 🚀 EAS Build - ios
-        run: APP=volksverpetzer eas build --platform ios --clear-cache --non-interactive --auto-submit --no-wait
+        run: APP=volksverpetzer eas build --platform ios --non-interactive --auto-submit --no-wait
 
   push-play-metadata:
     name: 📝 Push Google Play Metadata

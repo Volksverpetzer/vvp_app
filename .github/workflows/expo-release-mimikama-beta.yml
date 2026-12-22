@@ -46,4 +46,4 @@ jobs:
           setup-expo-token: ${{ secrets.EXPO_TOKEN }}
 
       - name: 🚀 EAS Build - mimikama beta
-        run: APP=mimikama eas build --profile mimikama-beta --platform ${{ matrix.platform }} --clear-cache --non-interactive --auto-submit --no-wait
+        run: APP=mimikama eas build --profile mimikama-beta --platform ${{ matrix.platform }} --non-interactive --auto-submit --no-wait
