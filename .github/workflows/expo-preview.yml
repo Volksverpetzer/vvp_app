@@ -47,13 +47,14 @@ jobs:
         with:
           setup-expo-token: ${{ secrets.EXPO_TOKEN }}
 
-      # --branch instead of --auto: the checkout is detached, so --auto would
-      # publish every PR to an EAS Update branch called "HEAD".
+      # --auto takes the update message from the last commit. --branch overrides
+      # its branch name: the checkout is detached, so --auto alone would publish
+      # every PR to an EAS Update branch called "HEAD".
       # --environment preview injects EAS env vars — separate from --channel, which targets installed builds.
       - name: 🚀 Publish preview
         uses: expo/expo-github-action/preview@v9
         with:
-          command: eas update --non-interactive --branch pr-${{ github.event.pull_request.number }} --environment preview
+          command: eas update --non-interactive --auto --branch pr-${{ github.event.pull_request.number }} --environment preview
           github-token: ${{ secrets.GITHUB_TOKEN }}
         env:
           APP: volksverpetzer
