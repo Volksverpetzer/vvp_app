@@ -133,6 +133,14 @@ After installing the build, start the dev server as usual:
 pnpm start
 ```
 
+### Previewing a PR on your phone
+
+`expo-preview.yml` publishes every PR that can change the app's JavaScript as an EAS Update and comments a QR code on the PR. With a development build installed, scan the code to open that PR's version — no dev server and no reinstall per PR.
+
+- Only JavaScript and assets come from the PR. If it adds or updates a native module, make a new development build from that branch instead.
+- After an Expo SDK upgrade, install a new development build.
+- Dependabot PRs and PRs from forks get no preview.
+
 ## Preview Builds (Internal Distribution)
 
 Preview builds are standalone release builds intended for sharing with testers or designers who are **not on the same network**. Unlike development builds, they do not require a running dev server.
