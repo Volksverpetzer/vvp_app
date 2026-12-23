@@ -13,7 +13,8 @@ import { useFavorite } from "#/hooks/useFavorite";
 import type { FavPayload, FaveableType, ShareableType } from "#/types";
 
 interface FavCounterProperties {
-  shareable: ShareableType[];
+  /** Omitted for content without a URL, e.g. a podcast episode with no link. */
+  shareable?: ShareableType[];
   size?: number;
   style: StyleProp<TextStyle>;
   contentFavIdentifier?: string;
@@ -27,7 +28,7 @@ const FavCounter = (properties: FavCounterProperties) => {
     contentFavIdentifier,
     contentType,
     favPayload,
-    shareable,
+    shareable = [],
     size = 20,
   } = properties;
   const { isFav, toggleFavorite } = useFavorite(

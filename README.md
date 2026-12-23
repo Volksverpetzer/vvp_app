@@ -105,6 +105,8 @@ For platform-specific runs:
 | `mimikama-beta` | store (default) | Mimikama beta store submission, `preview` update channel (`expo-release-mimikama-beta.yml`) |
 | `fdroid`        | `internal`      | F-Droid / FOSS local build (no push notifications)                                          |
 
+The APKs from `local-apk` and `fdroid` are built for ARM only (`armeabi-v7a`, `arm64-v8a`), which makes them faster to build and `local-apk` smaller to download. They don't run natively on x86 emulators or Chromebooks; the store builds still include `x86` and `x86_64`.
+
 ## Development Builds (EAS)
 
 Development builds include `expo-dev-client` and support full native modules — unlike Expo Go. They are built via EAS and can be shared with the team via a URL.
@@ -132,6 +134,14 @@ After installing the build, start the dev server as usual:
 ```bash
 pnpm start
 ```
+
+### Previewing a PR on your phone
+
+`expo-preview.yml` publishes every PR that can change the app's JavaScript as an EAS Update and comments a QR code on the PR. With a development build installed, scan the code to open that PR's version — no dev server and no reinstall per PR.
+
+- Only JavaScript and assets come from the PR. If it adds or updates a native module, make a new development build from that branch instead.
+- After an Expo SDK upgrade, install a new development build.
+- Dependabot PRs and PRs from forks get no preview.
 
 ## Preview Builds (Internal Distribution)
 
