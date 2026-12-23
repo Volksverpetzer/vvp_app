@@ -8,7 +8,7 @@ const mimikamaNotes =
 
 const Changelog = {
   version: "2.6.2",
-  versionCode: 2612221,
+  versionCode: 2612231,
   notes: isMimikama ? mimikamaNotes : volksverpetzerNotes,
   showDialog: false,
 };
