@@ -86,11 +86,6 @@ const config = ({ config }: ConfigContext): ExpoConfig => {
                 merchantIdentifier:
                   variableConfig.extraConfig.donations.merchantIdentifier,
                 enableGooglePay: false,
-                // Resolve the Stripe iOS SDK through CocoaPods: its Swift
-                // Package Manager path needs dynamic frameworks, but Expo's
-                // precompiled modules force React-Core dependents (Stripe
-                // included) to static linkage
-                disableSPM: true,
               },
             ] as [string, any],
             [
@@ -116,11 +111,24 @@ const config = ({ config }: ConfigContext): ExpoConfig => {
             variableConfig.extraConfig.splashBackgroundColor ??
             variableConfig.extraConfig.themeColor,
           imageWidth: variableConfig.extraConfig.splashImageWidth,
+          // Android 12+: use the system splash exit animation instead of
+          // expo-splash-screen's custom fade (SDK 59)
+          android: { exitAnimation: "system" },
         },
       ],
       // Dev builds only: skip the dev menu's first-launch intro, which blocks
       // the app on every fresh simulator/device install.
       ["expo-dev-client", { skipOnboarding: true }],
+      [
+        "expo-build-properties",
+        {
+          ios: {
+            // Stripe 0.84+ resolves its iOS SDK through Swift Package Manager
+            // only, which needs dynamic frameworks
+            useFrameworks: "dynamic",
+          },
+        },
+      ],
       "expo-font",
       "expo-image",
       "expo-mail-composer",
