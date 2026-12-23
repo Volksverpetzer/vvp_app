@@ -20,14 +20,14 @@ minimumReleaseAgeExclude:
   - "@expo/metro-runtime@59.0.3"
   - expo-asset@59.0.1
   - expo-audio@59.0.2
-  - expo-dev-client@59.0.2
-  - expo-dev-launcher@59.0.2
+  - expo-dev-client@59.0.2 || 59.0.4
+  - expo-dev-launcher@59.0.2 || 59.0.4
   - expo-dev-menu-interface@59.0.1
   - expo-dev-menu@59.0.1
   - expo-file-system@59.0.2
   - expo-font@59.0.1
   - expo-image@59.0.2
-  - expo-router@59.0.3
+  - expo-router@59.0.3 || 59.0.7
   - expo-sharing@59.0.2
   - expo-splash-screen@59.0.2
   - expo-video@59.0.1
@@ -46,8 +46,4 @@ minimumReleaseAgeExclude:
   - expo-build-properties@59.0.2
   - "@react-native-vector-icons/common@14.0.2"
   - "@react-native-vector-icons/lucide@14.0.2"
-patchedDependencies:
-  # SDK 59 beta: precompiled iOS modules drop their subspecs but keep
-  # default_subspecs, so `pod install` fails with "Unable to find a
-  # specification named `expo-dev-menu/Main`". Drop once fixed upstream.
-  expo-modules-autolinking: patches/expo-modules-autolinking.patch
+  - expo-updates@59.0.3
