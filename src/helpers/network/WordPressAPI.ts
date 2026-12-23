@@ -13,6 +13,7 @@ import type {
   ImageCredit,
   LoadArticlePostProperties,
   MediaResponse,
+  SearchOrder,
 } from "#/types";
 
 type NetGetArguments = Parameters<typeof netGet>;
@@ -116,10 +117,12 @@ export default class WordPressAPI {
     search: string,
     page: number = 10,
     signal?: AbortSignal,
+    order: SearchOrder = "relevance",
   ): Promise<LoadArticlePostProperties[]> {
     return await getPostsPage(WordPressAPI.client, {
       params: {
-        orderby: "relevance",
+        // WordPress sorts by date newest first unless told otherwise
+        orderby: order === "newest" ? "date" : "relevance",
         search,
         page: page,
         _embed: "author",
@@ -320,9 +323,15 @@ export default class WordPressAPI {
         search: string,
         page = 1,
         signal?: AbortSignal,
+        order: SearchOrder = "relevance",
       ): Promise<LoadArticlePostProperties[]> {
         return getPostsPage(client, {
-          params: { orderby: "relevance", search, page, _embed: "author" },
+          params: {
+            orderby: order === "newest" ? "date" : "relevance",
+            search,
+            page,
+            _embed: "author",
+          },
           signal,
         });
       },

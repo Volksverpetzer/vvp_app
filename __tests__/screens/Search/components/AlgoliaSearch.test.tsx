@@ -15,9 +15,16 @@ jest.mock("@algolia/client-search", () => ({
 jest.mock("#/constants/Config", () => ({
   __esModule: true,
   default: {
-    algolia: { appId: "APP", searchKey: "KEY", indexName: "INDEX" },
+    algolia: {
+      appId: "APP",
+      searchKey: "KEY",
+      indexName: "INDEX",
+      newestIndexName: "INDEX_NEWEST",
+    },
   },
 }));
+const mockAlgoliaConfig = jest.requireMock("#/constants/Config").default
+  .algolia as { newestIndexName?: string };
 
 jest.mock("expo-router", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock("#/helpers/Linking", () => ({ onLinkPress: jest.fn() }));
@@ -111,6 +118,66 @@ describe("AlgoliaSearchResults", () => {
       },
     });
     expect(onResultsLength).toHaveBeenCalledWith(1);
+  });
+
+  it("queries the date-sorted replica on 'Neueste'", async () => {
+    mockSearchSingleIndex.mockResolvedValue({
+      hits: [{ objectID: "1", post_title: "Treffer", post_date: 1 }],
+    });
+    const { getByText, getAllByTestId } = await render(
+      <AlgoliaSearchResults searchString="treffer" />,
+    );
+    await flushDebounce();
+    await waitFor(() => expect(getAllByTestId("result")).toHaveLength(1));
+    expect(mockSearchSingleIndex.mock.calls[0][0].indexName).toBe("INDEX");
+
+    await fireEvent.press(getByText("Neueste"));
+    // The switch stays visible while the other order loads
+    expect(getByText("Neueste")).toBeTruthy();
+    await flushDebounce();
+    await waitFor(() => expect(mockSearchSingleIndex).toHaveBeenCalledTimes(2));
+    expect(mockSearchSingleIndex.mock.calls[1][0].indexName).toBe(
+      "INDEX_NEWEST",
+    );
+  });
+
+  it("goes back to 'Relevanz' when a search is sent again", async () => {
+    mockSearchSingleIndex.mockResolvedValue({
+      hits: [{ objectID: "1", post_title: "Treffer", post_date: 1 }],
+    });
+    const { getByText, getAllByTestId, rerender } = await render(
+      <AlgoliaSearchResults searchString="treffer" searchNonce={1} />,
+    );
+    await flushDebounce();
+    await waitFor(() => expect(getAllByTestId("result")).toHaveLength(1));
+    await fireEvent.press(getByText("Neueste"));
+    await flushDebounce();
+    await waitFor(() => expect(mockSearchSingleIndex).toHaveBeenCalledTimes(2));
+
+    await rerender(
+      <AlgoliaSearchResults searchString="treffer" searchNonce={2} />,
+    );
+    await flushDebounce();
+    await waitFor(() => expect(mockSearchSingleIndex).toHaveBeenCalledTimes(3));
+    expect(mockSearchSingleIndex.mock.calls[2][0].indexName).toBe("INDEX");
+  });
+
+  it("hides the sort switch without a date-sorted replica", async () => {
+    const newest = mockAlgoliaConfig.newestIndexName;
+    delete mockAlgoliaConfig.newestIndexName;
+    try {
+      mockSearchSingleIndex.mockResolvedValue({
+        hits: [{ objectID: "1", post_title: "Treffer", post_date: 1 }],
+      });
+      const { queryByText, getAllByTestId } = await render(
+        <AlgoliaSearchResults searchString="treffer" />,
+      );
+      await flushDebounce();
+      await waitFor(() => expect(getAllByTestId("result")).toHaveLength(1));
+      expect(queryByText("Neueste")).toBeNull();
+    } finally {
+      mockAlgoliaConfig.newestIndexName = newest;
+    }
   });
 
   it("shows an error card when the search fails", async () => {

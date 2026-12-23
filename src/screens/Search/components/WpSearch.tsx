@@ -18,7 +18,8 @@ import { spacing } from "#/constants/Spacing";
 import WordPressAPI from "#/helpers/network/WordPressAPI";
 import { useBackToTop } from "#/hooks/useBackToTop";
 import { WordPressFetcher } from "#/screens/Home/fetchers/WordPressFetcher";
-import type { LoadArticlePostProperties } from "#/types";
+import SearchOrderToggle from "#/screens/Search/components/SearchOrderToggle";
+import type { LoadArticlePostProperties, SearchOrder } from "#/types";
 
 interface WpSearchProperties {
   searchString: string;
@@ -44,6 +45,7 @@ const WpSearchResults = ({
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  const [order, setOrder] = useState<SearchOrder>("relevance");
   const listReference = useRef<FlatList>(null);
   const backToTop = useBackToTop();
 
@@ -54,6 +56,11 @@ const WpSearchResults = ({
     },
     [backToTop, scrollOffsetY],
   );
+
+  // A new search starts in relevance order again.
+  useEffect(() => {
+    setOrder("relevance");
+  }, [searchString, searchNonce]);
 
   useEffect(() => {
     if (!searchString || searchString.length < 2) {
@@ -73,6 +80,7 @@ const WpSearchResults = ({
           searchString,
           1,
           controller.signal,
+          order,
         );
         if (controller.signal.aborted) return;
         setResults(posts);
@@ -92,7 +100,7 @@ const WpSearchResults = ({
       clearTimeout(timer);
     };
     // searchNonce and retryCount re-run an unchanged query after a failure
-  }, [searchString, onResultsLength, searchNonce, retryCount]);
+  }, [searchString, onResultsLength, searchNonce, retryCount, order]);
 
   // The feed's own article card: image, reading progress, view counter,
   // share and favorite.
@@ -113,8 +121,17 @@ const WpSearchResults = ({
     [],
   );
 
+  // WordPress sorts by date on the server. Shown while loading too, so the
+  // switch stays in place when the other order loads.
+  const orderToggle = <SearchOrderToggle value={order} onChange={setOrder} />;
+
   if (isLoading) {
-    return <UiSpinner text="Artikel werden gesucht …" />;
+    return (
+      <View style={globalStyles.container}>
+        {orderToggle}
+        <UiSpinner text="Artikel werden gesucht …" />
+      </View>
+    );
   }
 
   if (hasError) {
@@ -147,6 +164,7 @@ const WpSearchResults = ({
         contentContainerStyle={{ paddingBottom: 100, gap: spacing.xl }}
         keyExtractor={(item) => String(item.id)}
         renderItem={renderItem}
+        ListHeaderComponent={orderToggle}
         initialNumToRender={5}
         maxToRenderPerBatch={10}
         windowSize={5}
