@@ -1,4 +1,5 @@
 export type * from "./announcements";
+export type * from "./campaign";
 export type * from "./colors";
 export type * from "./config";
 export type * from "./contacts";

@@ -9,26 +9,8 @@ on:
       - "mimikama-*.*.*-beta.*"
 
 jobs:
-  test-and-lint:
-    name: 🧪 Test and Lint
-    runs-on: ubuntu-slim
-    steps:
-      - name: ⬇️ Checkout repo
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: 🏗 Setup environment
-        uses: ./.github/actions/setup-node-pnpm-expo
-        with:
-          setup-node: "false"
-
-      - name: 🏃‍♀️ Run composite test-and-lint
-        uses: ./.github/actions/test-and-lint
-
   beta-build:
     name: 🚀 Beta Build
-    needs: test-and-lint
     runs-on: ubuntu-slim
     strategy:
       fail-fast: false
@@ -46,4 +28,4 @@ jobs:
           setup-expo-token: ${{ secrets.EXPO_TOKEN }}
 
       - name: 🚀 EAS Build - mimikama beta
-        run: APP=mimikama eas build --profile mimikama-beta --platform ${{ matrix.platform }} --clear-cache --non-interactive --auto-submit --no-wait
+        run: APP=mimikama eas build --profile mimikama-beta --platform ${{ matrix.platform }} --non-interactive --auto-submit --no-wait

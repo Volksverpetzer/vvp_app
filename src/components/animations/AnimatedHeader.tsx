@@ -5,6 +5,7 @@ import { Animated, View } from "react-native";
 import type { ViewStyle } from "react-native";
 
 import { HeartIcon } from "#/components/Icons";
+import HeartBeat from "#/components/animations/HeartBeat";
 import UiHeaderGradient, {
   HEADER_FADE_HEIGHT,
 } from "#/components/ui/UiHeaderGradient";
@@ -145,12 +146,16 @@ const AnimatedHeader = (properties: AnimatedHeaderProperties) => {
         {!hideSupportHeart && (
           <UiPressable
             accessibilityRole="button"
+            accessibilityLabel="Spenden"
+            accessibilityHint="Öffnet die Seite, auf der du uns unterstützen kannst"
             onPress={() => {
               router.push("/support");
             }}
             style={{ position: "absolute", top: 20, right: "10%" }}
           >
-            <HeartIcon color={corporate} size={iconSizes.lg} />
+            <HeartBeat active>
+              <HeartIcon color={corporate} size={iconSizes.lg} />
+            </HeartBeat>
           </UiPressable>
         )}
         {title &&

@@ -1,9 +1,9 @@
 {
   "name": "vvp_app",
-  "version": "2.6.0",
-  "versionCode": 2612141,
+  "version": "2.6.2",
+  "versionCode": 2612221,
   "main": "expo-router/entry",
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": "24.x"
   },
@@ -46,7 +46,7 @@
   },
   "dependencies": {
     "@algolia/client-search": "5.68.0",
-    "@atproto/api": "0.34.1",
+    "@atproto/api": "0.34.2",
     "@babel/runtime": "7.29.16",
     "@expo-google-fonts/source-sans-3": "0.4.2",
     "@expo/config": "59.0.1",
@@ -56,7 +56,7 @@
     "@native-html/iframe-plugin": "3.0.0-alpha.1",
     "@native-html/render": "1.0.4",
     "@react-native-async-storage/async-storage": "2.2.0",
-    "@react-native-vector-icons/lucide": "14.0.0",
+    "@react-native-vector-icons/lucide": "14.0.2",
     "@rive-app/react-native": "0.4.21",
     "@stripe/stripe-react-native": "0.87.0",
     "@volksverpetzer/design-tokens": "1.2.0",
@@ -92,7 +92,7 @@
     "expo-updates": "59.0.0",
     "expo-video": "59.0.1",
     "expo-web-browser": "59.0.0",
-    "html-entities": "2.6.0",
+    "html-entities": "2.6.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.89.1",
@@ -143,7 +143,7 @@
     "jest-expo": "59.0.2",
     "jest-react-native": "18.0.0",
     "license-checker-rseidelsohn": "5.0.1",
-    "lint-staged": "17.7.0",
+    "lint-staged": "17.7.1",
     "prettier": "3.10.3",
     "ts-node": "10.9.2",
     "typedoc": "0.28.20",

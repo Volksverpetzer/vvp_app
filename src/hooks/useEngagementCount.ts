@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import Config from "#/constants/Config";
 import type { HttpsUrl, ShareableType } from "#/types";
@@ -19,17 +19,27 @@ export const useEngagementCount = (
 ) => {
   const [count, setCount] = useState(0);
 
-  const loadCount = useCallback(async () => {
-    let total = 0;
-    for (const item of shareable) {
-      total += (await fetcher(item.url)) ?? 0;
-    }
-    setCount(total);
-  }, [shareable, fetcher]);
+  // Callers pass a new array on every render, and the article header renders
+  // four times a second while its audio plays. Depend on the URLs themselves,
+  // or each of those renders sends another request.
+  const urlsKey = JSON.stringify(shareable.map((item) => item.url));
 
   useEffect(() => {
-    if (Config.enableEngagement && enabled) loadCount();
-  }, [loadCount, enabled]);
+    if (!Config.enableEngagement || !enabled) return;
+    let isCancelled = false;
+    const loadCount = async () => {
+      let total = 0;
+      for (const url of JSON.parse(urlsKey) as HttpsUrl[]) {
+        total += (await fetcher(url)) ?? 0;
+        if (isCancelled) return;
+      }
+      setCount(total);
+    };
+    void loadCount();
+    return () => {
+      isCancelled = true;
+    };
+  }, [urlsKey, fetcher, enabled]);
 
   return count;
 };

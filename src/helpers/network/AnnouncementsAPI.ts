@@ -9,17 +9,19 @@ const ANNOUNCEMENTS_TIMEOUT_MS = 10_000;
 
 const VERSION_PATTERN = /^\d+(\.\d+)*$/;
 
-const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+export const isPlainObject = (
+  value: unknown,
+): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-const isNonEmptyString = (value: unknown): value is string =>
+export const isNonEmptyString = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
 
 const isInAppPath = (value: unknown): value is string =>
   typeof value === "string" && value.startsWith("/") && !value.startsWith("//");
 
 /** An `https://` URL that actually parses and names a host. */
-const isHttpsUrlWithHost = (value: string): boolean => {
+export const isHttpsUrlWithHost = (value: string): boolean => {
   if (!value.startsWith("https://")) return false;
   try {
     return new URL(value).hostname.length > 0;
@@ -33,7 +35,7 @@ const isHttpsUrlWithHost = (value: string): boolean => {
  * `{ pathname, params }` object with string/number params. Anything else
  * (e.g. `javascript:` or protocol-relative URLs) is rejected.
  */
-const parseRoute = (value: unknown): Href | undefined => {
+export const parseRoute = (value: unknown): Href | undefined => {
   if (typeof value === "string") {
     return isHttpsUrlWithHost(value) || isInAppPath(value)
       ? (value as Href)

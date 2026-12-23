@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, StyleSheet, View } from "react-native";
 
 import { CheckboxIcon, CopyIcon, HeartIcon } from "#/components/Icons";
+import CampaignBanner from "#/components/posts/CampaignBanner";
 import Typography from "#/components/ui/Typography";
 import UiModal from "#/components/ui/UiModal";
 import UiPressable from "#/components/ui/UiPressable";
@@ -103,6 +104,8 @@ const Support = ({ article_link }: SupportProperties) => {
       >
         So kannst du uns unterstützen:
       </UiText>
+      {/* Renders nothing without a campaign, so no empty slot is left */}
+      <CampaignBanner placement="support" />
       <Donate
         paypalAlways={true}
         background={backgroundColor}

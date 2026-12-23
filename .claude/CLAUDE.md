@@ -136,6 +136,34 @@ Copies of both files are kept in `announcements/` in this repo. To add or remove
 - Use `minAppVersion` when a card points to a feature or route that older builds don't have.
 - To remove every card, publish `{ "announcements": [] }`. Deleting the file would leave the cached cards showing.
 
+### Donation campaign banner
+
+The same file can carry one optional top-level `campaign` (from app version 2.6.1 on; older builds ignore it). While it is active, the home feed shows a banner that can't be dismissed: title, progress bar and button. The "Unterstützen" view (also the footer under every article) shows only a magenta "Spende für unsere Kampagne" button to the campaign page. The header heart beats with or without a campaign. It stays still with the system's "Reduce motion" setting, pauses while its screen is not in view, and isn't shown on screens that set `hideSupportHeart`.
+
+```json
+{
+  "campaign": {
+    "id": "xmas2026",
+    "title": "Hilf uns, 2027 weiterzumachen",
+    "actionLabel": "Jetzt unterstützen",
+    "route": "https://volksverpetzer.de/weihnachten/",
+    "amountPrefix": "Monatlich:",
+    "summaryUrl": "https://crowdfunding.volksverpetzer.de/api/campaign-summary?campaign=xmas2026",
+    "endsAt": "2026-12-31T23:59:59+01:00"
+  },
+  "announcements": []
+}
+```
+
+- `id`, `title`, `actionLabel` and `route` are required. `route` follows the card rules. `amountPrefix`, `summaryUrl` (https), `startsAt` and `endsAt` (same formats as cards) are optional.
+- `amountPrefix` goes in front of the amounts ("Monatlich: 24.208 € von 35.000 €"). Set it when the goal counts monthly pledges, as for xmas2026.
+- `summaryUrl` points at the crowdfunding summary (`{ goal, totalRaised, live }`). Without it, or if it can't be loaded, the banner shows without a progress bar. Once it reports `live: false`, the campaign disappears.
+- To end a campaign early, remove `campaign` from the file (and purge the cache), together with any card for the same page: once the campaign is off, versions with the banner show that card again. A malformed `campaign` also switches it off, so check the banner after every upload.
+- After `endsAt` the banner disappears on its own, but remove `campaign` from the file anyway: as long as it is there, every app start still loads its `summaryUrl`.
+- While a campaign is shown, app versions with the banner hide announcement cards whose `route` is the campaign's `route` (a trailing slash doesn't matter), so the banner and a card for the same page don't stack. Older versions still show such a card, so it can stay in the file for them.
+- The campaign is not cached: offline, no banner is shown.
+- Taps are recorded in Plausible as "Campaign Tap" with `campaign_id` and `placement` (`feed` or `support`). `support` covers both the "Unterstützen" screen and the box under every article.
+
 ## Creating a New Release
 
 When bumping the app version for a new release, update **both** fields in `package.json`:

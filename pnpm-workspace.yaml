@@ -44,6 +44,8 @@ minimumReleaseAgeExclude:
   - expo-modules-jsi@59.0.3
   - expo@59.0.3
   - expo-build-properties@59.0.2
+  - "@react-native-vector-icons/common@14.0.2"
+  - "@react-native-vector-icons/lucide@14.0.2"
 patchedDependencies:
   # SDK 59 beta: precompiled iOS modules drop their subspecs but keep
   # default_subspecs, so `pod install` fails with "Unable to find a
