@@ -38,3 +38,4 @@ minimumReleaseAgeExclude:
   - expo-linking@58.0.18
   - expo-sharing@58.0.25
   - expo-splash-screen@58.0.16
+  - "@atproto/api@0.34.3"
