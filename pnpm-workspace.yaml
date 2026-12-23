@@ -14,17 +14,27 @@ nodeLinker: hoisted # see https://pnpm.io/settings#nodelinker
 packages:
   - .
 minimumReleaseAgeExclude:
-  - "@expo/cli@58.1.26"
-  - "@expo/metro-config@58.0.28"
+  - "@expo/cli@58.1.27"
+  - "@expo/metro-config@58.0.29"
   - "@expo/router-server@58.0.28"
-  - babel-preset-expo@58.0.31
-  - expo-modules-core@58.2.3
+  - babel-preset-expo@58.0.32
+  - expo-modules-core@58.2.4
   - expo-server@58.1.2
-  - expo@58.1.4
+  - expo@58.1.5
   - expo-blur@58.0.7
   - expo-notifications@58.1.12
-  - expo-router@58.1.1
-  - expo-updates@58.0.24
-  - jest-expo@58.0.17
+  - expo-router@58.1.2
+  - expo-updates@58.0.25
+  - jest-expo@58.0.18
   - "@react-native-vector-icons/common@14.0.2"
   - "@react-native-vector-icons/lucide@14.0.2"
+  - "@expo/config-plugins@58.0.15"
+  - "@expo/config@58.0.14"
+  - "@expo/inline-modules@0.2.12"
+  - "@expo/local-build-cache-provider@58.0.14"
+  - "@expo/plist@0.10.3"
+  - "@expo/prebuild-config@58.0.22"
+  - expo-modules-autolinking@58.1.1
+  - expo-linking@58.0.18
+  - expo-sharing@58.0.25
+  - expo-splash-screen@58.0.16
